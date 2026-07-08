@@ -40,7 +40,6 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fluids.FluidType;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -455,7 +454,9 @@ public class Hollenhund extends Hyper implements RangedAttackMob {
 
         @Override
         public boolean canContinueToUse() {
-
+            if (mob.tickCount % 200 == 0){
+                return false;
+            }
             LivingEntity target = mob.getTarget();
 
             if (target == null || !target.isAlive()) {

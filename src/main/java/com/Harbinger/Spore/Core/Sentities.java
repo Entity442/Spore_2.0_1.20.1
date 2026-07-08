@@ -103,6 +103,10 @@ public class Sentities {
             () -> EntityType.Builder.of(Leaper::new, INFECTED).sized(0.6f, 2.3f)
                     .build(new ResourceLocation(Spore.MODID, "leaper").toString()));
 
+    public static final RegistryObject<EntityType<Charger>> CHARGER = SPORE_ENTITIES.register("charger",
+            () -> EntityType.Builder.of(Charger::new, INFECTED).sized(0.6f, 2.3f)
+                    .build(new ResourceLocation(Spore.MODID, "charger").toString()));
+
     public static final RegistryObject<EntityType<Slasher>> SLASHER = SPORE_ENTITIES.register("slasher",
             () -> EntityType.Builder.of(Slasher::new, INFECTED).sized(0.6f, 2.2f)
                     .build(new ResourceLocation(Spore.MODID, "slasher").toString()));

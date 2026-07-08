@@ -209,6 +209,7 @@ public class ClientModEvents {
         event.registerLayerDefinition(SpikyThornModel.LAYER_LOCATION, SpikyThornModel::createBodyLayer);
         event.registerLayerDefinition(RollerVervaModel.LAYER_LOCATION, RollerVervaModel::createBodyLayer);
         event.registerLayerDefinition(RollerRollingVervaModel.LAYER_LOCATION, RollerRollingVervaModel::createBodyLayer);
+        event.registerLayerDefinition(ChargerModel.LAYER_LOCATION, ChargerModel::createBodyLayer);
 
         event.registerLayerDefinition(BombFunnelModel.LAYER_LOCATION, BombFunnelModel::createBodyLayer);
         event.registerLayerDefinition(MushroomExplosionTop.LAYER_LOCATION, MushroomExplosionTop::createBodyLayer);
@@ -283,6 +284,7 @@ public class ClientModEvents {
         event.registerEntityRenderer(Sentities.CONDUCTOR.get(), ConductorRenderer::new);
         event.registerEntityRenderer(Sentities.GARGOYLE.get(), GargoyleRenderer::new);
         event.registerEntityRenderer(Sentities.REAPER.get(), ReaperRenderer::new);
+        event.registerEntityRenderer(Sentities.CHARGER.get(), ChargerRenderer::new);
 
         event.registerEntityRenderer(Sentities.ACID_BALL.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(Sentities.VOMIT_BALL.get(), VomitRenderer::new);
