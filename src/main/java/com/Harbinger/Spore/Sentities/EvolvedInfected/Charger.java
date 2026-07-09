@@ -108,7 +108,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
 
     @Override
     public List<? extends String> getDropList() {
-        return SConfig.DATAGEN.inf_knight_loot.get();
+        return SConfig.DATAGEN.charger_loot.get();
     }
     @Override
     public DamageSource getCustomDamage(LivingEntity entity) {
@@ -119,12 +119,13 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     }
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, SConfig.SERVER.knight_hp.get() * SConfig.SERVER.global_health.get())
+                .add(Attributes.MAX_HEALTH, SConfig.SERVER.charger_hp.get() * SConfig.SERVER.global_health.get())
                 .add(Attributes.MOVEMENT_SPEED, 0.2)
-                .add(Attributes.ATTACK_DAMAGE, SConfig.SERVER.knight_damage.get() * SConfig.SERVER.global_damage.get())
-                .add(Attributes.ARMOR, SConfig.SERVER.knight_armor.get() * SConfig.SERVER.global_armor.get())
+                .add(Attributes.ATTACK_DAMAGE, SConfig.SERVER.charger_damage.get() * SConfig.SERVER.global_damage.get())
+                .add(Attributes.ARMOR, SConfig.SERVER.charger_armor.get() * SConfig.SERVER.global_armor.get())
                 .add(Attributes.FOLLOW_RANGE, 32)
-                .add(Attributes.ATTACK_KNOCKBACK, 1);
+                .add(Attributes.ATTACK_KNOCKBACK, 1)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1);
 
     }
     protected void populateDefaultEquipmentSlots(RandomSource p_219059_, DifficultyInstance p_219060_) {

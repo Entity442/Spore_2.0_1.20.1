@@ -211,6 +211,10 @@ public class SConfig {
         public final ForgeConfigSpec.ConfigValue<Double> knight_damage;
         public final ForgeConfigSpec.ConfigValue<Double> knight_armor;
 
+        public final ForgeConfigSpec.ConfigValue<Double> charger_hp;
+        public final ForgeConfigSpec.ConfigValue<Double> charger_damage;
+        public final ForgeConfigSpec.ConfigValue<Double> charger_armor;
+
         public final ForgeConfigSpec.ConfigValue<Double> sau_hp;
         public final ForgeConfigSpec.ConfigValue<Double> sau_damage;
         public final ForgeConfigSpec.ConfigValue<Double> sau_armor;
@@ -1366,7 +1370,11 @@ public class SConfig {
             this.knight_damage = builder.comment("Default 7").defineInRange("Sets Knight Damage", 7, 1, Double.MAX_VALUE);
             this.knight_armor = builder.comment("Default 7").defineInRange("Sets Knight Armor", 7, 1, Double.MAX_VALUE);
             builder.pop();
-
+            builder.push("Charger");
+            this.charger_hp = builder.comment("Default 55").defineInRange("Sets Charger Max health", 55, 1, Double.MAX_VALUE);
+            this.charger_damage = builder.comment("Default 8").defineInRange("Sets Charger Damage", 8, 1, Double.MAX_VALUE);
+            this.charger_armor = builder.comment("Default 6").defineInRange("Sets Charger Armor", 6, 1, Double.MAX_VALUE);
+            builder.pop();
             builder.push("Saugling");
             this.sau_hp = builder.comment("Default 25").defineInRange("Sets Saugling Max health", 25, 1, Double.MAX_VALUE);
             this.sau_damage = builder.comment("Default 7").defineInRange("Sets Saugling Damage", 7, 1, Double.MAX_VALUE);
@@ -1759,6 +1767,7 @@ public class SConfig {
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> inf_evoker_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> inf_braio_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> inf_knight_loot;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> charger_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> naiad_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> inf_griefer_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> inf_leap_loot;
@@ -1920,6 +1929,8 @@ public class SConfig {
                     Lists.newArrayList("spore:mutated_fiber|70|1|5","spore:armor_fragment|80|2|6","spore:mutated_heart|10|1|1","spore:claw_fragment|80|6|9","spore:innards|50|1|1","spore:tumor|100|2|4") , o -> o instanceof String);
             this.inf_gorgon_loot = builder.defineList("Gorgon",
                     Lists.newArrayList("spore:mutated_fiber|70|1|5","spore:armor_fragment|80|2|6","spore:mutated_heart|10|1|1","spore:claw_fragment|80|6|9","spore:innards|50|1|1","spore:tumor|100|2|4") , o -> o instanceof String);
+            this.charger_loot = builder.defineList("Charger",
+                    Lists.newArrayList("spore:mutated_fiber|70|1|5","spore:armor_fragment|80|4|9","spore:mutated_heart|10|1|1","spore:claw_fragment|80|6|9") , o -> o instanceof String);
 
 
             this.jagd_loot = builder.defineList("Jagdhund",
