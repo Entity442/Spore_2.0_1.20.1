@@ -387,6 +387,12 @@ public class Ssounds {
 
     public static final RegistryObject<SoundEvent> TERRORISER_PROJECTILE = soundRegistry("terroriser_projectile");
 
+    public static final RegistryObject<SoundEvent> CHARGER_AMBIENT = soundRegistry("charger_ambient");
+
+    public static final RegistryObject<SoundEvent> CHARGER_EARS = soundRegistry("charger_ears");
+
+    public static final RegistryObject<SoundEvent> CHARGER_ECO = soundRegistry("charger_eco");
+
     public static final RegistryObject<SoundEvent> BANE_OF_SETTLEMENT = soundRegistry("bane_of_settlement");
     public static final RegistryObject<SoundEvent> BICENTENNIAL = soundRegistry("bicentennial");
     public static final RegistryObject<SoundEvent> BROKEN_REFLECTION = soundRegistry("broken_reflection");

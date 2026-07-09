@@ -163,7 +163,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         this.entityData.define(ATTACK_POSITION,BlockPos.ZERO);
     }
     protected SoundEvent getAmbientSound() {
-        return Ssounds.ADVENTURER_AMBIENT.get();
+        return Ssounds.CHARGER_AMBIENT.get();
     }
 
     protected SoundEvent getDeathSound() {
@@ -206,8 +206,11 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     }
     @Override
     public void setTargetedLocation(ServerLevel serverLevel, BlockPos blockPos) {
-        this.earAnimationTick = 10;
-        this.level().broadcastEntityEvent(this, (byte)6);
+        if (blockPos != BlockPos.ZERO){
+            this.earAnimationTick = 10;
+            this.level().broadcastEntityEvent(this, (byte)6);
+            this.playSound(Ssounds.CHARGER_EARS.get());
+        }
         entityData.set(ATTACK_POSITION,blockPos);
     }
 
@@ -310,7 +313,6 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
 
             if (!entities.isEmpty()) {
                 charger.setTarget(entities.get(0));
-                stop();
             }
         }
     }

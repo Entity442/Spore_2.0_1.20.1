@@ -508,6 +508,8 @@ public class ChargerModel<T extends Charger> extends EntityModel<T> implements T
 			float swing = -2.0F + 1.5F * Mth.triangleWave((float)attackAnimationTick, 20.0F);
 			this.animateTentacleX(LeftArm,swing);
 			this.animateTentacleX(RightArm,swing);
+			this.animateTentacleY(LeftArm,swing * 0.5f);
+			this.animateTentacleY(RightArm,swing * -0.5f);
 		}else {
 			if (moveVal != 0){
 				this.RightArm.xRot = -89.5F - val5;

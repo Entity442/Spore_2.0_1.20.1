@@ -8,6 +8,7 @@ import net.minecraft.tags.GameEventTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
@@ -38,7 +39,7 @@ public class SporeVibrationUser implements VibrationSystem.User {
 
     @Override
     public boolean canReceiveVibration(ServerLevel serverLevel, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
-        return charger.isAlive() && charger.getTargetLocation().equals(BlockPos.ZERO) && (!(context.sourceEntity() instanceof LivingEntity living1) || Utilities.TARGET_SELECTOR.Test(living1));
+        return charger.isAlive() && charger.getTargetLocation().equals(BlockPos.ZERO) && (context.sourceEntity() instanceof Projectile || context.sourceEntity() instanceof LivingEntity living1 && Utilities.TARGET_SELECTOR.Test(living1));
     }
 
     @Override
