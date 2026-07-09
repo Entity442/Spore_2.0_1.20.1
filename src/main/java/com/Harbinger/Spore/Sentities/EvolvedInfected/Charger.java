@@ -81,7 +81,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
                 return super.canContinueToUse() && meleeAttackTicks > 0;
             }
         });
-        this.goalSelector.addGoal(3,new RushToSoundGoal(this));
+        this.goalSelector.addGoal(3, new RushToSoundGoal(this));
         this.goalSelector.addGoal(4 ,new BufferAI(this ));
         this.goalSelector.addGoal(4,new RandomStrollGoal(this,1));
         this.goalSelector.addGoal(6,new FloatDiveGoal(this));
@@ -102,7 +102,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     public void setTarget(@Nullable LivingEntity living) {
         super.setTarget(living);
         if (living != null && living.isAlive()){
-            meleeAttackTicks = 200;
+            meleeAttackTicks = 100;
         }
     }
 
@@ -228,12 +228,15 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     public boolean hasUsableSlot(EquipmentSlot slot) {
         return slot != EquipmentSlot.FEET;
     }
+    public int getMeleeTicks(){
+        return meleeAttackTicks;
+    }
 
-    public class RushToSoundGoal extends Goal {
+    public static class RushToSoundGoal extends Goal {
 
         private final Charger charger;
         private int checkTicks;
-
+        private int repathTicks;
         public RushToSoundGoal(Charger charger) {
             this.charger = charger;
             this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -241,19 +244,17 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
 
         @Override
         public boolean canUse() {
-            return charger.getTarget() == null
-                    && !charger.getTargetLocation().equals(BlockPos.ZERO);
+            return !charger.getTargetLocation().equals(BlockPos.ZERO);
         }
 
         @Override
         public boolean canContinueToUse() {
-            return charger.getTarget() == null
-                    && !charger.getNavigation().isDone()
-                    && !charger.getTargetLocation().equals(BlockPos.ZERO);
+            return !charger.getTargetLocation().equals(BlockPos.ZERO);
         }
 
         @Override
         public void start() {
+            repathTicks = 0;
             checkTicks = 10;
             BlockPos pos = charger.getTargetLocation();
 
@@ -268,13 +269,14 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         @Override
         public void tick() {
 
-            if (charger.getNavigation().isDone()) {
-                BlockPos pos = charger.getTargetLocation();
+            if (--repathTicks <= 0) {
+                repathTicks = 20;
 
+                BlockPos pos = charger.getTargetLocation();
                 charger.getNavigation().moveTo(
-                        pos.getX() + 0.5,
+                        pos.getX()+0.5,
                         pos.getY(),
-                        pos.getZ() + 0.5,
+                        pos.getZ()+0.5,
                         1.5
                 );
             }
@@ -303,9 +305,6 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         public void stop() {
             charger.getNavigation().stop();
             charger.playMeleeAnimation();
-            if (level() instanceof ServerLevel serverLevel){
-                this.charger.setTargetedLocation(serverLevel,BlockPos.ZERO);
-            }
             List<LivingEntity> entities = charger.level().getEntitiesOfClass(
                     LivingEntity.class,
                     charger.getBoundingBox().inflate(2), living -> {return Utilities.TARGET_SELECTOR.Test(living);}

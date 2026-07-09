@@ -504,20 +504,14 @@ public class ChargerModel<T extends Charger> extends EntityModel<T> implements T
 		int attackAnimationTick = entity.getMeleeAttackTicks();
 		this.LeftLeg.xRot = moveVal;
 		this.RightLeg.xRot = -moveVal;
+		this.RightArm.xRot = - moveVal;
+		this.LeftArm.xRot = moveVal;
 		if (attackAnimationTick > 0) {
 			float swing = -2.0F + 1.5F * Mth.triangleWave((float)attackAnimationTick, 20.0F);
 			this.animateTentacleX(LeftArm,swing);
 			this.animateTentacleX(RightArm,swing);
 			this.animateTentacleY(LeftArm,swing * 0.5f);
 			this.animateTentacleY(RightArm,swing * -0.5f);
-		}else {
-			if (moveVal != 0){
-				this.RightArm.xRot = -89.5F - val5;
-				this.LeftArm.xRot = -89.5F + val2;
-			}else {
-				this.RightArm.xRot = 0;
-				this.LeftArm.xRot = 0;
-			}
 		}
 	}
 
