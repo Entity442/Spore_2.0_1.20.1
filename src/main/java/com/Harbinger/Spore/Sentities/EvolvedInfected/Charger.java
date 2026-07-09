@@ -263,7 +263,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
                     pos.getX() + 0.5,
                     pos.getY(),
                     pos.getZ() + 0.5,
-                    1.5
+                    2
             );
         }
 
@@ -278,7 +278,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
                         pos.getX()+0.5,
                         pos.getY(),
                         pos.getZ()+0.5,
-                        1.5
+                        2
                 );
             }
 

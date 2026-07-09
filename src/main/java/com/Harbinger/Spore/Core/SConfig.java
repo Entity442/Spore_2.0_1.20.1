@@ -807,7 +807,7 @@ public class SConfig {
                             "spore:bloater","spore:naiad") , o -> o instanceof String);
             this.player_ev = builder.defineList("Infected Adventurer Evolutions",
                     Lists.newArrayList(
-                            "spore:nuclea","spore:protector","spore:gargoyle") , o -> o instanceof String);
+                            "spore:nuclea","spore:protector","spore:gargoyle","spore:charger") , o -> o instanceof String);
 
             this.evolution_age_human = builder.comment("Default 300").define("Evolution Timer in seconds",300);
             this.evolution_age_hyper = builder.comment("Default 600").define("Evolution Timer in seconds for hyper",600);
