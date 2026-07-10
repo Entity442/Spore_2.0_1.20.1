@@ -1,7 +1,6 @@
 package com.Harbinger.Spore.Sentities.EvolvedInfected;
 
 import com.Harbinger.Spore.Core.SConfig;
-import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Damage.SdamageTypes;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
@@ -13,8 +12,6 @@ import com.Harbinger.Spore.Sentities.ArmedInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BasicInfected.InfectedPlayer;
-import com.Harbinger.Spore.Sentities.EvolvingInfected;
-import com.Harbinger.Spore.Sentities.Hyper.Inquisitor;
 import com.Harbinger.Spore.Sentities.SporeVibrationParameters;
 import com.Harbinger.Spore.Sentities.SporeVibrationUser;
 import net.minecraft.core.BlockPos;
@@ -28,18 +25,15 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.warden.Warden;
-import net.minecraft.world.entity.monster.warden.WardenAi;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -47,25 +41,30 @@ import net.minecraft.world.level.gameevent.DynamicGameEventListener;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.EnumSet;
-import java.util.List;
+import java.util.*;
 import java.util.function.BiConsumer;
+
+import static com.Harbinger.Spore.Sentities.EvolvedInfected.Charger.CHARGER_WALK_MODIFIER.*;
 
 public class Charger extends EvolvedInfected implements VibrationSystem , SporeVibrationParameters, ArmedInfected,HasUsableSlot {
     private final DynamicGameEventListener<Listener> dynamicGameEventListener = new DynamicGameEventListener<>(new VibrationSystem.Listener(this));
     private final VibrationSystem.User vibrationUser = new SporeVibrationUser(this,this);
     private final VibrationSystem.Data vibrationData = new VibrationSystem.Data();
     public static final EntityDataAccessor<BlockPos> ATTACK_POSITION = SynchedEntityData.defineId(Charger.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Charger.class, EntityDataSerializers.INT);
     private int earAnimationTick;
     private int meleeAttackTicks;
     private int meleeAttackTicksAnimation;
+
     public Charger(EntityType<? extends Monster> p_33002_, Level p_33003_) {
         super(p_33002_, p_33003_);
+        this.navigation = new WallClimberNavigation(this, level());
     }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(2, new HurtTargetGoal(this , livingEntity -> {return TARGET_SELECTOR.test(livingEntity);}, Infected.class).setAlertOthers(Infected.class));
@@ -92,10 +91,12 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         playMeleeAnimation();
         return super.doHurtTarget(entity);
     }
+
     public void playMeleeAnimation(){
         meleeAttackTicksAnimation = 10;
         this.level().broadcastEntityEvent(this, (byte)4);
     }
+
     public int getMeleeAttackTicks(){return meleeAttackTicksAnimation;}
 
     @Override
@@ -110,6 +111,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     public List<? extends String> getDropList() {
         return SConfig.DATAGEN.charger_loot.get();
     }
+
     @Override
     public DamageSource getCustomDamage(LivingEntity entity) {
         if (Math.random() < 0.3){
@@ -117,6 +119,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         }
         return super.getCustomDamage(entity);
     }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, SConfig.SERVER.charger_hp.get() * SConfig.SERVER.global_health.get())
@@ -126,8 +129,8 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
                 .add(Attributes.FOLLOW_RANGE, 32)
                 .add(Attributes.ATTACK_KNOCKBACK, 1)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1);
-
     }
+
     protected void populateDefaultEquipmentSlots(RandomSource p_219059_, DifficultyInstance p_219060_) {
         InfectedPlayer.createName(this,SConfig.DATAGEN.name.get());
         InfectedPlayer.createItems(this,EquipmentSlot.HEAD,SConfig.DATAGEN.player_h.get());
@@ -141,6 +144,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         this.populateDefaultEquipmentSlots(this.random, instance);
         return super.finalizeSpawn(serverLevelAccessor, instance, p_21436_, p_21437_, p_21438_);
     }
+
     @Override
     public void tick() {
         super.tick();
@@ -156,12 +160,72 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         if (meleeAttackTicksAnimation > 0){
             meleeAttackTicksAnimation--;
         }
+        if (tickCount % 20 == 0){
+            int variant = getTypeVariant();
+            if (horizontalCollision || (verticalCollision && !verticalCollisionBelow)){
+                setVariant(variant < 3 ? variant+1 : 2);
+            }else {
+                if (variant == 1 && !level().getBlockState(getOnPos().above(3)).isAir()){
+                    setVariant(1);
+                }else if (variant == 2 && !level().getBlockState(getOnPos().above(2)).isAir()){
+                    setVariant(2);
+                }else {
+                    setVariant(variant > 0 ? variant-1 : 0);
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (source.is(DamageTypes.IN_WALL)){
+            int variant = getTypeVariant();
+            setVariant(variant < 3 ? variant+1 : 2);
+        }
+        return super.hurt(source, amount);
     }
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(ATTACK_POSITION,BlockPos.ZERO);
+        this.entityData.define(ATTACK_POSITION, BlockPos.ZERO);
+        this.entityData.define(DATA_ID_TYPE_VARIANT, 0);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("Variant", this.getTypeVariant());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.entityData.set(DATA_ID_TYPE_VARIANT, tag.getInt("Variant"));
+    }
+
+    public CHARGER_WALK_MODIFIER getVariant() {
+        return CHARGER_WALK_MODIFIER.byId(this.getTypeVariant() & 255);
+    }
+
+    public int getTypeVariant() {
+        return this.entityData.get(DATA_ID_TYPE_VARIANT);
+    }
+
+    public void setVariant(CHARGER_WALK_MODIFIER variant) {
+        this.entityData.set(DATA_ID_TYPE_VARIANT, variant.getId() & 255);
+        this.refreshDimensions();
+    }
+    public void setVariant(int val){
+        this.entityData.set(DATA_ID_TYPE_VARIANT, val);
+        this.refreshDimensions();
+    }
+    @Override
+    public void onSyncedDataUpdated(List<SynchedEntityData.DataValue<?>> values) {
+        super.onSyncedDataUpdated(values);
+        if (values.equals(DATA_ID_TYPE_VARIANT)){
+            this.refreshDimensions();
+        }
     }
     protected SoundEvent getAmbientSound() {
         return Ssounds.CHARGER_AMBIENT.get();
@@ -178,33 +242,38 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     protected void playStepSound(BlockPos p_34316_, BlockState p_34317_) {
         this.playSound(this.getStepSound(), 0.15F, 1.0F);
     }
+
     public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> serverLevelBiConsumer) {
         Level level = this.level();
         if (level instanceof ServerLevel serverLevel) {
             serverLevelBiConsumer.accept(this.dynamicGameEventListener, serverLevel);
         }
-
     }
+
     @Override
     public @NotNull Data getVibrationData() {
         return vibrationData;
     }
+
     public void handleEntityEvent(byte value) {
         if (value == 4) {
             this.meleeAttackTicksAnimation = 10;
-        }else if (value == 6) {
+        } else if (value == 6) {
             this.earAnimationTick = 10;
-        }else {
+        } else {
             super.handleEntityEvent(value);
         }
     }
+
     public int getEarAnimationTick(){
         return earAnimationTick;
     }
+
     @Override
     public @NotNull User getVibrationUser() {
         return vibrationUser;
     }
+
     @Override
     public void setTargetedLocation(ServerLevel serverLevel, BlockPos blockPos) {
         if (blockPos != BlockPos.ZERO){
@@ -212,7 +281,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
             this.level().broadcastEntityEvent(this, (byte)6);
             this.playSound(Ssounds.CHARGER_EARS.get());
         }
-        entityData.set(ATTACK_POSITION,blockPos);
+        entityData.set(ATTACK_POSITION, blockPos);
     }
 
     @Override
@@ -229,15 +298,51 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     public boolean hasUsableSlot(EquipmentSlot slot) {
         return slot != EquipmentSlot.FEET;
     }
+
     public int getMeleeTicks(){
         return meleeAttackTicks;
     }
 
-    public static class RushToSoundGoal extends Goal {
+    public enum CHARGER_WALK_MODIFIER{
+        REGULAR(0, EntityDimensions.scalable(0.6f, 2.3f)),
+        BEND(1, EntityDimensions.scalable(0.6f, 1.9f)),
+        CRAWL(2, EntityDimensions.scalable(0.6f, 0.85f));
 
+        private final int id;
+        private final EntityDimensions dimensions;
+        private static final CHARGER_WALK_MODIFIER[] BY_ID = Arrays.stream(values())
+                .sorted(Comparator.comparingInt(CHARGER_WALK_MODIFIER::getId))
+                .toArray(CHARGER_WALK_MODIFIER[]::new);
+
+        CHARGER_WALK_MODIFIER(int id, EntityDimensions dimensions) {
+            this.id = id;
+            this.dimensions = dimensions;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public EntityDimensions getDimensions(){
+            return dimensions;
+        }
+
+        public static CHARGER_WALK_MODIFIER byId(int id) {
+            return BY_ID[id % BY_ID.length];
+        }
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return getVariant().getDimensions();
+    }
+
+
+    public static class RushToSoundGoal extends Goal {
         private final Charger charger;
         private int checkTicks;
         private int repathTicks;
+
         public RushToSoundGoal(Charger charger) {
             this.charger = charger;
             this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -269,26 +374,23 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
 
         @Override
         public void tick() {
-
             if (--repathTicks <= 0) {
                 repathTicks = 20;
-
                 BlockPos pos = charger.getTargetLocation();
                 charger.getNavigation().moveTo(
-                        pos.getX()+0.5,
+                        pos.getX() + 0.5,
                         pos.getY(),
-                        pos.getZ()+0.5,
+                        pos.getZ() + 0.5,
                         2
                 );
             }
 
             if (--checkTicks <= 0) {
-
                 checkTicks = 10;
-
                 List<LivingEntity> entities = charger.level().getEntitiesOfClass(
                         LivingEntity.class,
-                        charger.getBoundingBox().inflate(2), living -> {return Utilities.TARGET_SELECTOR.Test(living);}
+                        charger.getBoundingBox().inflate(2),
+                        living -> {return Utilities.TARGET_SELECTOR.Test(living);}
                 );
 
                 if (!entities.isEmpty()) {
@@ -296,6 +398,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
                     stop();
                 }
             }
+
             if (charger.blockPosition().closerThan(charger.getTargetLocation(), 2.0)) {
                 charger.getEntityData().set(Charger.ATTACK_POSITION, BlockPos.ZERO);
                 stop();
@@ -308,7 +411,8 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
             charger.playMeleeAnimation();
             List<LivingEntity> entities = charger.level().getEntitiesOfClass(
                     LivingEntity.class,
-                    charger.getBoundingBox().inflate(2), living -> {return Utilities.TARGET_SELECTOR.Test(living);}
+                    charger.getBoundingBox().inflate(2),
+                    living -> {return Utilities.TARGET_SELECTOR.Test(living);}
             );
 
             if (!entities.isEmpty()) {

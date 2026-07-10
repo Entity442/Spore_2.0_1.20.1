@@ -1,5 +1,8 @@
 package com.Harbinger.Spore.Client.Renderers;
 
+import com.Harbinger.Spore.Client.Models.ChargerBendModel;
+import com.Harbinger.Spore.Client.Models.ChargerBits;
+import com.Harbinger.Spore.Client.Models.ChargerCrawlingModel;
 import com.Harbinger.Spore.Client.Models.ChargerModel;
 import com.Harbinger.Spore.Client.Special.BaseInfectedRenderer;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Charger;
@@ -7,6 +10,7 @@ import com.Harbinger.Spore.Spore;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -34,11 +38,14 @@ import javax.annotation.Nullable;
 import java.util.*;
 
 @OnlyIn(Dist.CLIENT)
-public class ChargerRenderer<Type extends Charger> extends BaseInfectedRenderer<Type , ChargerModel<Type>> {
+public class ChargerRenderer<Type extends Charger> extends BaseInfectedRenderer<Type , EntityModel<Type>> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(Spore.MODID,
             "textures/entity/charger.png");
     private static final ResourceLocation EYES_TEXTURE = new ResourceLocation(Spore.MODID,
             "textures/entity/empty.png");
+    private final EntityModel<Type> defModel = this.getModel();
+    private final EntityModel<Type> bendModel = new ChargerBendModel<>();
+    private final EntityModel<Type> crawlingModel = new ChargerCrawlingModel<>();
     public ChargerRenderer(EntityRendererProvider.Context context) {
         super(context, new ChargerModel<>(context.bakeLayer(ChargerModel.LAYER_LOCATION)), 0.5f);
         addLayer(new ChargerArmorLayer<>(this, context.getModelManager()));
@@ -53,28 +60,35 @@ public class ChargerRenderer<Type extends Charger> extends BaseInfectedRenderer<
         return EYES_TEXTURE;
     }
 
+    @Override
+    public void render(Type type, float value1, float value2, PoseStack stack, MultiBufferSource bufferSource, int light) {
+        model = type.getVariant() == Charger.CHARGER_WALK_MODIFIER.BEND ? bendModel : type.getVariant() == Charger.CHARGER_WALK_MODIFIER.CRAWL ? crawlingModel : defModel;
+        super.render(type, value1, value2, stack, bufferSource, light);
+    }
 
-    public static class ChargerArmorLayer<T extends Charger> extends RenderLayer<T, ChargerModel<T>> {
+    public static class ChargerArmorLayer<T extends Charger> extends RenderLayer<T, EntityModel<T>> {
         private static final Map<String, ResourceLocation> ARMOR_LOCATION_CACHE = Maps.newHashMap();
         private final TextureAtlas armorTrimAtlas;
         private static final ResourceLocation BLOOD_LAYER1 = new ResourceLocation(Spore.MODID,
                 "textures/overlay/blood_overlay.png");
         private static final ResourceLocation BLOOD_LAYER2 = new ResourceLocation(Spore.MODID,
                 "textures/overlay/blood_overlay_2.png");
-        public ChargerArmorLayer(RenderLayerParent<T, ChargerModel<T>> renderLayerParent, ModelManager manager) {
+        public ChargerArmorLayer(RenderLayerParent<T, EntityModel<T>> renderLayerParent, ModelManager manager) {
             super(renderLayerParent);
             armorTrimAtlas = manager.getAtlas(Sheets.ARMOR_TRIMS_SHEET);
         }
 
         @Override
         public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, T entity, float v, float v1, float v2, float v3, float v4, float v5) {
-            ChargerModel<T> chargerModel = getParentModel();
-            renderArmorPart(entity,EquipmentSlot.HEAD,chargerModel.HeadWear,chargerModel.HeadList,poseStack,bufferSource, packedLight);
-            renderArmorPart(entity,EquipmentSlot.CHEST,chargerModel.Armor,chargerModel.ChestList,poseStack,bufferSource, packedLight);
-            renderArmorPart(entity,EquipmentSlot.CHEST,chargerModel.LeftArmWear,chargerModel.LeftArmList,poseStack,bufferSource, packedLight);
-            renderArmorPart(entity,EquipmentSlot.CHEST,chargerModel.RightArmWear,chargerModel.RightArmList,poseStack,bufferSource, packedLight);
-            renderArmorPart(entity,EquipmentSlot.LEGS,chargerModel.RightLegWear,chargerModel.RightLegList,poseStack,bufferSource, packedLight);
-            renderArmorPart(entity,EquipmentSlot.LEGS,chargerModel.LeftLegWear,chargerModel.LeftLegList,poseStack,bufferSource, packedLight);
+            if (!(getParentModel() instanceof ChargerBits bits)){
+                return;
+            }
+            renderArmorPart(entity,EquipmentSlot.HEAD,bits.HeadWear(),bits.HeadList(),poseStack,bufferSource, packedLight);
+            renderArmorPart(entity,EquipmentSlot.CHEST,bits.Chest(),bits.ChestList(),poseStack,bufferSource, packedLight);
+            renderArmorPart(entity,EquipmentSlot.CHEST,bits.LeftArm(),bits.LeftArmList(),poseStack,bufferSource, packedLight);
+            renderArmorPart(entity,EquipmentSlot.CHEST,bits.RightArm(),bits.RightArmList(),poseStack,bufferSource, packedLight);
+            renderArmorPart(entity,EquipmentSlot.LEGS,bits.RightLeg(),bits.RightLegList(),poseStack,bufferSource, packedLight);
+            renderArmorPart(entity,EquipmentSlot.LEGS,bits.LeftLeg(),bits.LeftLegList(),poseStack,bufferSource, packedLight);
         }
 
 

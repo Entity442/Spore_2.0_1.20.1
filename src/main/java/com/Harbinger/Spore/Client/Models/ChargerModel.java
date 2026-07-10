@@ -2,6 +2,7 @@ package com.Harbinger.Spore.Client.Models;// Made with Blockbench 5.1.4
 // Exported for Minecraft version 1.17 or later with Mojang mappings
 // Paste this class into your mod and generate all required imports
 
+
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Charger;
 import com.Harbinger.Spore.Spore;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -15,7 +16,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 import java.util.List;
-public class ChargerModel<T extends Charger> extends EntityModel<T> implements TentacledModel {
+
+public class ChargerModel<T extends Charger> extends EntityModel<T> implements TentacledModel,ChargerBits {
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(Spore.MODID, "chargermodel"), "main");
 	public final ModelPart Charger;
@@ -394,9 +396,7 @@ public class ChargerModel<T extends Charger> extends EntityModel<T> implements T
 
 		PartDefinition Armor = Torso.addOrReplaceChild("Armor", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-		PartDefinition cube_r1 = Armor.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(64, 60).addBox(-11.0F, -22.0F, -10.0F, 28.0F, 30.0F, 20.0F, new CubeDeformation(-8.1F)), PartPose.offsetAndRotation(-2.0F, 2.75F, 5.0F, 0.5236F, 0.0F, 0.0F));
-
-		PartDefinition cube_r2 = Armor.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(64, 60).addBox(-11.0F, -20.0F, -10.0F, 28.0F, 28.0F, 20.0F, new CubeDeformation(-8.0F)), PartPose.offsetAndRotation(-2.0F, 2.75F, 0.5F, 0.4363F, 0.0F, 0.0F));
+		PartDefinition cube_r1 = Armor.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(64, 60).addBox(-11.0F, -20.0F, -10.0F, 28.0F, 28.0F, 20.0F, new CubeDeformation(-8.0F)), PartPose.offsetAndRotation(-2.0F, 2.75F, 0.5F, 0.4363F, 0.0F, 0.0F));
 
 		PartDefinition Arms = Charger.addOrReplaceChild("Arms", CubeListBuilder.create(), PartPose.offset(-1.3565F, -14.1798F, -1.8974F));
 
@@ -524,5 +524,65 @@ public class ChargerModel<T extends Charger> extends EntityModel<T> implements T
 		if (ArmorList.contains(part)){
 			part.visible = false;
 		}
+	}
+
+	@Override
+	public List<ModelPart> HeadList() {
+		return HeadList;
+	}
+
+	@Override
+	public List<ModelPart> ChestList() {
+		return ChestList;
+	}
+
+	@Override
+	public List<ModelPart> RightArmList() {
+		return RightArmList;
+	}
+
+	@Override
+	public List<ModelPart> LeftArmList() {
+		return LeftArmList;
+	}
+
+	@Override
+	public List<ModelPart> RightLegList() {
+		return RightLegList;
+	}
+
+	@Override
+	public List<ModelPart> LeftLegList() {
+		return LeftLegList;
+	}
+
+	@Override
+	public ModelPart HeadWear() {
+		return HeadWear;
+	}
+
+	@Override
+	public ModelPart Chest() {
+		return Armor;
+	}
+
+	@Override
+	public ModelPart RightArm() {
+		return RightArmWear;
+	}
+
+	@Override
+	public ModelPart LeftArm() {
+		return LeftArmWear;
+	}
+
+	@Override
+	public ModelPart RightLeg() {
+		return RightLegWear;
+	}
+
+	@Override
+	public ModelPart LeftLeg() {
+		return LeftLegWear;
 	}
 }
