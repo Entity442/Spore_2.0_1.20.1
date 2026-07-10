@@ -1,6 +1,7 @@
 package com.Harbinger.Spore.Sentities.EvolvedInfected;
 
 import com.Harbinger.Spore.Core.SConfig;
+import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Damage.SdamageTypes;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
@@ -12,6 +13,8 @@ import com.Harbinger.Spore.Sentities.ArmedInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BasicInfected.InfectedPlayer;
+import com.Harbinger.Spore.Sentities.Projectile.Echo;
+import com.Harbinger.Spore.Sentities.Projectile.StingerProjectile;
 import com.Harbinger.Spore.Sentities.SporeVibrationParameters;
 import com.Harbinger.Spore.Sentities.SporeVibrationUser;
 import net.minecraft.core.BlockPos;
@@ -82,7 +85,14 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         });
         this.goalSelector.addGoal(3, new RushToSoundGoal(this));
         this.goalSelector.addGoal(4 ,new BufferAI(this ));
-        this.goalSelector.addGoal(4,new RandomStrollGoal(this,1));
+        this.goalSelector.addGoal(4,new RandomStrollGoal(this,1){
+            @Override
+            public void start() {
+                super.start();
+                playSound(Ssounds.CHARGER_ECO.get());
+                Locate(random.nextInt(2,7),4);
+            }
+        });
         this.goalSelector.addGoal(6,new FloatDiveGoal(this));
     }
 
@@ -91,7 +101,24 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         playMeleeAnimation();
         return super.doHurtTarget(entity);
     }
-
+    private void Locate(int count, float spread) {
+        Level level = this.level();
+        if (level.isClientSide()) return;
+        for (int i = 0; i < count; i++) {
+            Echo echo = new Echo(Sentities.ECHO.get(), level);
+            float yaw = this.random.nextFloat() * 360.0F;
+            float pitch = (this.random.nextFloat() - 0.5F) * spread * 2;
+            float radYaw = (float)Math.toRadians(yaw);
+            float radPitch = (float)Math.toRadians(pitch);
+            double x = Math.cos(radPitch) * Math.cos(radYaw);
+            double y = Math.sin(radPitch);
+            double z = Math.cos(radPitch) * Math.sin(radYaw);
+            echo.moveTo(this.getX(),this.getY()+1.25,this.getZ());
+            Vec3 direction = new Vec3(x, y, z).normalize();
+            echo.shoot(direction);
+            level.addFreshEntity(echo);
+        }
+    }
     public void playMeleeAnimation(){
         meleeAttackTicksAnimation = 10;
         this.level().broadcastEntityEvent(this, (byte)4);
