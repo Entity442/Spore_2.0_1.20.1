@@ -3,9 +3,12 @@ package com.Harbinger.Spore.Sentities.Projectile;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Charger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
@@ -13,11 +16,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.NetworkHooks;
+import org.jetbrains.annotations.NotNull;
 
 public class Echo extends Projectile {
     private BlockPos pos;
     private boolean returning = false;
-    private Vec3 velocity = Vec3.ZERO;
+    private final Vec3 velocity = Vec3.ZERO;
     private static final double SPEED = 0.25;
 
     public Echo(EntityType<? extends Projectile> type, Level level) {
@@ -25,7 +30,7 @@ public class Echo extends Projectile {
     }
 
     public void shoot(Vec3 direction) {
-        velocity = direction.normalize().scale(SPEED);
+        setDeltaMovement(direction.normalize().scale(SPEED));
     }
 
     @Override
@@ -41,25 +46,19 @@ public class Echo extends Projectile {
             returnToOwner();
         }
         if (tickCount % 200 == 0){
-            discard();
+            this.remove(RemovalReason.DISCARDED);
         }
     }
 
     private void flyForward() {
-        Vec3 start = position();
-        Vec3 end = start.add(velocity);
+        HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
 
-        HitResult result = ProjectileUtil.getHitResultOnMoveVector(
-                this,
-                this::canHitEntity
-        );
-
-        if (result.getType() != HitResult.Type.MISS) {
-            onHit(result);
+        if (hit.getType() != HitResult.Type.MISS) {
+            onHit(hit);
             return;
         }
 
-        setPos(end);
+        move(MoverType.SELF, getDeltaMovement());
     }
 
     private void returnToOwner() {
@@ -69,26 +68,27 @@ public class Echo extends Projectile {
             discard();
             return;
         }
+        Vec3 dir = owner.getEyePosition()
+                .subtract(position())
+                .normalize();
 
-        Vec3 target = owner.getEyePosition();
-        Vec3 dir = target.subtract(position());
+        setDeltaMovement(dir.scale(SPEED));
+
+        move(MoverType.SELF, getDeltaMovement());
 
         if (dir.lengthSqr() < 0.25) {
             if (pos != null && owner instanceof Charger charger && level() instanceof ServerLevel serverLevel){
                 charger.setTargetedLocation(serverLevel,pos);
             }
             discard();
-            return;
         }
 
-        dir = dir.normalize().scale(SPEED * 1.3);
-
-        setPos(position().add(dir));
     }
 
     @Override
     protected void onHit(HitResult result) {
         returning = true;
+        pos = BlockPos.containing(result.getLocation());
     }
 
     @Override
@@ -105,7 +105,10 @@ public class Echo extends Projectile {
     protected void onHitBlock(BlockHitResult result) {
         returning = true;
     }
-
+    @Override
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return NetworkHooks.getEntitySpawningPacket(this);
+    }
     @Override
     protected void defineSynchedData() {}
 

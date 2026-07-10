@@ -28,6 +28,7 @@ public class EchoRender extends EntityRenderer<Echo> {
             stack.pushPose();
             stack.mulPose(this.entityRenderDispatcher.cameraOrientation());
             stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            stack.translate(0,-1,0);
             VertexConsumer vertexconsumer = bufferSource.getBuffer(RenderType.entityCutout(this.getTextureLocation(adaptableProjectile)));
             this.model.setupAnim(adaptableProjectile,0,0,adaptableProjectile.tickCount+p_114486_,0,0);
             this.model.renderToBuffer(stack, vertexconsumer, value, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1.0F);
