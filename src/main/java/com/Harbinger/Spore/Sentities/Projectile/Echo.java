@@ -23,6 +23,7 @@ public class Echo extends Projectile {
     private BlockPos pos;
     private boolean returning = false;
     private static final double SPEED = 0.25;
+    private int life;
 
     public Echo(EntityType<? extends Projectile> type, Level level) {
         super(type, level);
@@ -35,7 +36,11 @@ public class Echo extends Projectile {
     @Override
     public void tick() {
         super.tick();
-
+        if (life > 200){
+            this.remove(RemovalReason.DISCARDED);
+        }else {
+            life++;
+        }
         if (level().isClientSide  || !isAlive())
             return;
 
@@ -44,10 +49,8 @@ public class Echo extends Projectile {
         } else {
             returnToOwner();
         }
-        if (tickCount % 200 == 0){
-            this.remove(RemovalReason.DISCARDED);
-        }
     }
+    public int getLife(){return life;}
 
     private void flyForward() {
         HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
@@ -96,9 +99,11 @@ public class Echo extends Projectile {
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult result) {
+    protected void onHitBlock(BlockHitResult p_37258_) {
+        super.onHitBlock(p_37258_);
         returning = true;
     }
+
     @Override
     public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
         return NetworkHooks.getEntitySpawningPacket(this);

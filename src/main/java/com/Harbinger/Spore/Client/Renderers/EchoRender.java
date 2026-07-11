@@ -29,9 +29,11 @@ public class EchoRender extends EntityRenderer<Echo> {
             stack.mulPose(this.entityRenderDispatcher.cameraOrientation());
             stack.mulPose(Axis.YP.rotationDegrees(180.0F));
             stack.translate(0,-1,0);
-            VertexConsumer vertexconsumer = bufferSource.getBuffer(RenderType.entityCutout(this.getTextureLocation(adaptableProjectile)));
+            VertexConsumer vertexconsumer = bufferSource.getBuffer(RenderType.entityTranslucent(this.getTextureLocation(adaptableProjectile)));
+            float alpha = 1.0f - ((float)adaptableProjectile.getLife() / 200.0f);
+            alpha = Math.max(0, Math.min(1, alpha));
             this.model.setupAnim(adaptableProjectile,0,0,adaptableProjectile.tickCount+p_114486_,0,0);
-            this.model.renderToBuffer(stack, vertexconsumer, value, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1.0F);
+            this.model.renderToBuffer(stack, vertexconsumer, value, OverlayTexture.NO_OVERLAY, 1, 1, 1, alpha);
             stack.popPose();
             super.render(adaptableProjectile, p_114486_, p_114487_, stack, bufferSource, value);
         }
