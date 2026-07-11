@@ -73,6 +73,17 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(1, new OpenDoorGoal(this, true) {
+            @Override
+            public boolean canUse() {
+                return super.canUse() && SConfig.SERVER.higher_thinking.get();
+            }
+            @Override
+            public void start() {
+                playMeleeAnimation();
+                super.start();
+            }
+        });
         this.goalSelector.addGoal(2, new HurtTargetGoal(this , livingEntity -> {return TARGET_SELECTOR.test(livingEntity);}, Infected.class).setAlertOthers(Infected.class));
         this.goalSelector.addGoal(2,new CustomMeleeAttackGoal(this,1.5,true)
         {
@@ -87,19 +98,8 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
             }
         });
         this.goalSelector.addGoal(3, new RushToSoundGoal(this));
-        this.goalSelector.addGoal(3, new OpenDoorGoal(this, true) {
-            @Override
-            public boolean canUse() {
-                return super.canUse() && SConfig.SERVER.higher_thinking.get();
-            }
-            @Override
-            public void start() {
-                playMeleeAnimation();
-                super.start();
-            }
-        });
         this.goalSelector.addGoal(4 ,new BufferAI(this ));
-        this.goalSelector.addGoal(4,new RandomStrollGoal(this,1){
+        this.goalSelector.addGoal(1,new RandomStrollGoal(this,1){
             @Override
             public void start() {
                 super.start();

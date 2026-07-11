@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.Sentities.Projectile;
 
+import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Charger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -8,6 +9,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -91,17 +93,19 @@ public class Echo extends Projectile {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         Entity entity = result.getEntity();
-        if (entity != getOwner()) {
+        if (entity != getOwner() && entity instanceof LivingEntity) {
             pos = entity.getOnPos();
+            returning = true;
         }
-
-        returning = true;
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult p_37258_) {
-        super.onHitBlock(p_37258_);
-        returning = true;
+    protected void onHitBlock(BlockHitResult result) {
+        super.onHitBlock(result);
+        if (Math.random() < 0.2){
+            pos = result.getBlockPos();
+            returning = true;
+        }
     }
 
     @Override
