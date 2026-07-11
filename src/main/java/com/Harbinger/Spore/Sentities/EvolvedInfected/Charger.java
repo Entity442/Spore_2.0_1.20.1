@@ -468,6 +468,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
 
             if (charger.blockPosition().closerThan(charger.getTargetLocation(), 2.0)) {
                 charger.getEntityData().set(Charger.ATTACK_POSITION, BlockPos.ZERO);
+                charger.playMeleeAnimation();
                 stop();
             }
         }
@@ -475,7 +476,6 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         @Override
         public void stop() {
             charger.getNavigation().stop();
-            charger.playMeleeAnimation();
             List<LivingEntity> entities = charger.level().getEntitiesOfClass(
                     LivingEntity.class,
                     charger.getBoundingBox().inflate(2),
