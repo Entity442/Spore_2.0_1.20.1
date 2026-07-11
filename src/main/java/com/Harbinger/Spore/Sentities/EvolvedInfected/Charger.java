@@ -78,11 +78,6 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
             public boolean canUse() {
                 return super.canUse() && SConfig.SERVER.higher_thinking.get();
             }
-            @Override
-            public void start() {
-                playMeleeAnimation();
-                super.start();
-            }
         });
         this.goalSelector.addGoal(2, new HurtTargetGoal(this , livingEntity -> {return TARGET_SELECTOR.test(livingEntity);}, Infected.class).setAlertOthers(Infected.class));
         this.goalSelector.addGoal(2,new CustomMeleeAttackGoal(this,1.5,true)
@@ -347,7 +342,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
 
     @Override
     public void setTargetedLocation(ServerLevel serverLevel, BlockPos blockPos) {
-        if (blockPos != BlockPos.ZERO){
+        if (blockPos != BlockPos.ZERO && getVibrationLife() <= 0){
             this.earAnimationTick = 10;
             setVibrationLife(100);
             this.level().broadcastEntityEvent(this, (byte)6);
