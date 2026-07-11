@@ -22,7 +22,6 @@ import org.jetbrains.annotations.NotNull;
 public class Echo extends Projectile {
     private BlockPos pos;
     private boolean returning = false;
-    private final Vec3 velocity = Vec3.ZERO;
     private static final double SPEED = 0.25;
 
     public Echo(EntityType<? extends Projectile> type, Level level) {
@@ -37,7 +36,7 @@ public class Echo extends Projectile {
     public void tick() {
         super.tick();
 
-        if (level().isClientSide)
+        if (level().isClientSide  || !isAlive())
             return;
 
         if (!returning) {
@@ -76,19 +75,14 @@ public class Echo extends Projectile {
 
         move(MoverType.SELF, getDeltaMovement());
 
-        if (dir.lengthSqr() < 0.25) {
-            if (pos != null && owner instanceof Charger charger && level() instanceof ServerLevel serverLevel){
+        if (owner instanceof Charger charger && level() instanceof ServerLevel serverLevel){
+            if (pos != null){
                 charger.setTargetedLocation(serverLevel,pos);
             }
-            discard();
+            if (this.distanceTo(owner) < 2){
+                discard();
+            }
         }
-
-    }
-
-    @Override
-    protected void onHit(HitResult result) {
-        returning = true;
-        pos = BlockPos.containing(result.getLocation());
     }
 
     @Override

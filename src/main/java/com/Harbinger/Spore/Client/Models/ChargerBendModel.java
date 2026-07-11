@@ -246,28 +246,28 @@ public class ChargerBendModel<T extends Charger> extends EntityModel<T> implemen
 		PartDefinition MainHead = Head.addOrReplaceChild("MainHead", CubeListBuilder.create(), PartPose.offset(0.0F, 1.3F, 3.2F));
 
 		PartDefinition Skull_r1 = MainHead.addOrReplaceChild("Skull_r1", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -3.5F, -4.0F, 8.0F, 7.0F, 8.0F, new CubeDeformation(-0.2F))
-		.texOffs(32, 0).addBox(-4.0F, 3.5F, -4.0F, 8.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
-		.texOffs(64, 98).addBox(-1.0F, -3.5F, 3.0F, 4.0F, 7.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.1435F, -3.4843F, -3.306F, -0.0873F, 0.0F, 0.0436F));
+				.texOffs(32, 0).addBox(-4.0F, 3.5F, -4.0F, 8.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
+				.texOffs(64, 98).addBox(-1.0F, -3.5F, 3.0F, 4.0F, 7.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.1435F, -3.4843F, -3.306F, -0.0873F, 0.0F, 0.0436F));
 
 		PartDefinition RightHead = MainHead.addOrReplaceChild("RightHead", CubeListBuilder.create(), PartPose.offset(0.0F, -1.3F, -3.2F));
 
 		PartDefinition RightHeadBottomHalfBack_r1 = RightHead.addOrReplaceChild("RightHeadBottomHalfBack_r1", CubeListBuilder.create().texOffs(94, 49).addBox(-4.0F, -3.5F, 1.0F, 3.0F, 7.0F, 3.0F, new CubeDeformation(0.0F))
-		.texOffs(96, 27).addBox(-4.0F, -3.5F, -2.0F, 2.0F, 7.0F, 3.0F, new CubeDeformation(0.0F))
-		.texOffs(64, 6).addBox(-4.0F, 2.5F, -4.0F, 3.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
-		.texOffs(94, 95).addBox(-4.0F, -3.5F, -4.0F, 4.0F, 6.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.1435F, -2.1843F, -0.106F, -0.0873F, 0.0F, 0.0436F));
+				.texOffs(96, 27).addBox(-4.0F, -3.5F, -2.0F, 2.0F, 7.0F, 3.0F, new CubeDeformation(0.0F))
+				.texOffs(64, 6).addBox(-4.0F, 2.5F, -4.0F, 3.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
+				.texOffs(94, 95).addBox(-4.0F, -3.5F, -4.0F, 4.0F, 6.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.1435F, -2.1843F, -0.106F, -0.0873F, 0.0F, 0.0436F));
 
 		PartDefinition LeftHead = MainHead.addOrReplaceChild("LeftHead", CubeListBuilder.create(), PartPose.offset(0.0F, -1.3F, -3.2F));
 
 		PartDefinition LeftHeadBottomHalfBack_r1 = LeftHead.addOrReplaceChild("LeftHeadBottomHalfBack_r1", CubeListBuilder.create().texOffs(84, 95).addBox(-1.0F, -3.5F, 0.0F, 1.0F, 7.0F, 4.0F, new CubeDeformation(0.0F))
-		.texOffs(74, 98).addBox(-2.0F, -3.5F, -2.0F, 2.0F, 7.0F, 2.0F, new CubeDeformation(0.0F))
-		.texOffs(60, 27).addBox(-3.0F, 1.5F, -4.0F, 3.0F, 2.0F, 2.0F, new CubeDeformation(0.0F))
-		.texOffs(96, 37).addBox(-4.0F, -3.5F, -4.0F, 4.0F, 5.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(4.1435F, -1.9843F, -0.106F, -0.0873F, 0.0F, 0.0436F));
+				.texOffs(74, 98).addBox(-2.0F, -3.5F, -2.0F, 2.0F, 7.0F, 2.0F, new CubeDeformation(0.0F))
+				.texOffs(60, 27).addBox(-3.0F, 1.5F, -4.0F, 3.0F, 2.0F, 2.0F, new CubeDeformation(0.0F))
+				.texOffs(96, 37).addBox(-4.0F, -3.5F, -4.0F, 4.0F, 5.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(4.1435F, -1.9843F, -0.106F, -0.0873F, 0.0F, 0.0436F));
 
 		PartDefinition TopHead = MainHead.addOrReplaceChild("TopHead", CubeListBuilder.create(), PartPose.offset(0.0F, -1.3F, -3.2F));
 
 		PartDefinition TopHead3_r1 = TopHead.addOrReplaceChild("TopHead3_r1", CubeListBuilder.create().texOffs(70, 27).addBox(-1.0F, -3.5F, 1.0F, 3.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
-		.texOffs(14, 59).addBox(2.0F, -3.5F, 0.0F, 1.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
-		.texOffs(0, 59).addBox(-2.0F, -3.5F, -2.0F, 4.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.1435F, -2.1843F, -0.106F, -0.0873F, 0.0F, 0.0436F));
+				.texOffs(14, 59).addBox(2.0F, -3.5F, 0.0F, 1.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
+				.texOffs(0, 59).addBox(-2.0F, -3.5F, -2.0F, 4.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.1435F, -2.1843F, -0.106F, -0.0873F, 0.0F, 0.0436F));
 
 		PartDefinition HeadFoliage = MainHead.addOrReplaceChild("HeadFoliage", CubeListBuilder.create(), PartPose.offset(0.0F, -1.3F, -3.2F));
 
@@ -320,12 +320,12 @@ public class ChargerBendModel<T extends Charger> extends EntityModel<T> implemen
 		PartDefinition RightSplitJaw = LowerJaw.addOrReplaceChild("RightSplitJaw", CubeListBuilder.create(), PartPose.offset(-2.3F, 1.0F, 3.1F));
 
 		PartDefinition RightJawTeeth_r1 = RightSplitJaw.addOrReplaceChild("RightJawTeeth_r1", CubeListBuilder.create().texOffs(24, 49).addBox(-2.0F, -1.5F, -4.0F, 4.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
-		.texOffs(32, 31).addBox(-2.0F, -0.5F, -4.0F, 4.0F, 1.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.2814F, 1.9951F, -3.4302F, 0.3876F, 0.1355F, 0.0183F));
+				.texOffs(32, 31).addBox(-2.0F, -0.5F, -4.0F, 4.0F, 1.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.2814F, 1.9951F, -3.4302F, 0.3876F, 0.1355F, 0.0183F));
 
 		PartDefinition LeftSplitJaw = LowerJaw.addOrReplaceChild("LeftSplitJaw", CubeListBuilder.create(), PartPose.offset(1.9F, 1.3F, 2.4F));
 
 		PartDefinition LeftJawTeeth_r1 = LeftSplitJaw.addOrReplaceChild("LeftJawTeeth_r1", CubeListBuilder.create().texOffs(0, 41).addBox(-4.0F, -1.5F, -4.0F, 4.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
-		.texOffs(32, 40).addBox(-4.0F, -0.5F, -4.0F, 4.0F, 1.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.7F, 2.5313F, -2.6003F, 0.6611F, -0.1322F, -0.1412F));
+				.texOffs(32, 40).addBox(-4.0F, -0.5F, -4.0F, 4.0F, 1.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.7F, 2.5313F, -2.6003F, 0.6611F, -0.1322F, -0.1412F));
 
 		PartDefinition HeadTumors = Head.addOrReplaceChild("HeadTumors", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
 
@@ -350,7 +350,7 @@ public class ChargerBendModel<T extends Charger> extends EntityModel<T> implemen
 		PartDefinition Chest = Torso.addOrReplaceChild("Chest", CubeListBuilder.create(), PartPose.offset(-0.6303F, -0.0029F, -0.9793F));
 
 		PartDefinition ChestArmor_r1 = Chest.addOrReplaceChild("ChestArmor_r1", CubeListBuilder.create().texOffs(0, 28).addBox(-5.0F, -3.5F, -3.0F, 10.0F, 7.0F, 6.0F, new CubeDeformation(0.3F))
-		.texOffs(0, 15).addBox(-5.0F, -3.5F, -3.0F, 10.0F, 7.0F, 6.0F, new CubeDeformation(0.2F)), PartPose.offsetAndRotation(1.3458F, -5.4294F, -0.5363F, 0.5067F, -0.0183F, 0.0093F));
+				.texOffs(0, 15).addBox(-5.0F, -3.5F, -3.0F, 10.0F, 7.0F, 6.0F, new CubeDeformation(0.2F)), PartPose.offsetAndRotation(1.3458F, -5.4294F, -0.5363F, 0.5067F, -0.0183F, 0.0093F));
 
 		PartDefinition ChestFoliage = Chest.addOrReplaceChild("ChestFoliage", CubeListBuilder.create(), PartPose.offset(1.4211F, 20.3103F, 1.7011F));
 
@@ -391,11 +391,11 @@ public class ChargerBendModel<T extends Charger> extends EntityModel<T> implemen
 		PartDefinition Stomach = Torso.addOrReplaceChild("Stomach", CubeListBuilder.create(), PartPose.offset(0.6303F, 0.0029F, 0.9793F));
 
 		PartDefinition StomachArmor_r1 = Stomach.addOrReplaceChild("StomachArmor_r1", CubeListBuilder.create().texOffs(32, 20).addBox(-5.0F, -3.0F, -2.0F, 9.0F, 6.0F, 5.0F, new CubeDeformation(0.1F))
-		.texOffs(32, 9).addBox(-5.0F, -3.0F, -2.0F, 9.0F, 6.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.5083F, 0.1421F, -0.4706F, 0.2879F, -0.0176F, 0.0003F));
+				.texOffs(32, 9).addBox(-5.0F, -3.0F, -2.0F, 9.0F, 6.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.5083F, 0.1421F, -0.4706F, 0.2879F, -0.0176F, 0.0003F));
 
-		PartDefinition Armor = Torso.addOrReplaceChild("Armor", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+		PartDefinition Armor = Torso.addOrReplaceChild("Armor", CubeListBuilder.create(), PartPose.offset(0.0F, 1.0F, -1.25F));
 
-		PartDefinition cube_r1 = Armor.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(64, 60).addBox(-11.0F, -20.0F, -10.0F, 28.0F, 28.0F, 20.0F, new CubeDeformation(-8.0F)), PartPose.offsetAndRotation(-2.0F, 2.75F, 0.5F, 0.4363F, 0.0F, 0.0F));
+		PartDefinition cube_r1 = Armor.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(64, 60).addBox(-11.0F, -20.0F, -10.0F, 28.0F, 28.0F, 20.0F, new CubeDeformation(-9.25F)), PartPose.offsetAndRotation(-2.25F, 0.75F, 0.5F, 0.5236F, 0.0F, 0.0F));
 
 		PartDefinition Arms = Charger.addOrReplaceChild("Arms", CubeListBuilder.create(), PartPose.offset(-1.3565F, -14.1798F, -1.8974F));
 
@@ -408,7 +408,7 @@ public class ChargerBendModel<T extends Charger> extends EntityModel<T> implemen
 		PartDefinition RightArmUpper_r1 = RightArmMain.addOrReplaceChild("RightArmUpper_r1", CubeListBuilder.create().texOffs(80, 27).addBox(-3.0F, -2.0F, -1.0F, 4.0F, 7.0F, 4.0F, new CubeDeformation(-0.2F)), PartPose.offsetAndRotation(-0.9F, 3.6F, -1.3F, -0.0698F, -0.0024F, -0.0348F));
 
 		PartDefinition RightShoulderArmor_r1 = RightArmMain.addOrReplaceChild("RightShoulderArmor_r1", CubeListBuilder.create().texOffs(32, 94).addBox(-3.0F, -2.0F, -1.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.3F))
-		.texOffs(68, 90).addBox(-3.0F, -2.0F, -1.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.2F)), PartPose.offsetAndRotation(-0.9F, 0.0F, -0.9F, -0.1396F, 0.0F, 0.0F));
+				.texOffs(68, 90).addBox(-3.0F, -2.0F, -1.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.2F)), PartPose.offsetAndRotation(-0.9F, 0.0F, -0.9F, -0.1396F, 0.0F, 0.0F));
 
 		PartDefinition RightArmWear = RightArmMain.addOrReplaceChild("RightArmWear", CubeListBuilder.create(), PartPose.offset(-1.9F, 0.0793F, 0.0155F));
 
@@ -441,7 +441,7 @@ public class ChargerBendModel<T extends Charger> extends EntityModel<T> implemen
 		PartDefinition LeftArmUpper_r1 = LeftArmMain.addOrReplaceChild("LeftArmUpper_r1", CubeListBuilder.create().texOffs(80, 38).addBox(-3.0F, -2.0F, -1.0F, 4.0F, 7.0F, 4.0F, new CubeDeformation(-0.2F)), PartPose.offsetAndRotation(3.0F, 3.3002F, -1.493F, -0.0698F, 0.0024F, 0.0348F));
 
 		PartDefinition LeftShoulderArmor_r1 = LeftArmMain.addOrReplaceChild("LeftShoulderArmor_r1", CubeListBuilder.create().texOffs(48, 94).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.3F))
-		.texOffs(0, 93).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.2F)), PartPose.offsetAndRotation(2.1F, -0.1606F, -0.1028F, -0.1396F, 0.0F, 0.0F));
+				.texOffs(0, 93).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.2F)), PartPose.offsetAndRotation(2.1F, -0.1606F, -0.1028F, -0.1396F, 0.0F, 0.0F));
 
 		PartDefinition LeftArmWear = LeftArmMain.addOrReplaceChild("LeftArmWear", CubeListBuilder.create().texOffs(160, 64).addBox(-8.0F, -8.0F, -8.0F, 16.0F, 16.0F, 16.0F, new CubeDeformation(-5.5F)), PartPose.offsetAndRotation(2.1F, -0.2106F, -0.0526F, -0.1396F, 0.0F, 0.0F));
 

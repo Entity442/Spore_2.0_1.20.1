@@ -113,6 +113,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
             double x = Math.cos(radPitch) * Math.cos(radYaw);
             double y = Math.sin(radPitch);
             double z = Math.cos(radPitch) * Math.sin(radYaw);
+            echo.setOwner(this);
             echo.moveTo(this.getX(),this.getY()+1.25,this.getZ());
             Vec3 direction = new Vec3(x, y, z).normalize();
             echo.shoot(direction);
@@ -130,7 +131,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     public void setTarget(@Nullable LivingEntity living) {
         super.setTarget(living);
         if (living != null && living.isAlive()){
-            meleeAttackTicks = 100;
+            meleeAttackTicks = 40;
         }
     }
 
@@ -208,6 +209,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         if (source.is(DamageTypes.IN_WALL)){
             int variant = getTypeVariant();
             setVariant(variant < 3 ? variant+1 : 2);
+            return false;
         }
         return super.hurt(source, amount);
     }

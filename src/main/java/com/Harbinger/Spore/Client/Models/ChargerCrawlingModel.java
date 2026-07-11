@@ -397,7 +397,7 @@ public class ChargerCrawlingModel<T extends Charger> extends EntityModel<T> impl
 
 		PartDefinition Armor = Torso.addOrReplaceChild("Armor", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-		PartDefinition cube_r1 = Armor.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(64, 60).addBox(-11.0F, -20.0F, -10.0F, 28.0F, 28.0F, 20.0F, new CubeDeformation(-8.0F)), PartPose.offsetAndRotation(-2.0F, 2.75F, 0.5F, 0.4363F, 0.0F, 0.0F));
+		PartDefinition cube_r1 = Armor.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(64, 60).addBox(-11.0F, -20.0F, -10.0F, 28.0F, 28.0F, 20.0F, new CubeDeformation(-9.25F)), PartPose.offsetAndRotation(-2.25F, 2.0F, -0.5F, 0.5236F, 0.0F, 0.0F));
 
 		PartDefinition Arms = Charger.addOrReplaceChild("Arms", CubeListBuilder.create(), PartPose.offset(-1.3565F, -14.1798F, -1.8974F));
 
