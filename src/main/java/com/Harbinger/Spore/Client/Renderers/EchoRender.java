@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.Client.Renderers;
 
+import com.Harbinger.Spore.Client.Layers.SporeRenderTypes;
 import com.Harbinger.Spore.Client.Models.EchoModel;
 import com.Harbinger.Spore.Sentities.Projectile.Echo;
 import com.Harbinger.Spore.Spore;
@@ -29,7 +30,7 @@ public class EchoRender extends EntityRenderer<Echo> {
             stack.mulPose(this.entityRenderDispatcher.cameraOrientation());
             stack.mulPose(Axis.YP.rotationDegrees(180.0F));
             stack.translate(0,-1,0);
-            VertexConsumer vertexconsumer = bufferSource.getBuffer(RenderType.entityTranslucent(this.getTextureLocation(adaptableProjectile)));
+            VertexConsumer vertexconsumer = bufferSource.getBuffer(SporeRenderTypes.glowingTranslucent(this.getTextureLocation(adaptableProjectile)));
             float alpha = 1.0f - ((float)adaptableProjectile.getLife() / 200.0f);
             alpha = Math.max(0, Math.min(1, alpha));
             this.model.setupAnim(adaptableProjectile,0,0,adaptableProjectile.tickCount+p_114486_,0,0);
