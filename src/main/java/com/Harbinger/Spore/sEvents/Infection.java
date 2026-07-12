@@ -145,6 +145,9 @@ public class Infection {
                             if (entity instanceof Pillager pillager && pillager.isPatrolLeader() && result instanceof InfectedPillager infectedPillager){
                                 infectedPillager.setVariant(InfPillagerSkins.CAPTAIN.getId());
                             }
+                            if (event.getSource().getEntity() instanceof LivingEntity livingEntity){
+                                livingEntity.awardKillScore(entity,1,event.getSource());
+                            }
                             serverLevel.addFreshEntity(result);
                             entity.discard();
                             break;
