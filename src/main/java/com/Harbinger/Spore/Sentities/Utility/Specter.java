@@ -50,6 +50,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.temporal.ChronoField;
 import java.util.*;
 
 import static com.Harbinger.Spore.ExtremelySusThings.Utilities.biomass;
@@ -145,7 +148,13 @@ public class Specter extends UtilityEntity implements Enemy, ArmorPersentageBypa
 
     public void setInvisible(boolean value){
         if (!value && getJumpscare() <= 0 && isInvisible() && getTarget() instanceof ServerPlayer serverPlayer){
-            SporePacketHandler.sendToClient(new SpecterJumpscarePacket(),serverPlayer);
+            LocalTime currentTime = LocalTime.now();
+            LocalTime startTime = LocalTime.of(20, 0);
+            LocalTime endTime = LocalTime.of(6, 0);
+
+            if (currentTime.isAfter(startTime) || currentTime.isBefore(endTime)) {
+                SporePacketHandler.sendToClient(new SpecterJumpscarePacket(), serverPlayer);
+            }
             setJumpscare(30);
         }
         entityData.set(INVISIBLE,value);
