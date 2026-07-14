@@ -370,6 +370,9 @@ public class Sitems {
     public  static final RegistryObject<Item> GROBERFUB_SPAWNEGG = ITEMS.register("groberfub_spawnegg",
             () -> new SporeSpawnEgg(Sentities.GROBER,-234242315,SpawnEggType.HYPER));
 
+    public  static final RegistryObject<Item> BERSERKER_SPAWNEGG = ITEMS.register("berserker_spawnegg",
+            () -> new SporeSpawnEgg(Sentities.BERSERKER,-765355,SpawnEggType.HYPER));
+
     public  static final RegistryObject<Item> HOLLEN_SPAWNEGG = ITEMS.register("hollen_spawnegg",
             () -> new SporeSpawnEgg(Sentities.HOLLEN,-124354364,SpawnEggType.HYPER));
 

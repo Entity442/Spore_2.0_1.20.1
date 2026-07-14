@@ -1,7 +1,6 @@
 package com.Harbinger.Spore.Sentities.Projectile;
 
-import com.Harbinger.Spore.Sentities.EvolvedInfected.Charger;
-import net.minecraft.network.syncher.SynchedEntityData;
+import com.Harbinger.Spore.Sentities.SporeVibrationParameters;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -17,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class Echo extends Projectile {
     private static final double SPEED = 0.25;
+    public static final int LIFE = 120;
     private int life;
 
     public Echo(EntityType<? extends Projectile> type, Level level) {
@@ -36,7 +36,7 @@ public class Echo extends Projectile {
     @Override
     public void tick() {
         super.tick();
-        if (life > 200){
+        if (life > LIFE){
             this.remove(RemovalReason.DISCARDED);
         }else {
             life++;
@@ -60,7 +60,7 @@ public class Echo extends Projectile {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         Entity entity = result.getEntity();
-        if (entity != getOwner() && entity instanceof LivingEntity && getOwner() instanceof Charger charger && level() instanceof ServerLevel serverLevel) {
+        if (entity != getOwner() && entity instanceof LivingEntity && getOwner() instanceof SporeVibrationParameters charger && level() instanceof ServerLevel serverLevel) {
             charger.setTargetedLocation(serverLevel,entity.getOnPos());
         }
         discard();

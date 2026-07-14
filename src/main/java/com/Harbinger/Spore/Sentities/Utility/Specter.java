@@ -1,6 +1,8 @@
 package com.Harbinger.Spore.Sentities.Utility;
 
 import com.Harbinger.Spore.Core.*;
+import com.Harbinger.Spore.ExtremelySusThings.Package.SpecterJumpscarePacket;
+import com.Harbinger.Spore.ExtremelySusThings.SporePacketHandler;
 import com.Harbinger.Spore.ExtremelySusThings.SporeSavedData;
 import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
@@ -17,6 +19,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -55,6 +58,7 @@ public class Specter extends UtilityEntity implements Enemy, ArmorPersentageBypa
     public static final EntityDataAccessor<Boolean> INVISIBLE = SynchedEntityData.defineId(Specter.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Integer> BIOMASS = SynchedEntityData.defineId(Specter.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> STOMACH = SynchedEntityData.defineId(Specter.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> JUMPSCARE = SynchedEntityData.defineId(Specter.class, EntityDataSerializers.INT);
     public static final List<BlockState> states = new ArrayList<>(){{add(Blocks.TORCH.defaultBlockState());add(Blocks.REDSTONE_TORCH.defaultBlockState());add(Blocks.TNT.defaultBlockState());add(Sblocks.CDU.get().defaultBlockState());}};
     @Nullable
     private BlockPos Targetpos;
@@ -140,6 +144,10 @@ public class Specter extends UtilityEntity implements Enemy, ArmorPersentageBypa
     }
 
     public void setInvisible(boolean value){
+        if (!value && getJumpscare() <= 0 && isInvisible() && getTarget() instanceof ServerPlayer serverPlayer){
+            SporePacketHandler.sendToClient(new SpecterJumpscarePacket(),serverPlayer);
+            setJumpscare(30);
+        }
         entityData.set(INVISIBLE,value);
     }
     public boolean isInvisible(){
@@ -171,6 +179,13 @@ public class Specter extends UtilityEntity implements Enemy, ArmorPersentageBypa
         entityData.define(INVISIBLE,false);
         entityData.define(STOMACH,0);
         entityData.define(BIOMASS,0);
+        entityData.define(JUMPSCARE,0);
+    }
+    public void setJumpscare(int i){
+        entityData.set(JUMPSCARE,i);
+    }
+    public int getJumpscare(){
+        return entityData.get(JUMPSCARE);
     }
 
     @Override
@@ -179,6 +194,7 @@ public class Specter extends UtilityEntity implements Enemy, ArmorPersentageBypa
         setInvisible(tag.getBoolean("invisible"));
         setBiomass(tag.getInt("biomass"));
         setStomach(tag.getInt("stomach"));
+        setJumpscare(tag.getInt("jumpscare"));
     }
 
     @Override
@@ -187,6 +203,7 @@ public class Specter extends UtilityEntity implements Enemy, ArmorPersentageBypa
         tag.putBoolean("invisible",isInvisible());
         tag.putInt("biomass",getBiomass());
         tag.putInt("stomach",getStomach());
+        tag.putInt("jumpscare",getJumpscare());
     }
     private boolean food(Container container){
         return container.hasAnyMatching((ItemStack::isEdible));
@@ -250,13 +267,18 @@ public class Specter extends UtilityEntity implements Enemy, ArmorPersentageBypa
             setStomach(getStomach()-10);
         }
         }
-        if (tickCount % 20 == 0 && getBiomass() > 0){
-            this.buffAI();
+        if (tickCount % 20 == 0){
+            if (getBiomass() > 0){
+                this.buffAI();
+            }
+            int i = getJumpscare();
+            if (i>0){
+                setJumpscare(i-1);
+            }
         }
         if (tickCount % 40 == 0 && horizontalCollision && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level(), this)){
             griefBlocks(this.getTarget());
         }
-
     }
 
     @Override

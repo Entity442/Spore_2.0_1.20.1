@@ -62,6 +62,11 @@ public class SporePacketHandler {
                 .decoder(SongInitializingPacket::new)
                 .consumerMainThread(SongInitializingPacket::handle)
                 .add();
+        INSTANCE.messageBuilder(SpecterJumpscarePacket.class, packetId.getAndIncrement())
+                .encoder(SpecterJumpscarePacket::encode)
+                .decoder(SpecterJumpscarePacket::new)
+                .consumerMainThread(SpecterJumpscarePacket::handle)
+                .add();
     }
     public static <T> void sendToServer(T packet) {
         INSTANCE.sendToServer(packet);

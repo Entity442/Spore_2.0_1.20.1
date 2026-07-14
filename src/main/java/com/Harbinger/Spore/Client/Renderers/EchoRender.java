@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -31,7 +30,7 @@ public class EchoRender extends EntityRenderer<Echo> {
             stack.mulPose(Axis.YP.rotationDegrees(180.0F));
             stack.translate(0,-1,0);
             VertexConsumer vertexconsumer = bufferSource.getBuffer(SporeRenderTypes.glowingTranslucent(this.getTextureLocation(adaptableProjectile)));
-            float alpha = 1.0f - ((float)adaptableProjectile.getLife() / 200.0f);
+            float alpha = 1.0f - ((float)adaptableProjectile.getLife() / Echo.LIFE);
             alpha = Math.max(0, Math.min(1, alpha));
             this.model.setupAnim(adaptableProjectile,0,0,adaptableProjectile.tickCount+p_114486_,0,0);
             this.model.renderToBuffer(stack, vertexconsumer, value, OverlayTexture.NO_OVERLAY, 1, 1, 1, alpha);

@@ -91,6 +91,12 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
             public boolean canContinueToUse() {
                 return super.canContinueToUse() && meleeAttackTicks > 0;
             }
+
+            @Override
+            public void stop() {
+                super.stop();
+                mob.setTarget(null);
+            }
         });
         this.goalSelector.addGoal(3, new RushToSoundGoal(this));
         this.goalSelector.addGoal(4 ,new BufferAI(this ));
@@ -98,7 +104,6 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
             @Override
             public void start() {
                 super.start();
-                playSound(Ssounds.CHARGER_ECO.get());
                 Locate(random.nextInt(2,7),4);
             }
         });
@@ -112,6 +117,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         return super.doHurtTarget(entity);
     }
     private void Locate(int count, float spread) {
+        playSound(Ssounds.CHARGER_ECO.get());
         Level level = this.level();
         if (level.isClientSide()) return;
         for (int i = 0; i < count; i++) {
@@ -472,6 +478,9 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
 
             if (charger.blockPosition().closerThan(charger.getTargetLocation(), 2.0)) {
                 charger.getEntityData().set(Charger.ATTACK_POSITION, BlockPos.ZERO);
+                if (Math.random() < 0.3){
+                    charger.Locate(3,2);
+                }
                 charger.playMeleeAnimation();
                 stop();
             }
