@@ -1,7 +1,6 @@
 package com.Harbinger.Spore.Sentities;
 
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
-import com.Harbinger.Spore.Sentities.EvolvedInfected.Charger;
 import com.Harbinger.Spore.Sentities.Projectile.Echo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -17,10 +16,10 @@ import org.jetbrains.annotations.Nullable;
 
 public class SporeVibrationUser implements VibrationSystem.User {
     private final SporeVibrationParameters living;
-    private final Charger charger;
+    private final LivingEntity charger;
     private final PositionSource positionSource;
 
-    public SporeVibrationUser(SporeVibrationParameters living, Charger charger) {
+    public SporeVibrationUser(SporeVibrationParameters living, LivingEntity charger) {
         this.living = living;
         positionSource = living.getPositionSource();
         this.charger = charger;
@@ -40,7 +39,7 @@ public class SporeVibrationUser implements VibrationSystem.User {
 
     @Override
     public boolean canReceiveVibration(ServerLevel serverLevel, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
-        if (charger.getMeleeTicks() > 0){
+        if (living.getDelay() > 0){
             return false;
         }
         if (context.sourceEntity() instanceof Echo){
@@ -52,7 +51,7 @@ public class SporeVibrationUser implements VibrationSystem.User {
         if (context.sourceEntity() instanceof LivingEntity living1) {
             return Utilities.TARGET_SELECTOR.Test(living1);
         }
-        return charger.isAlive() && charger.getTargetLocation().equals(BlockPos.ZERO);
+        return charger.isAlive() && living.getTargetLocation().equals(BlockPos.ZERO);
     }
 
     @Override

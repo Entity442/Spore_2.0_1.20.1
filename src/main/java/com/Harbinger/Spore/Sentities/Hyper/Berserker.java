@@ -24,6 +24,9 @@ import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import org.jetbrains.annotations.Nullable;
 
 public class Berserker extends Hyper implements VibrationSystem, SporeVibrationParameters, ArmedInfected, HasUsableSlot {
+    private int earAnimationTick;
+    private int meleeAttackTicks;
+    private int meleeAttackTicksAnimation;
     public Berserker(EntityType<? extends Monster> type, Level level) {
         super(type, level);
     }
@@ -49,6 +52,11 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     }
 
     @Override
+    public int getDelay() {
+        return 0;
+    }
+
+    @Override
     public Data getVibrationData() {
         return null;
     }
@@ -57,6 +65,22 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     public User getVibrationUser() {
         return null;
     }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (earAnimationTick > 0){
+            earAnimationTick--;
+        }
+        if (meleeAttackTicks > 0){
+            meleeAttackTicks--;
+        }
+    }
+
+    public int getEarAnimationTick(){
+        return earAnimationTick;
+    }
+    public int getMeleeAttackTicks(){return meleeAttackTicksAnimation;}
 
     protected void populateDefaultEquipmentSlots(RandomSource p_219059_, DifficultyInstance p_219060_) {
         InfectedPlayer.createName(this, SConfig.DATAGEN.name.get());

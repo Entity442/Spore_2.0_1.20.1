@@ -1,6 +1,5 @@
-package com.Harbinger.Spore.Client.Models;// Made with Blockbench 5.1.4
-// Exported for Minecraft version 1.17 or later with Mojang mappings
-// Paste this class into your mod and generate all required imports
+package com.Harbinger.Spore.Client.Models;
+
 import com.Harbinger.Spore.Sentities.Hyper.Berserker;
 import com.Harbinger.Spore.Spore;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -11,6 +10,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 
 import java.util.List;
 
@@ -33,7 +33,8 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 	private final ModelPart LT2Seg2;
 	private final ModelPart LT3;
 	private final ModelPart LT3Seg2;
-	private final ModelPart Ears;
+	private final ModelPart RightEar;
+	private final ModelPart LeftEar;
 	private final ModelPart right_jaw;
 	private final ModelPart left_jaw;
 	private final ModelPart HeadWear;
@@ -73,12 +74,12 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 	private final ModelPart leg_foliage2;
 	private final ModelPart knee_tumors;
 	private final ModelPart leg_tumors;
-	private final ModelPart leg_tumors2;
-	private final ModelPart leg_tumors3;
 	private final ModelPart lower_lleg;
 	private final ModelPart feet2;
 	private final ModelPart foot_tumors2;
 	private final ModelPart LeftLegWear;
+	private final ModelPart leg_tumors2;
+	private final ModelPart leg_tumors3;
 	private final ModelPart right_leg;
 	private final ModelPart RightLegWear;
 	private final ModelPart knee_tumor;
@@ -111,7 +112,8 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 		this.LT2Seg2 = this.LT2.getChild("LT2Seg2");
 		this.LT3 = this.EyeTendrils.getChild("LT3");
 		this.LT3Seg2 = this.LT3.getChild("LT3Seg2");
-		this.Ears = this.head.getChild("Ears");
+		this.RightEar = this.head.getChild("RightEar");
+		this.LeftEar = this.head.getChild("LeftEar");
 		this.right_jaw = this.head.getChild("right_jaw");
 		this.left_jaw = this.head.getChild("left_jaw");
 		this.HeadWear = this.head.getChild("HeadWear");
@@ -151,12 +153,12 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 		this.leg_foliage2 = this.left_leg.getChild("leg_foliage2");
 		this.knee_tumors = this.left_leg.getChild("knee_tumors");
 		this.leg_tumors = this.left_leg.getChild("leg_tumors");
-		this.leg_tumors2 = this.left_leg.getChild("leg_tumors2");
-		this.leg_tumors3 = this.left_leg.getChild("leg_tumors3");
 		this.lower_lleg = this.left_leg.getChild("lower_lleg");
 		this.feet2 = this.lower_lleg.getChild("feet2");
 		this.foot_tumors2 = this.feet2.getChild("foot_tumors2");
 		this.LeftLegWear = this.lower_lleg.getChild("LeftLegWear");
+		this.leg_tumors2 = this.lower_lleg.getChild("leg_tumors2");
+		this.leg_tumors3 = this.lower_lleg.getChild("leg_tumors3");
 		this.right_leg = this.lower_body.getChild("right_leg");
 		this.RightLegWear = this.right_leg.getChild("RightLegWear");
 		this.knee_tumor = this.right_leg.getChild("knee_tumor");
@@ -184,8 +186,8 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 		PartDefinition upper_body = berserk.addOrReplaceChild("upper_body", CubeListBuilder.create(), PartPose.offset(0.0F, -26.0015F, 1.7706F));
 
 		PartDefinition head = upper_body.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-6.0F, -9.7625F, -10.573F, 12.0F, 10.0F, 11.0F, new CubeDeformation(0.0F))
-				.texOffs(138, 5).addBox(-6.0F, -9.7625F, -10.573F, 12.0F, 10.0F, 11.0F, new CubeDeformation(-0.2F))
-				.texOffs(44, 21).addBox(-6.0F, 0.2375F, -10.573F, 12.0F, 2.0F, 11.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -16.236F, -8.1977F, -0.1309F, 0.0F, 0.0F));
+		.texOffs(138, 5).addBox(-6.0F, -9.7625F, -10.573F, 12.0F, 10.0F, 11.0F, new CubeDeformation(-0.2F))
+		.texOffs(44, 21).addBox(-6.0F, 0.2375F, -10.573F, 12.0F, 2.0F, 11.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -16.236F, -8.1977F, -0.1309F, 0.0F, 0.0F));
 
 		PartDefinition head_foliage = head.addOrReplaceChild("head_foliage", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 41.0373F, 11.8851F, 0.1309F, 0.0F, 0.0F));
 
@@ -196,7 +198,7 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 		PartDefinition foliage_petal_r3 = head_foliage.addOrReplaceChild("foliage_petal_r3", CubeListBuilder.create().texOffs(0, 105).addBox(-3.9985F, 0.0267F, -3.4722F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-6.4218F, -46.987F, -11.0222F, -2.9468F, 0.065F, 3.1F));
 
 		PartDefinition foliage_petal_r4 = head_foliage.addOrReplaceChild("foliage_petal_r4", CubeListBuilder.create().texOffs(0, 105).addBox(7.8835F, -4.8113F, 0.6327F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F))
-				.texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.5782F, -49.237F, -11.5222F, -2.962F, -0.3169F, 2.7655F));
+		.texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.5782F, -49.237F, -11.5222F, -2.962F, -0.3169F, 2.7655F));
 
 		PartDefinition foliage_petal_r5 = head_foliage.addOrReplaceChild("foliage_petal_r5", CubeListBuilder.create().texOffs(0, 105).addBox(-2.8986F, 1.9074F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.5782F, -48.237F, -11.5222F, 0.0F, 0.0F, 0.3054F));
 
@@ -234,19 +236,19 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 
 		PartDefinition ClickerPetal1_r1 = clicker_foliage.addOrReplaceChild("ClickerPetal1_r1", CubeListBuilder.create().texOffs(90, 17).addBox(-7.2823F, 0.1492F, -4.1352F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.4582F, -47.0411F, -16.736F, 1.5154F, -0.2583F, 0.5586F));
 
-		PartDefinition head_tumors = head.addOrReplaceChild("head_tumors", CubeListBuilder.create(), PartPose.offset(0.0F, 42.2375F, 6.427F));
+		PartDefinition head_tumors = head.addOrReplaceChild("head_tumors", CubeListBuilder.create(), PartPose.offset(5.0F, -8.7625F, -0.573F));
 
-		PartDefinition tumor_r1 = head_tumors.addOrReplaceChild("tumor_r1", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.5F, -51.0156F, -7.0733F, -1.6914F, -0.058F, -1.2393F));
+		PartDefinition tumor_r1 = head_tumors.addOrReplaceChild("tumor_r1", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.5F, -0.0156F, -0.0733F, -1.6914F, -0.058F, -1.2393F));
 
-		PartDefinition tumor_r2 = head_tumors.addOrReplaceChild("tumor_r2", CubeListBuilder.create().texOffs(123, 43).addBox(-1.3266F, -0.8729F, -0.9537F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(3.75F, -52.0156F, -6.3233F, -1.0902F, -0.4815F, -0.7732F));
+		PartDefinition tumor_r2 = head_tumors.addOrReplaceChild("tumor_r2", CubeListBuilder.create().texOffs(123, 43).addBox(-1.3266F, -0.8729F, -0.9537F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(-1.25F, -1.0156F, 0.6767F, -1.0902F, -0.4815F, -0.7732F));
 
-		PartDefinition bolbous_tumors = head.addOrReplaceChild("bolbous_tumors", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 41.5594F, 7.9194F, 0.1309F, 0.0F, 0.0F));
+		PartDefinition bolbous_tumors = head.addOrReplaceChild("bolbous_tumors", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -9.4406F, -10.0806F, 0.1309F, 0.0F, 0.0F));
 
-		PartDefinition tumor_small_r1 = bolbous_tumors.addOrReplaceChild("tumor_small_r1", CubeListBuilder.create().texOffs(123, 43).addBox(-1.565F, -0.7654F, 0.6396F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(2.5F, -53.0F, -12.0F, 0.1421F, 0.3288F, -0.9467F));
+		PartDefinition tumor_small_r1 = bolbous_tumors.addOrReplaceChild("tumor_small_r1", CubeListBuilder.create().texOffs(123, 43).addBox(-1.565F, -0.7654F, 0.6396F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(2.5F, -0.0868F, -0.8108F, 0.1421F, 0.3288F, -0.9467F));
 
-		PartDefinition tumor_small_r2 = bolbous_tumors.addOrReplaceChild("tumor_small_r2", CubeListBuilder.create().texOffs(123, 43).addBox(0.0729F, -1.1487F, 0.3745F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.25F, -53.0F, -12.0F, -0.1078F, -0.66F, 0.3376F));
+		PartDefinition tumor_small_r2 = bolbous_tumors.addOrReplaceChild("tumor_small_r2", CubeListBuilder.create().texOffs(123, 43).addBox(0.0729F, -1.1487F, 0.3745F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.25F, -0.0868F, -0.8108F, -0.1078F, -0.66F, 0.3376F));
 
-		PartDefinition tumor_r3 = bolbous_tumors.addOrReplaceChild("tumor_r3", CubeListBuilder.create().texOffs(118, 41).addBox(-1.2289F, -2.2275F, 0.0683F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, -53.5F, -12.5F, -0.4343F, -0.1555F, -1.0671F));
+		PartDefinition tumor_r3 = bolbous_tumors.addOrReplaceChild("tumor_r3", CubeListBuilder.create().texOffs(118, 41).addBox(-1.2289F, -2.2275F, 0.0684F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, -0.5868F, -1.3108F, -0.4343F, -0.1555F, -1.0671F));
 
 		PartDefinition EyeTendrils = head.addOrReplaceChild("EyeTendrils", CubeListBuilder.create(), PartPose.offsetAndRotation(2.5852F, -4.3709F, -11.6484F, 1.6144F, 0.0F, 0.0F));
 
@@ -266,45 +268,47 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 
 		PartDefinition LT3Seg2 = LT3.addOrReplaceChild("LT3Seg2", CubeListBuilder.create().texOffs(155, 26).addBox(-1.0F, -4.3F, -1.0F, 2.0F, 5.0F, 2.0F, new CubeDeformation(-0.65F)), PartPose.offsetAndRotation(0.1899F, -2.636F, -0.1056F, 0.5293F, -0.4571F, -0.0516F));
 
-		PartDefinition Ears = head.addOrReplaceChild("Ears", CubeListBuilder.create(), PartPose.offset(0.0F, 42.2375F, 6.427F));
+		PartDefinition RightEar = head.addOrReplaceChild("RightEar", CubeListBuilder.create(), PartPose.offset(-2.7F, -8.4625F, -4.773F));
 
-		PartDefinition LeftEar_r1 = Ears.addOrReplaceChild("LeftEar_r1", CubeListBuilder.create().texOffs(86, 48).addBox(0.0641F, -12.9815F, -1.0351F, 16.0F, 12.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.3F, -50.7F, -11.2F, 0.0F, -0.0873F, 0.1309F));
+		PartDefinition RightEar_r1 = RightEar.addOrReplaceChild("RightEar_r1", CubeListBuilder.create().texOffs(0, 85).addBox(-15.8127F, -12.99F, -1.0458F, 16.0F, 12.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.0131F, 0.0416F, -0.3057F));
 
-		PartDefinition RightEar_r1 = Ears.addOrReplaceChild("RightEar_r1", CubeListBuilder.create().texOffs(0, 85).addBox(-15.8127F, -12.99F, -1.0458F, 16.0F, 12.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-2.7F, -50.7F, -11.2F, -0.0131F, 0.0416F, -0.3057F));
+		PartDefinition LeftEar = head.addOrReplaceChild("LeftEar", CubeListBuilder.create(), PartPose.offset(3.0F, -9.7625F, -5.573F));
+
+		PartDefinition LeftEar_r1 = LeftEar.addOrReplaceChild("LeftEar_r1", CubeListBuilder.create().texOffs(86, 48).addBox(0.0641F, -12.9815F, -1.0351F, 16.0F, 12.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.7F, 1.3F, 0.8F, 0.0F, -0.0873F, 0.1309F));
 
 		PartDefinition right_jaw = head.addOrReplaceChild("right_jaw", CubeListBuilder.create(), PartPose.offset(-5.5F, 0.7375F, -0.573F));
 
 		PartDefinition right_jaw_r1 = right_jaw.addOrReplaceChild("right_jaw_r1", CubeListBuilder.create().texOffs(72, 66).addBox(-0.5F, -0.5F, -11.0F, 6.0F, 2.0F, 12.0F, new CubeDeformation(0.0F))
-				.texOffs(0, 71).addBox(-0.5F, -2.5F, -11.0F, 6.0F, 2.0F, 12.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.5253F, 0.0756F, 0.0437F));
+		.texOffs(0, 71).addBox(-0.5F, -2.5F, -11.0F, 6.0F, 2.0F, 12.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.5253F, 0.0756F, 0.0437F));
 
 		PartDefinition left_jaw = head.addOrReplaceChild("left_jaw", CubeListBuilder.create(), PartPose.offsetAndRotation(5.5F, 0.7375F, -0.573F, 0.2193F, -0.1298F, -0.0172F));
 
 		PartDefinition left_teeth_r1 = left_jaw.addOrReplaceChild("left_teeth_r1", CubeListBuilder.create().texOffs(80, 34).addBox(-5.5F, -2.5F, -11.0F, 6.0F, 2.0F, 12.0F, new CubeDeformation(0.0F))
-				.texOffs(36, 66).addBox(-5.5F, -0.5F, -11.0F, 6.0F, 2.0F, 12.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.4456F, -0.1974F, -0.0934F));
+		.texOffs(36, 66).addBox(-5.5F, -0.5F, -11.0F, 6.0F, 2.0F, 12.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.4456F, -0.1974F, -0.0934F));
 
 		PartDefinition HeadWear = head.addOrReplaceChild("HeadWear", CubeListBuilder.create(), PartPose.offsetAndRotation(2.95F, -8.4625F, -1.573F, -0.8354F, 0.5114F, -0.2475F));
 
 		PartDefinition Helmet_r1 = HeadWear.addOrReplaceChild("Helmet_r1", CubeListBuilder.create().texOffs(0, 0).addBox(-16.0F, -16.0F, -16.0F, 32.0F, 32.0F, 32.0F, new CubeDeformation(-11.5F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.0873F, 0.0F, 0.0436F));
 
 		PartDefinition torso = upper_body.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(0, 57).addBox(-6.0F, -7.2974F, -2.5671F, 12.0F, 8.0F, 6.0F, new CubeDeformation(0.0F))
-				.texOffs(36, 80).addBox(-6.0F, -7.2974F, -2.5671F, 12.0F, 8.0F, 6.0F, new CubeDeformation(0.3F)), PartPose.offsetAndRotation(0.0F, 0.2989F, -2.2035F, 0.2182F, 0.0F, 0.0F));
+		.texOffs(36, 80).addBox(-6.0F, -7.2974F, -2.5671F, 12.0F, 8.0F, 6.0F, new CubeDeformation(0.3F)), PartPose.offsetAndRotation(0.0F, 0.2989F, -2.2035F, 0.2182F, 0.0F, 0.0F));
 
 		PartDefinition chest_calcified_r1 = torso.addOrReplaceChild("chest_calcified_r1", CubeListBuilder.create().texOffs(0, 39).addBox(-7.0F, -10.0F, -6.0F, 14.0F, 10.0F, 8.0F, new CubeDeformation(0.3F))
-				.texOffs(0, 21).addBox(-7.0F, -10.0F, -6.0F, 14.0F, 10.0F, 8.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(0.0F, -7.2974F, 2.4329F, 0.0873F, 0.0F, 0.0F));
+		.texOffs(0, 21).addBox(-7.0F, -10.0F, -6.0F, 14.0F, 10.0F, 8.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(0.0F, -7.2974F, 2.4329F, 0.0873F, 0.0F, 0.0F));
 
 		PartDefinition torso_foliage = torso.addOrReplaceChild("torso_foliage", CubeListBuilder.create(), PartPose.offset(0.0F, 25.7026F, 0.4329F));
 
 		PartDefinition foliage_petal_bigger_r1 = torso_foliage.addOrReplaceChild("foliage_petal_bigger_r1", CubeListBuilder.create().texOffs(32, 94).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.9681F, -23.3325F, 2.331F, -0.663F, -0.8774F, 1.3486F));
 
 		PartDefinition foliage_petal_bigger_r2 = torso_foliage.addOrReplaceChild("foliage_petal_bigger_r2", CubeListBuilder.create().texOffs(32, 94).addBox(-6.9381F, 5.3791F, -4.6579F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F))
-				.texOffs(32, 94).addBox(-2.7662F, 0.6428F, -4.2542F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.0319F, -27.7535F, 4.3354F, -0.5968F, 0.3671F, -0.6029F));
+		.texOffs(32, 94).addBox(-2.7662F, 0.6428F, -4.2542F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.0319F, -27.7535F, 4.3354F, -0.5968F, 0.3671F, -0.6029F));
 
 		PartDefinition foliage_petal_bigger_r3 = torso_foliage.addOrReplaceChild("foliage_petal_bigger_r3", CubeListBuilder.create().texOffs(32, 94).addBox(-4.0555F, 0.4524F, -4.2056F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(3.7819F, -25.3634F, -3.3644F, 0.0699F, 0.6253F, -0.3051F));
 
 		PartDefinition foliage_petal_bigger_r4 = torso_foliage.addOrReplaceChild("foliage_petal_bigger_r4", CubeListBuilder.create().texOffs(32, 94).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.2181F, -25.3634F, -3.3644F, 0.0653F, 0.7464F, 0.2465F));
 
 		PartDefinition foliage_petal_bigger_r5 = torso_foliage.addOrReplaceChild("foliage_petal_bigger_r5", CubeListBuilder.create().texOffs(32, 94).addBox(-17.5233F, -26.8702F, -1.9571F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F))
-				.texOffs(32, 94).addBox(-17.7376F, -23.5343F, -3.3083F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.9681F, -11.4788F, -5.4183F, 0.0727F, 0.7645F, 0.3368F));
+		.texOffs(32, 94).addBox(-17.7376F, -23.5343F, -3.3083F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.9681F, -11.4788F, -5.4183F, 0.0727F, 0.7645F, 0.3368F));
 
 		PartDefinition BackFoliage = torso_foliage.addOrReplaceChild("BackFoliage", CubeListBuilder.create(), PartPose.offsetAndRotation(6.4066F, -36.0505F, 4.8296F, -2.3198F, -0.856F, 2.8272F));
 
@@ -328,36 +332,36 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 
 		PartDefinition neck_tumors = torso.addOrReplaceChild("neck_tumors", CubeListBuilder.create(), PartPose.offset(0.0F, 25.7026F, 0.4329F));
 
-		PartDefinition tumor = neck_tumors.addOrReplaceChild("tumor", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -0.5156F, -5.5733F, -0.2182F, 0.0F, 0.0F));
+		PartDefinition tumor = neck_tumors.addOrReplaceChild("tumor", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -45.5156F, -0.5733F, -0.2182F, 0.0F, 0.0F));
 
-		PartDefinition tumor_r4 = tumor.addOrReplaceChild("tumor_r4", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(3.0F, -43.5F, -4.5F, 0.3917F, -0.2849F, 0.1613F));
+		PartDefinition tumor_r4 = tumor.addOrReplaceChild("tumor_r4", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(3.0F, 1.5155F, 0.3583F, 0.3917F, -0.2849F, 0.1613F));
 
-		PartDefinition tumor2 = neck_tumors.addOrReplaceChild("tumor2", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -0.5156F, -5.5733F, -0.2182F, 0.0F, 0.0F));
+		PartDefinition tumor2 = neck_tumors.addOrReplaceChild("tumor2", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -43.5156F, -0.5733F, -0.2182F, 0.0F, 0.0F));
 
-		PartDefinition tumor_large_r1 = tumor2.addOrReplaceChild("tumor_large_r1", CubeListBuilder.create().texOffs(116, 39).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, -44.0F, -4.0F, 0.0F, -0.2182F, -0.5672F));
+		PartDefinition tumor_large_r1 = tumor2.addOrReplaceChild("tumor_large_r1", CubeListBuilder.create().texOffs(116, 39).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, -0.9371F, 0.4254F, 0.0F, -0.2182F, -0.5672F));
 
-		PartDefinition tumor_r5 = tumor2.addOrReplaceChild("tumor_r5", CubeListBuilder.create().texOffs(123, 43).addBox(-1.3266F, -0.8729F, -0.9537F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(-3.5F, -43.5F, -5.0F, -0.3491F, 0.0F, -0.3927F));
+		PartDefinition tumor_r5 = tumor2.addOrReplaceChild("tumor_r5", CubeListBuilder.create().texOffs(123, 43).addBox(-1.3266F, -0.8729F, -0.9537F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(-3.5F, -0.4371F, -0.5746F, -0.3491F, 0.0F, -0.3927F));
 
 		PartDefinition spine = torso.addOrReplaceChild("spine", CubeListBuilder.create(), PartPose.offset(0.0F, 25.7026F, 0.4329F));
 
 		PartDefinition spike_r1 = spine.addOrReplaceChild("spike_r1", CubeListBuilder.create().texOffs(64, 94).addBox(0.01F, -1.0F, 1.0F, 0.0F, 3.0F, 2.0F, new CubeDeformation(0.0F))
-				.texOffs(98, 60).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -26.6789F, 3.8119F, -0.6109F, 0.0F, 0.0F));
+		.texOffs(98, 60).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -26.6789F, 3.8119F, -0.6109F, 0.0F, 0.0F));
 
 		PartDefinition spike_r2 = spine.addOrReplaceChild("spike_r2", CubeListBuilder.create().texOffs(32, 85).addBox(0.0F, 0.0F, 1.25F, 0.0F, 7.0F, 2.0F, new CubeDeformation(0.0F))
-				.texOffs(127, 88).addBox(-1.0F, 0.0F, -0.75F, 2.0F, 7.0F, 2.0F, new CubeDeformation(-0.03F)), PartPose.offsetAndRotation(0.0F, -33.619F, 4.7256F, -0.1309F, 0.0F, 0.0F));
+		.texOffs(127, 88).addBox(-1.0F, 0.0F, -0.75F, 2.0F, 7.0F, 2.0F, new CubeDeformation(-0.03F)), PartPose.offsetAndRotation(0.0F, -33.619F, 4.7256F, -0.1309F, 0.0F, 0.0F));
 
 		PartDefinition spike_r3 = spine.addOrReplaceChild("spike_r3", CubeListBuilder.create().texOffs(32, 82).addBox(0.0F, -11.0F, 4.0F, 0.0F, 11.0F, 2.0F, new CubeDeformation(0.0F))
-				.texOffs(127, 88).addBox(-1.0F, -10.0F, 2.0F, 2.0F, 10.0F, 2.0F, new CubeDeformation(0.0F))
-				.texOffs(122, 25).addBox(0.0F, -13.0F, 1.0F, 0.0F, 2.0F, 5.0F, new CubeDeformation(0.0F))
-				.texOffs(50, 102).addBox(-1.0F, -11.0F, 0.0F, 2.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -33.0F, 2.0F, 0.0873F, 0.0F, 0.0F));
+		.texOffs(127, 88).addBox(-1.0F, -10.0F, 2.0F, 2.0F, 10.0F, 2.0F, new CubeDeformation(0.0F))
+		.texOffs(122, 25).addBox(0.0F, -13.0F, 1.0F, 0.0F, 2.0F, 5.0F, new CubeDeformation(0.0F))
+		.texOffs(50, 102).addBox(-1.0F, -11.0F, 0.0F, 2.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -33.0F, 2.0F, 0.0873F, 0.0F, 0.0F));
 
 		PartDefinition arms = upper_body.addOrReplaceChild("arms", CubeListBuilder.create(), PartPose.offset(0.0F, -16.2076F, -5.7458F));
 
 		PartDefinition right_arm = arms.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(0, 112).addBox(-4.5F, -1.5F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.3F))
-				.texOffs(92, 117).addBox(-4.5F, -1.5F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.4F))
-				.texOffs(72, 111).addBox(-4.5F, 3.5F, -2.5F, 5.0F, 7.0F, 5.0F, new CubeDeformation(0.1F))
-				.texOffs(82, 0).addBox(-5.5F, 10.5F, -3.5F, 7.0F, 10.0F, 7.0F, new CubeDeformation(0.0F))
-				.texOffs(23, 97).addBox(-10.5F, 10.5F, 0.0F, 5.0F, 10.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-7.5F, 0.0F, 0.0F, -0.1301F, -0.0355F, 0.1804F));
+		.texOffs(92, 117).addBox(-4.5F, -1.5F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.4F))
+		.texOffs(72, 111).addBox(-4.5F, 3.5F, -2.5F, 5.0F, 7.0F, 5.0F, new CubeDeformation(0.1F))
+		.texOffs(82, 0).addBox(-5.5F, 10.5F, -3.5F, 7.0F, 10.0F, 7.0F, new CubeDeformation(0.0F))
+		.texOffs(23, 97).addBox(-10.5F, 10.5F, 0.0F, 5.0F, 10.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-7.5F, 0.0F, 0.0F, -0.1301F, -0.0355F, 0.1804F));
 
 		PartDefinition hand = right_arm.addOrReplaceChild("hand", CubeListBuilder.create().texOffs(46, 0).addBox(-4.2239F, -0.401F, -4.3482F, 9.0F, 10.0F, 9.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.2761F, 20.901F, -0.1518F));
 
@@ -434,10 +438,10 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 		PartDefinition foliage_petal_bigger_r13 = arm_foliage.addOrReplaceChild("foliage_petal_bigger_r13", CubeListBuilder.create().texOffs(32, 94).addBox(-4.4284F, 0.1148F, -3.7691F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-12.1718F, -35.737F, -5.2722F, -0.1339F, -0.4623F, 0.2934F));
 
 		PartDefinition left_arm = arms.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(112, 95).addBox(-4.5F, -1.5F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.3F))
-				.texOffs(112, 112).addBox(-4.5F, -1.5F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.4F))
-				.texOffs(20, 115).addBox(-4.5F, 3.5F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.1F))
-				.texOffs(72, 80).addBox(-5.5F, 7.5F, -3.5F, 7.0F, 11.0F, 7.0F, new CubeDeformation(0.0F))
-				.texOffs(40, 115).addBox(1.5F, 7.5F, 0.25F, 5.0F, 11.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(11.5F, 0.0F, 0.0F, -0.0848F, -0.0393F, -0.1369F));
+		.texOffs(112, 112).addBox(-4.5F, -1.5F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.4F))
+		.texOffs(20, 115).addBox(-4.5F, 3.5F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.1F))
+		.texOffs(72, 80).addBox(-5.5F, 7.5F, -3.5F, 7.0F, 11.0F, 7.0F, new CubeDeformation(0.0F))
+		.texOffs(40, 115).addBox(1.5F, 7.5F, 0.25F, 5.0F, 11.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(11.5F, 0.0F, 0.0F, -0.0848F, -0.0393F, -0.1369F));
 
 		PartDefinition hand2 = left_arm.addOrReplaceChild("hand2", CubeListBuilder.create().texOffs(44, 34).addBox(-4.2611F, -0.6378F, -3.8585F, 9.0F, 12.0F, 9.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.2389F, 19.1378F, -0.6415F));
 
@@ -533,37 +537,29 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 
 		PartDefinition leg_foliage2 = left_leg.addOrReplaceChild("leg_foliage2", CubeListBuilder.create(), PartPose.offsetAndRotation(-4.4392F, 21.4347F, 0.8029F, 0.0F, 0.0F, 0.0436F));
 
-		PartDefinition foliage_petal_bigger_r21 = leg_foliage2.addOrReplaceChild("foliage_petal_bigger_r21", CubeListBuilder.create().texOffs(32, 94).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(4.7819F, -4.737F, -4.2215F, 0.2489F, 0.6791F, -0.1554F));
+		PartDefinition foliage_petal_bigger_r21 = leg_foliage2.addOrReplaceChild("foliage_petal_bigger_r21", CubeListBuilder.create().texOffs(32, 94).addBox(-4.7486F, -0.0327F, -4.0327F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(4.6282F, -15.6854F, 2.3722F, -1.5863F, -1.3909F, 1.3283F));
 
-		PartDefinition foliage_petal_bigger_r22 = leg_foliage2.addOrReplaceChild("foliage_petal_bigger_r22", CubeListBuilder.create().texOffs(32, 94).addBox(-4.7486F, -0.0327F, -4.0327F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(4.6282F, -15.6854F, 2.3722F, -1.5863F, -1.3909F, 1.3283F));
+		PartDefinition foliage_petal_bigger_r22 = leg_foliage2.addOrReplaceChild("foliage_petal_bigger_r22", CubeListBuilder.create().texOffs(32, 94).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.0319F, -12.987F, 1.0285F, 0.0F, -0.3927F, 0.0F));
 
-		PartDefinition foliage_petal_bigger_r23 = leg_foliage2.addOrReplaceChild("foliage_petal_bigger_r23", CubeListBuilder.create().texOffs(32, 94).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.0319F, -12.987F, 1.0285F, 0.0F, -0.3927F, 0.0F));
+		PartDefinition foliage_petal_bigger_r23 = leg_foliage2.addOrReplaceChild("foliage_petal_bigger_r23", CubeListBuilder.create().texOffs(32, 94).addBox(-2.4294F, -0.7024F, -5.2902F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.0319F, -17.737F, 2.7785F, -0.3373F, 0.6741F, -0.5119F));
 
-		PartDefinition foliage_petal_bigger_r24 = leg_foliage2.addOrReplaceChild("foliage_petal_bigger_r24", CubeListBuilder.create().texOffs(32, 94).addBox(-2.4294F, -0.7024F, -5.2902F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.0319F, -17.737F, 2.7785F, -0.3373F, 0.6741F, -0.5119F));
+		PartDefinition knee_tumors = left_leg.addOrReplaceChild("knee_tumors", CubeListBuilder.create(), PartPose.offsetAndRotation(0.5608F, 8.4347F, -3.1971F, 0.0F, 0.0F, 0.0436F));
 
-		PartDefinition knee_tumors = left_leg.addOrReplaceChild("knee_tumors", CubeListBuilder.create(), PartPose.offsetAndRotation(-4.4392F, 21.4347F, 0.8029F, 0.0F, 0.0F, 0.0436F));
+		PartDefinition tumor_large_r2 = knee_tumors.addOrReplaceChild("tumor_large_r2", CubeListBuilder.create().texOffs(116, 39).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.4282F, -1.2943F, 1.25F, 0.0F, -0.48F, 0.6109F));
 
-		PartDefinition tumor_large_r2 = knee_tumors.addOrReplaceChild("tumor_large_r2", CubeListBuilder.create().texOffs(116, 39).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(4.0F, -14.5F, -2.75F, 0.0F, -0.48F, 0.6109F));
+		PartDefinition tumor_r7 = knee_tumors.addOrReplaceChild("tumor_r7", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.0718F, 0.2057F, 0.0F, -0.4184F, -0.9399F, 0.9215F));
 
-		PartDefinition tumor_r7 = knee_tumors.addOrReplaceChild("tumor_r7", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.5F, -13.0F, -4.0F, -0.4184F, -0.9399F, 0.9215F));
+		PartDefinition leg_tumors = left_leg.addOrReplaceChild("leg_tumors", CubeListBuilder.create(), PartPose.offsetAndRotation(3.5608F, 3.4347F, 0.8029F, 0.0F, 0.0F, 0.0436F));
 
-		PartDefinition leg_tumors = left_leg.addOrReplaceChild("leg_tumors", CubeListBuilder.create(), PartPose.offsetAndRotation(-4.4392F, 21.4347F, 0.8029F, 0.0F, 0.0F, 0.0436F));
-
-		PartDefinition tumor_r8 = leg_tumors.addOrReplaceChild("tumor_r8", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.0F, -18.25F, -1.5F, -0.3558F, -0.8946F, 1.4961F));
-
-		PartDefinition leg_tumors2 = left_leg.addOrReplaceChild("leg_tumors2", CubeListBuilder.create(), PartPose.offsetAndRotation(-4.4392F, 21.4347F, 0.8029F, 0.0F, 0.0F, 0.0436F));
-
-		PartDefinition tumor_r9 = leg_tumors2.addOrReplaceChild("tumor_r9", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.0F, -8.75F, -3.75F, -2.4044F, 0.2304F, -0.8748F));
-
-		PartDefinition leg_tumors3 = left_leg.addOrReplaceChild("leg_tumors3", CubeListBuilder.create(), PartPose.offsetAndRotation(-4.4392F, 21.4347F, 0.8029F, 0.0F, 0.0F, 0.0436F));
-
-		PartDefinition tumor_r10 = leg_tumors3.addOrReplaceChild("tumor_r10", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(-0.15F)), PartPose.offsetAndRotation(2.75F, -10.75F, -3.75F, -2.749F, 0.4622F, -0.5487F));
+		PartDefinition tumor_r8 = leg_tumors.addOrReplaceChild("tumor_r8", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-1.2072F, 0.0818F, -1.5F, -0.3558F, -0.8946F, 1.4961F));
 
 		PartDefinition lower_lleg = left_leg.addOrReplaceChild("lower_lleg", CubeListBuilder.create(), PartPose.offset(0.5F, 8.6325F, -1.6637F));
 
 		PartDefinition calf_r1 = lower_lleg.addOrReplaceChild("calf_r1", CubeListBuilder.create().texOffs(50, 107).addBox(-3.0F, -0.0257F, -2.8916F, 6.0F, 7.0F, 5.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(0.0F, 0.2947F, 2.0943F, -0.2618F, 0.0F, 0.0F));
 
 		PartDefinition feet2 = lower_lleg.addOrReplaceChild("feet2", CubeListBuilder.create(), PartPose.offsetAndRotation(-4.9392F, 12.8021F, 2.4666F, 0.0F, 0.0F, 0.0436F));
+
+		PartDefinition foliage_petal_bigger_r24 = feet2.addOrReplaceChild("foliage_petal_bigger_r24", CubeListBuilder.create().texOffs(32, 94).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(4.7819F, -4.737F, -4.2215F, 0.2489F, 0.6791F, -0.1554F));
 
 		PartDefinition foot_r1 = feet2.addOrReplaceChild("foot_r1", CubeListBuilder.create().texOffs(108, 60).addBox(-3.0F, 11.0F, -4.0F, 6.0F, 2.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(4.375F, -13.03F, -2.25F, 0.0F, 0.0F, -0.0436F));
 
@@ -573,9 +569,17 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 
 		PartDefinition tumor_large_r3 = foot_tumors2.addOrReplaceChild("tumor_large_r3", CubeListBuilder.create().texOffs(116, 39).addBox(-1.165F, -1.9823F, -2.0253F, 4.0F, 4.0F, 4.0F, new CubeDeformation(-0.4F)), PartPose.offsetAndRotation(-0.75F, -0.75F, -0.5F, -0.6109F, 0.8727F, 0.0F));
 
-		PartDefinition tumor_r11 = foot_tumors2.addOrReplaceChild("tumor_r11", CubeListBuilder.create().texOffs(118, 41).addBox(-2.1815F, -0.998F, -0.9655F, 3.0F, 3.0F, 3.0F, new CubeDeformation(-0.3F)), PartPose.offsetAndRotation(1.0F, 0.5F, -0.25F, 3.0752F, -1.3881F, 3.1167F));
+		PartDefinition tumor_r9 = foot_tumors2.addOrReplaceChild("tumor_r9", CubeListBuilder.create().texOffs(118, 41).addBox(-2.1815F, -0.998F, -0.9655F, 3.0F, 3.0F, 3.0F, new CubeDeformation(-0.3F)), PartPose.offsetAndRotation(1.0F, 0.5F, -0.25F, 3.0752F, -1.3881F, 3.1167F));
 
 		PartDefinition LeftLegWear = lower_lleg.addOrReplaceChild("LeftLegWear", CubeListBuilder.create().texOffs(0, 64).addBox(-8.0F, -4.0F, -8.0F, 16.0F, 16.0F, 16.0F, new CubeDeformation(-4.25F)), PartPose.offsetAndRotation(0.0F, -0.3746F, 1.9166F, -0.3054F, 0.0F, 0.0F));
+
+		PartDefinition leg_tumors2 = lower_lleg.addOrReplaceChild("leg_tumors2", CubeListBuilder.create(), PartPose.offsetAndRotation(2.0608F, 4.8021F, -0.5334F, 0.0F, 0.0F, 0.0436F));
+
+		PartDefinition tumor_r10 = leg_tumors2.addOrReplaceChild("tumor_r10", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.6444F, -0.4523F, -0.75F, -2.4044F, 0.2304F, -0.8748F));
+
+		PartDefinition leg_tumors3 = lower_lleg.addOrReplaceChild("leg_tumors3", CubeListBuilder.create(), PartPose.offsetAndRotation(-1.9392F, 1.8021F, -2.5334F, 0.0F, 0.0F, 0.0436F));
+
+		PartDefinition tumor_r11 = leg_tumors3.addOrReplaceChild("tumor_r11", CubeListBuilder.create().texOffs(118, 41).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(-0.15F)), PartPose.offsetAndRotation(0.2327F, 0.3704F, 1.25F, -2.749F, 0.4622F, -0.5487F));
 
 		PartDefinition right_leg = lower_body.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offsetAndRotation(-3.5F, 1.1731F, 0.8412F, 0.0F, 0.0F, 0.0436F));
 
@@ -585,31 +589,23 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 
 		PartDefinition LeggingsRight_r1 = RightLegWear.addOrReplaceChild("LeggingsRight_r1", CubeListBuilder.create().texOffs(0, 64).addBox(-8.0F, -4.0F, -8.0F, 16.0F, 16.0F, 16.0F, new CubeDeformation(-4.25F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.1745F, 0.0F, 0.0F));
 
-		PartDefinition knee_tumor = right_leg.addOrReplaceChild("knee_tumor", CubeListBuilder.create(), PartPose.offset(3.5F, 21.6079F, 0.8029F));
+		PartDefinition knee_tumor = right_leg.addOrReplaceChild("knee_tumor", CubeListBuilder.create(), PartPose.offset(-3.5F, 7.6079F, -1.1971F));
 
-		PartDefinition tumor_large_r4 = knee_tumor.addOrReplaceChild("tumor_large_r4", CubeListBuilder.create().texOffs(116, 39).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(-0.3F)), PartPose.offsetAndRotation(-6.1582F, -14.4408F, -3.1326F, -2.7722F, -0.5234F, -0.8095F));
+		PartDefinition tumor_large_r4 = knee_tumor.addOrReplaceChild("tumor_large_r4", CubeListBuilder.create().texOffs(116, 39).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(-0.3F)), PartPose.offsetAndRotation(0.8418F, -0.4408F, -1.1325F, -2.7722F, -0.5234F, -0.8095F));
 
-		PartDefinition tumor_r12 = knee_tumor.addOrReplaceChild("tumor_r12", CubeListBuilder.create().texOffs(118, 41).addBox(-1.3753F, -1.2618F, -1.2704F, 3.0F, 3.0F, 3.0F, new CubeDeformation(-0.3F)), PartPose.offsetAndRotation(-3.8108F, -15.4232F, -3.0F, 2.7238F, -0.1867F, -2.8765F));
+		PartDefinition tumor_r12 = knee_tumor.addOrReplaceChild("tumor_r12", CubeListBuilder.create().texOffs(118, 41).addBox(-1.3753F, -1.2618F, -1.2704F, 3.0F, 3.0F, 3.0F, new CubeDeformation(-0.3F)), PartPose.offsetAndRotation(3.1892F, -1.4232F, -1.0F, 2.7238F, -0.1867F, -2.8765F));
 
 		PartDefinition leg_foliage = right_leg.addOrReplaceChild("leg_foliage", CubeListBuilder.create(), PartPose.offsetAndRotation(4.4392F, 21.4347F, 0.8029F, 0.0F, 0.0F, -0.0436F));
 
-		PartDefinition foliage_petal_bigger_r25 = leg_foliage.addOrReplaceChild("foliage_petal_bigger_r25", CubeListBuilder.create().texOffs(32, 94).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.9681F, -10.737F, -2.2215F, 0.3373F, 0.6741F, 0.5119F));
+		PartDefinition foliage_petal_bigger_r25 = leg_foliage.addOrReplaceChild("foliage_petal_bigger_r25", CubeListBuilder.create().texOffs(32, 94).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-2.9681F, -16.487F, -2.4715F, -2.5688F, 1.0439F, -2.5006F));
 
-		PartDefinition foliage_petal_bigger_r26 = leg_foliage.addOrReplaceChild("foliage_petal_bigger_r26", CubeListBuilder.create().texOffs(32, 94).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-2.9681F, -16.487F, -2.4715F, -2.5688F, 1.0439F, -2.5006F));
+		PartDefinition foliage_petal_r6 = leg_foliage.addOrReplaceChild("foliage_petal_r6", CubeListBuilder.create().texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-7.2669F, -18.987F, -0.7174F, -3.1401F, -0.5826F, -2.8872F));
 
-		PartDefinition foliage_petal_r6 = leg_foliage.addOrReplaceChild("foliage_petal_r6", CubeListBuilder.create().texOffs(0, 105).addBox(-1.6604F, 1.9557F, -3.7028F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-5.6495F, -4.737F, 1.7065F, 0.1207F, 0.0186F, -0.438F));
+		PartDefinition foliage_petal_r7 = leg_foliage.addOrReplaceChild("foliage_petal_r7", CubeListBuilder.create().texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-7.2669F, -11.987F, -0.7174F, -3.1401F, -0.5826F, 2.8287F));
 
-		PartDefinition foliage_petal_r7 = leg_foliage.addOrReplaceChild("foliage_petal_r7", CubeListBuilder.create().texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-7.2669F, -18.987F, -0.7174F, -3.1401F, -0.5826F, -2.8872F));
+		PartDefinition foliage_petal_r8 = leg_foliage.addOrReplaceChild("foliage_petal_r8", CubeListBuilder.create().texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.2669F, -20.737F, -3.7174F, -0.3196F, -0.5178F, 0.1019F));
 
-		PartDefinition foliage_petal_r8 = leg_foliage.addOrReplaceChild("foliage_petal_r8", CubeListBuilder.create().texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-7.2669F, -11.987F, -0.7174F, -3.1401F, -0.5826F, 2.8287F));
-
-		PartDefinition foliage_petal_r9 = leg_foliage.addOrReplaceChild("foliage_petal_r9", CubeListBuilder.create().texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.2669F, -12.987F, -2.9674F, 2.9348F, -0.6117F, 3.0334F));
-
-		PartDefinition foliage_petal_r10 = leg_foliage.addOrReplaceChild("foliage_petal_r10", CubeListBuilder.create().texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.2669F, -20.737F, -3.7174F, -0.3196F, -0.5178F, 0.1019F));
-
-		PartDefinition foliage_petal_r11 = leg_foliage.addOrReplaceChild("foliage_petal_r11", CubeListBuilder.create().texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-5.2669F, -17.737F, 1.2826F, 0.3166F, 1.1369F, -0.0355F));
-
-		PartDefinition foliage_petal_r12 = leg_foliage.addOrReplaceChild("foliage_petal_r12", CubeListBuilder.create().texOffs(0, 105).addBox(-1.0765F, 8.6922F, -1.4664F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-5.6495F, -14.737F, 2.2065F, 2.6264F, 0.8036F, 2.7545F));
+		PartDefinition foliage_petal_r9 = leg_foliage.addOrReplaceChild("foliage_petal_r9", CubeListBuilder.create().texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-5.2669F, -17.737F, 1.2826F, 0.3166F, 1.1369F, -0.0355F));
 
 		PartDefinition BackFoliage3 = leg_foliage.addOrReplaceChild("BackFoliage3", CubeListBuilder.create(), PartPose.offsetAndRotation(-5.5904F, -11.3691F, 2.4536F, -2.8681F, -0.2042F, 3.0442F));
 
@@ -617,11 +613,19 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 
 		PartDefinition HeadCrownPetal7_r2 = BackFoliage3.addOrReplaceChild("HeadCrownPetal7_r2", CubeListBuilder.create().texOffs(116, 33).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 0.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.4265F, 1.9223F, -0.7306F, 2.4227F, 0.4746F, 3.029F));
 
-		PartDefinition HeadCrownPetal6_r3 = BackFoliage3.addOrReplaceChild("HeadCrownPetal6_r3", CubeListBuilder.create().texOffs(116, 33).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 0.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.9265F, -0.0777F, 1.5694F, 1.5078F, 0.4065F, 1.3905F));
-
 		PartDefinition HeadCrownPetal5_r4 = BackFoliage3.addOrReplaceChild("HeadCrownPetal5_r4", CubeListBuilder.create().texOffs(116, 33).addBox(-3.5579F, -0.8054F, -3.2003F, 6.0F, 0.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.7735F, -1.9777F, 1.6694F, 1.5794F, -0.5674F, -0.1552F));
 
 		PartDefinition lower_leg = right_leg.addOrReplaceChild("lower_leg", CubeListBuilder.create(), PartPose.offset(-0.5F, 7.8579F, -2.0721F));
+
+		PartDefinition foliage_petal_r10 = lower_leg.addOrReplaceChild("foliage_petal_r10", CubeListBuilder.create().texOffs(0, 105).addBox(-3.5F, 0.0F, -3.5F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.6723F, 0.5898F, -0.0924F, 2.9348F, -0.6117F, 3.0334F));
+
+		PartDefinition HeadCrownPetal6_r3 = lower_leg.addOrReplaceChild("HeadCrownPetal6_r3", CubeListBuilder.create().texOffs(116, 33).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 0.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-1.7247F, 5.13F, 4.898F, 1.5078F, 0.4065F, 1.3905F));
+
+		PartDefinition foliage_petal_bigger_r26 = lower_leg.addOrReplaceChild("foliage_petal_bigger_r26", CubeListBuilder.create().texOffs(32, 94).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 0.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.9711F, 2.8398F, 0.6535F, 0.3373F, 0.6741F, 0.5119F));
+
+		PartDefinition foliage_petal_r11 = lower_leg.addOrReplaceChild("foliage_petal_r11", CubeListBuilder.create().texOffs(0, 105).addBox(-1.6604F, 1.9557F, -3.7028F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.7104F, 8.8398F, 4.5815F, 0.1207F, 0.0186F, -0.438F));
+
+		PartDefinition foliage_petal_r12 = lower_leg.addOrReplaceChild("foliage_petal_r12", CubeListBuilder.create().texOffs(0, 105).addBox(-1.0765F, 8.6922F, -1.4664F, 7.0F, 0.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.7104F, -1.1602F, 5.0815F, 2.6264F, 0.8036F, 2.7545F));
 
 		PartDefinition calf_r2 = lower_leg.addOrReplaceChild("calf_r2", CubeListBuilder.create().texOffs(90, 98).addBox(-2.5F, -8.0F, -4.75F, 6.0F, 8.0F, 5.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(-0.5F, 6.75F, 4.875F, 0.1309F, 0.0F, 0.0F));
 
@@ -631,11 +635,11 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 
 		PartDefinition ankle_r2 = feet.addOrReplaceChild("ankle_r2", CubeListBuilder.create().texOffs(108, 68).addBox(-2.5F, -2.5F, -2.25F, 6.0F, 5.0F, 5.0F, new CubeDeformation(-0.05F)), PartPose.offsetAndRotation(-5.2453F, -4.5599F, -0.5F, 0.0F, 0.0F, 0.0436F));
 
-		PartDefinition foot_tumors = feet.addOrReplaceChild("foot_tumors", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+		PartDefinition foot_tumors = feet.addOrReplaceChild("foot_tumors", CubeListBuilder.create(), PartPose.offset(-6.0F, -5.0F, -2.0F));
 
-		PartDefinition tumor_large_r5 = foot_tumors.addOrReplaceChild("tumor_large_r5", CubeListBuilder.create().texOffs(116, 39).addBox(-2.5745F, -2.2765F, -1.6051F, 4.0F, 4.0F, 4.0F, new CubeDeformation(-0.4F)), PartPose.offsetAndRotation(-7.0F, -5.0F, -3.25F, -0.6109F, 0.8727F, 0.0F));
+		PartDefinition tumor_large_r5 = foot_tumors.addOrReplaceChild("tumor_large_r5", CubeListBuilder.create().texOffs(116, 39).addBox(-2.5745F, -2.2765F, -1.6051F, 4.0F, 4.0F, 4.0F, new CubeDeformation(-0.4F)), PartPose.offsetAndRotation(-1.0F, 0.0F, -1.25F, -0.6109F, 0.8727F, 0.0F));
 
-		PartDefinition tumor_r13 = foot_tumors.addOrReplaceChild("tumor_r13", CubeListBuilder.create().texOffs(118, 41).addBox(-1.3753F, -1.2618F, -1.2704F, 3.0F, 3.0F, 3.0F, new CubeDeformation(-0.3F)), PartPose.offsetAndRotation(-5.25F, -3.75F, -3.0F, 2.6852F, -0.6816F, -2.8276F));
+		PartDefinition tumor_r13 = foot_tumors.addOrReplaceChild("tumor_r13", CubeListBuilder.create().texOffs(118, 41).addBox(-1.3753F, -1.2618F, -1.2704F, 3.0F, 3.0F, 3.0F, new CubeDeformation(-0.3F)), PartPose.offsetAndRotation(0.75F, 1.25F, -1.0F, 2.6852F, -0.6816F, -2.8276F));
 
 		PartDefinition Armor = berserk.addOrReplaceChild("Armor", CubeListBuilder.create(), PartPose.offsetAndRotation(-0.7909F, -23.1074F, 0.0282F, -0.2618F, 0.0F, 0.0F));
 
@@ -646,7 +650,79 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+		berserk.getAllParts().forEach(ModelPart::resetPose);
+		float val = Mth.sin(ageInTicks/8)/8;
+		float val1 = Mth.cos(ageInTicks/9)/7;
+		float val2 = Mth.sin(ageInTicks/8)/9;
+		float val3 = Mth.cos(ageInTicks/7)/6;
+		float val4 = Mth.sin(ageInTicks/8)/7;
+		float val5 = Mth.cos(ageInTicks/6)/7;
+		float val6 = Mth.sin(ageInTicks/5)/6;
+		float val7 = Mth.cos(ageInTicks/6)/8;
+		float moveVal = Mth.cos(limbSwing * 0.8F) * 0.8F * limbSwingAmount;
+		float ear = entity.getEarAnimationTick();
+		if (ear > 0){
+			float swing = 0.5F - 0.35F * Mth.triangleWave(ear, 10.0F);
+			animateTentacleZ(LeftEar,swing);
+			animateTentacleZ(RightEar,-swing);
+		}else {
+			animateTentacleZ(LeftEar,val);
+			animateTentacleZ(RightEar,-val);
+		}
+		animateTentacleX(LT1,val1);
+		animateTentacleZ(LT1,val4);
+		animateTentacleX(LT1Seg2,-val2);
+		animateTentacleZ(LT1Seg2,val3);
+		animateTentacleX(LT2,-val5);
+		animateTentacleZ(LT2,val3);
+		animateTentacleX(LT2Seg2,-val4);
+		animateTentacleZ(LT2Seg2,val2);
+		animateTentacleX(LT3,-val4);
+		animateTentacleZ(LT3,val1);
+		animateTentacleX(LT3Seg2,-val2);
+		animateTentacleZ(LT3Seg2,val3);
 
+		animateTentacleZ(claw,val1);
+		animateTentacleZ(claw2,val2);
+		animateTentacleZ(claw3,-val3);
+		animateTentacleZ(claw4,val4);
+		animateTentacleZ(claw5,val5);
+		animateTentacleZ(claw6,-val4);
+		animateTentacleZ(claw7,val3);
+		animateTentacleZ(claw8,val2);
+		animateTentacleZ(claw9,-val7);
+		animateTentacleZ(claw10,val6);
+		animateTentacleX(right_jaw,val1);
+		animateTentacleX(left_jaw,val2);
+		animateTentacleY(right_jaw,val3);
+		animateTentacleY(left_jaw,-val3);
+
+		animateTumor(bolbous_tumors,val1);
+		animateTumor(head_tumors,val2);
+		animateTumor(tumor,val4);
+		animateTumor(tumor2,val3);
+		animateTumor(ass_tumors,val5);
+		animateTumor(knee_tumor,val6);
+		animateTumor(foot_tumors,val7);
+		animateTumor(leg_tumors,val1);
+		animateTumor(leg_tumors2,val2);
+		animateTumor(leg_tumors3,val3);
+		animateTumor(foot_tumors2,val4);
+		animateTumor(knee_tumors,val5);
+		animateTentacleZ(right_arm,val);
+		animateTentacleZ(left_arm,-val);
+		int attackAnimationTick = entity.getMeleeAttackTicks();
+		this.right_leg.xRot = moveVal;
+		this.left_leg.xRot = -moveVal;
+		this.right_arm.xRot = - moveVal;
+		this.left_arm.xRot = moveVal;
+		this.lower_lleg.xRot = this.left_leg.xRot < 0 ? -this.left_leg.xRot : 0;
+		this.lower_leg.xRot = this.right_leg.xRot < 0 ? -this.right_leg.xRot : 0;
+		if (attackAnimationTick > 0) {
+			float swing = -2.0F + 1.5F * Mth.triangleWave((float)attackAnimationTick, 20.0F);
+			this.animateTentacleX(left_arm,swing);
+			this.animateTentacleX(right_arm,swing);
+		}
 	}
 
 	@Override

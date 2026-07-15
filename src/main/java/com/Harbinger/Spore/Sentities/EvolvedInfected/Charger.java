@@ -372,6 +372,11 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     }
 
     @Override
+    public int getDelay() {
+        return getMeleeTicks();
+    }
+
+    @Override
     public boolean hasUsableSlot(EquipmentSlot slot) {
         return slot != EquipmentSlot.FEET;
     }
