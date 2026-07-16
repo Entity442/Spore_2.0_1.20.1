@@ -216,6 +216,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         this.entityData.define(ATTACK_POSITION, BlockPos.ZERO);
         this.entityData.define(DATA_ID_TYPE_VARIANT, 0);
         this.entityData.define(VIBRATION_LIFE, 0);
+        this.entityData.define(MELEE_ATTACK_TICKS, 0);
     }
     public void setVibrationLife(int val){
         entityData.set(VIBRATION_LIFE,val);
