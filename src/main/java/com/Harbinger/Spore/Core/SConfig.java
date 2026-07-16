@@ -215,6 +215,10 @@ public class SConfig {
         public final ForgeConfigSpec.ConfigValue<Double> charger_damage;
         public final ForgeConfigSpec.ConfigValue<Double> charger_armor;
 
+        public final ForgeConfigSpec.ConfigValue<Double> berserker_hp;
+        public final ForgeConfigSpec.ConfigValue<Double> berserker_damage;
+        public final ForgeConfigSpec.ConfigValue<Double> berserker_armor;
+
         public final ForgeConfigSpec.ConfigValue<Double> sau_hp;
         public final ForgeConfigSpec.ConfigValue<Double> sau_damage;
         public final ForgeConfigSpec.ConfigValue<Double> sau_armor;
@@ -1375,6 +1379,11 @@ public class SConfig {
             this.charger_damage = builder.comment("Default 8").defineInRange("Sets Charger Damage", 8, 1, Double.MAX_VALUE);
             this.charger_armor = builder.comment("Default 6").defineInRange("Sets Charger Armor", 6, 1, Double.MAX_VALUE);
             builder.pop();
+            builder.push("Berserker");
+            this.berserker_hp = builder.comment("Default 110").defineInRange("Sets Berserker Max health", 110, 1, Double.MAX_VALUE);
+            this.berserker_damage = builder.comment("Default 20").defineInRange("Sets Berserker Damage", 20, 1, Double.MAX_VALUE);
+            this.berserker_armor = builder.comment("Default 10").defineInRange("Sets Berserker Armor", 10, 1, Double.MAX_VALUE);
+            builder.pop();
             builder.push("Saugling");
             this.sau_hp = builder.comment("Default 25").defineInRange("Sets Saugling Max health", 25, 1, Double.MAX_VALUE);
             this.sau_damage = builder.comment("Default 7").defineInRange("Sets Saugling Damage", 7, 1, Double.MAX_VALUE);
@@ -1813,6 +1822,7 @@ public class SConfig {
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> braurei_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> inquisitor_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> grober_loot;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> berserker_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> brot_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> ogre_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> lacerator_loot;
@@ -2065,6 +2075,9 @@ public class SConfig {
 
             this.grober_loot = builder.defineList("Groberfub",
                     Lists.newArrayList("spore:mutated_fiber|70|5|16","spore:armor_fragment|80|6|12","spore:mutated_heart|50|1|1","spore:claw_fragment|80|5|15","spore:tendons|60|3|7") , o -> o instanceof String);
+
+            this.berserker_loot = builder.defineList("Berserker",
+                    Lists.newArrayList("spore:mutated_fiber|70|5|16","spore:armor_fragment|80|6|12","spore:mutated_heart|50|1|1","spore:claw_fragment|80|5|15","spore:spine_fragment|15|1|3") , o -> o instanceof String);
 
 
             this.ogre_loot = builder.defineList("Inquisitor",

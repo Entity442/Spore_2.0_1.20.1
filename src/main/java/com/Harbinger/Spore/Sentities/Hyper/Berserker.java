@@ -1,29 +1,61 @@
 package com.Harbinger.Spore.Sentities.Hyper;
 
 import com.Harbinger.Spore.Core.SConfig;
+import com.Harbinger.Spore.Core.Sentities;
+import com.Harbinger.Spore.Core.Ssounds;
+import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
+import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
+import com.Harbinger.Spore.Sentities.AI.FloatDiveGoal;
+import com.Harbinger.Spore.Sentities.AI.HurtTargetGoal;
+import com.Harbinger.Spore.Sentities.AI.LocHiv.BufferAI;
 import com.Harbinger.Spore.Sentities.ArmedInfected;
+import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
 import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BasicInfected.InfectedPlayer;
+import com.Harbinger.Spore.Sentities.EvolvedInfected.Charger;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.HasUsableSlot;
+import com.Harbinger.Spore.Sentities.Projectile.Echo;
 import com.Harbinger.Spore.Sentities.SporeVibrationParameters;
+import com.Harbinger.Spore.Sentities.SporeVibrationUser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.gameevent.DynamicGameEventListener;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public class Berserker extends Hyper implements VibrationSystem, SporeVibrationParameters, ArmedInfected, HasUsableSlot {
+import java.util.EnumSet;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+public class Berserker extends Hyper implements VibrationSystem, SporeVibrationParameters, ArmedInfected, HasUsableSlot, ArmorPersentageBypass {
+    private final DynamicGameEventListener<Listener> dynamicGameEventListener = new DynamicGameEventListener<>(new VibrationSystem.Listener(this));
+    private final VibrationSystem.User vibrationUser = new SporeVibrationUser(this,this);
+    private final VibrationSystem.Data vibrationData = new VibrationSystem.Data();
+    public static final EntityDataAccessor<BlockPos> ATTACK_POSITION = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> VIBRATION_LIFE = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.INT);
     private int earAnimationTick;
     private int meleeAttackTicks;
     private int meleeAttackTicksAnimation;
@@ -35,15 +67,57 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     public boolean hasUsableSlot(EquipmentSlot slot) {
         return slot != EquipmentSlot.FEET;
     }
-
+    @Override
+    public boolean doHurtTarget(Entity entity) {
+        setVibrationLife(0);
+        playMeleeAnimation();
+        return super.doHurtTarget(entity);
+    }
+    private void Locate(int count, float spread) {
+        playSound(Ssounds.CHARGER_ECO.get());
+        Level level = this.level();
+        if (level.isClientSide()) return;
+        for (int i = 0; i < count; i++) {
+            Echo echo = new Echo(Sentities.ECHO.get(), level);
+            float yaw = this.random.nextFloat() * 360.0F;
+            float pitch = (this.random.nextFloat() - 0.5F) * spread * 2;
+            float radYaw = (float)Math.toRadians(yaw);
+            float radPitch = (float)Math.toRadians(pitch);
+            double x = Math.cos(radPitch) * Math.cos(radYaw);
+            double y = Math.sin(radPitch);
+            double z = Math.cos(radPitch) * Math.sin(radYaw);
+            echo.setOwner(this);
+            echo.moveTo(this.getX(),this.getY()+1.25,this.getZ());
+            Vec3 direction = new Vec3(x, y, z).normalize();
+            echo.shoot(direction);
+            level.addFreshEntity(echo);
+        }
+    }
+    public void playMeleeAnimation(){
+        meleeAttackTicksAnimation = 10;
+        this.level().broadcastEntityEvent(this, (byte)4);
+    }
+    @Override
+    public void setTarget(@Nullable LivingEntity living) {
+        super.setTarget(living);
+        if (living != null && living.isAlive()){
+            meleeAttackTicks = 40;
+        }
+    }
     @Override
     public void setTargetedLocation(ServerLevel serverLevel, BlockPos blockPos) {
-
+        if (blockPos != BlockPos.ZERO && getVibrationLife() <= 0){
+            this.earAnimationTick = 10;
+            setVibrationLife(100);
+            this.level().broadcastEntityEvent(this, (byte)6);
+            this.playSound(Ssounds.CHARGER_EARS.get());
+        }
+        entityData.set(ATTACK_POSITION, blockPos);
     }
 
     @Override
     public BlockPos getTargetLocation() {
-        return null;
+        return entityData.get(ATTACK_POSITION);
     }
 
     @Override
@@ -53,27 +127,42 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
 
     @Override
     public int getDelay() {
-        return 0;
+        return getMeleeTicks();
     }
-
+    public int getMeleeTicks(){
+        return meleeAttackTicks;
+    }
     @Override
     public Data getVibrationData() {
-        return null;
+        return vibrationData;
     }
 
     @Override
     public User getVibrationUser() {
-        return null;
+        return vibrationUser;
     }
-
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (source.getEntity() instanceof LivingEntity living && level() instanceof ServerLevel serverLevel){
+            setTargetedLocation(serverLevel,living.getOnPos());
+        }
+        return super.hurt(source, amount);
+    }
     @Override
     public void tick() {
         super.tick();
+        handleVibrationLife();
+        if (this.level() instanceof ServerLevel serverLevel) {
+            Ticker.tick(serverLevel, this.vibrationData, this.vibrationUser);
+        }
         if (earAnimationTick > 0){
             earAnimationTick--;
         }
         if (meleeAttackTicks > 0){
             meleeAttackTicks--;
+        }
+        if (meleeAttackTicksAnimation > 0){
+            meleeAttackTicksAnimation--;
         }
     }
 
@@ -95,15 +184,185 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         this.populateDefaultEquipmentSlots(this.random, instance);
         return super.finalizeSpawn(serverLevelAccessor, instance, p_21436_, p_21437_, p_21438_);
     }
-
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ATTACK_POSITION, BlockPos.ZERO);
+        this.entityData.define(DATA_ID_TYPE_VARIANT, 0);
+        this.entityData.define(VIBRATION_LIFE, 0);
+    }
+    public void setVibrationLife(int val){
+        entityData.set(VIBRATION_LIFE,val);
+    }
+    public int getVibrationLife(){
+        return entityData.get(VIBRATION_LIFE);
+    }
+    public void handleVibrationLife(){
+        int i = getVibrationLife();
+        if (i>0){
+            setVibrationLife(i-1);
+        }
+    }
+    public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> serverLevelBiConsumer) {
+        Level level = this.level();
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevelBiConsumer.accept(this.dynamicGameEventListener, serverLevel);
+        }
+    }
+    public void handleEntityEvent(byte value) {
+        if (value == 4) {
+            this.meleeAttackTicksAnimation = 10;
+        } else if (value == 6) {
+            this.earAnimationTick = 10;
+        } else {
+            super.handleEntityEvent(value);
+        }
+    }
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, SConfig.SERVER.charger_hp.get() * SConfig.SERVER.global_health.get())
-                .add(Attributes.MOVEMENT_SPEED, 0.2)
-                .add(Attributes.ATTACK_DAMAGE, SConfig.SERVER.charger_damage.get() * SConfig.SERVER.global_damage.get())
-                .add(Attributes.ARMOR, SConfig.SERVER.charger_armor.get() * SConfig.SERVER.global_armor.get())
+                .add(Attributes.MAX_HEALTH, SConfig.SERVER.berserker_hp.get() * SConfig.SERVER.global_health.get())
+                .add(Attributes.MOVEMENT_SPEED, 0.15)
+                .add(Attributes.ATTACK_DAMAGE, SConfig.SERVER.berserker_damage.get() * SConfig.SERVER.global_damage.get())
+                .add(Attributes.ARMOR, SConfig.SERVER.berserker_armor.get() * SConfig.SERVER.global_armor.get())
                 .add(Attributes.FOLLOW_RANGE, 32)
-                .add(Attributes.ATTACK_KNOCKBACK, 1)
-                .add(Attributes.KNOCKBACK_RESISTANCE, 1);
+                .add(Attributes.ATTACK_KNOCKBACK, 2)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 2);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new OpenDoorGoal(this, true) {
+            @Override
+            public boolean canUse() {
+                return super.canUse() && SConfig.SERVER.higher_thinking.get();
+            }
+        });
+        this.goalSelector.addGoal(2, new HurtTargetGoal(this , livingEntity -> {return TARGET_SELECTOR.test(livingEntity);}, Infected.class).setAlertOthers(Infected.class));
+        this.goalSelector.addGoal(2,new AOEMeleeAttackGoal(this ,1.2,true, 1.2 ,5, livingEntity -> {return TARGET_SELECTOR.test(livingEntity);})
+        {
+            @Override
+            public boolean canUse() {
+                return super.canUse() && meleeAttackTicks > 0;
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return super.canContinueToUse() && meleeAttackTicks > 0;
+            }
+
+            @Override
+            public void stop() {
+                super.stop();
+                mob.setTarget(null);
+                path = null;
+            }
+        });
+        this.goalSelector.addGoal(3, new BerserkerRush(this));
+        this.goalSelector.addGoal(4 ,new BufferAI(this ));
+        this.goalSelector.addGoal(4,new GoBackToTheNest(this));
+        this.goalSelector.addGoal(1,new RandomStrollGoal(this,1){
+            @Override
+            public void start() {
+                super.start();
+                Locate(random.nextInt(2,7),4);
+            }
+        });
+        this.goalSelector.addGoal(6,new FloatDiveGoal(this));
+    }
+
+    @Override
+    public float amountOfDamage(float value) {
+        return (float) ((SConfig.SERVER.berserker_damage.get() * SConfig.SERVER.global_damage.get()) * 0.5f);
+    }
+
+    @Override
+    public List<? extends String> getDropList() {
+        return SConfig.DATAGEN.berserker_loot.get();
+    }
+
+    public static class BerserkerRush extends Goal {
+        private final Berserker charger;
+        private int checkTicks;
+        private int repathTicks;
+
+        public BerserkerRush(Berserker charger) {
+            this.charger = charger;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return !charger.getTargetLocation().equals(BlockPos.ZERO);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !charger.getTargetLocation().equals(BlockPos.ZERO) && charger.getVibrationLife() > 0;
+        }
+
+        @Override
+        public void start() {
+            repathTicks = 0;
+            checkTicks = 10;
+            BlockPos pos = charger.getTargetLocation();
+
+            charger.getNavigation().moveTo(
+                    pos.getX() + 0.5,
+                    pos.getY(),
+                    pos.getZ() + 0.5,
+                    2
+            );
+        }
+
+        @Override
+        public void tick() {
+            if (--repathTicks <= 0) {
+                repathTicks = 20;
+                BlockPos pos = charger.getTargetLocation();
+                charger.getNavigation().moveTo(
+                        pos.getX() + 0.5,
+                        pos.getY(),
+                        pos.getZ() + 0.5,
+                        2
+                );
+            }
+
+            if (--checkTicks <= 0) {
+                checkTicks = 10;
+                List<LivingEntity> entities = charger.level().getEntitiesOfClass(
+                        LivingEntity.class,
+                        charger.getBoundingBox().inflate(2),
+                        living -> {return Utilities.TARGET_SELECTOR.Test(living);}
+                );
+
+                if (!entities.isEmpty()) {
+                    charger.setTarget(entities.get(0));
+                    stop();
+                }
+            }
+
+            if (charger.blockPosition().closerThan(charger.getTargetLocation(), 2.0)) {
+                charger.getEntityData().set(Charger.ATTACK_POSITION, BlockPos.ZERO);
+                if (Math.random() < 0.3){
+                    charger.Locate(3,2);
+                }
+                charger.playMeleeAnimation();
+                stop();
+            }
+        }
+
+        @Override
+        public void stop() {
+            charger.getNavigation().stop();
+            List<LivingEntity> entities = charger.level().getEntitiesOfClass(
+                    LivingEntity.class,
+                    charger.getBoundingBox().inflate(2),
+                    living -> {return Utilities.TARGET_SELECTOR.Test(living);}
+            );
+
+            if (!entities.isEmpty()) {
+                charger.setTarget(entities.get(0));
+            }
+        }
     }
 }

@@ -96,6 +96,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
             public void stop() {
                 super.stop();
                 mob.setTarget(null);
+                path = null;
             }
         });
         this.goalSelector.addGoal(3, new RushToSoundGoal(this));
