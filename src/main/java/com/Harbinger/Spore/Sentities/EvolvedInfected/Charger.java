@@ -79,7 +79,6 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
                 return super.canUse() && SConfig.SERVER.higher_thinking.get();
             }
         });
-        this.goalSelector.addGoal(2, new HurtTargetGoal(this , livingEntity -> {return TARGET_SELECTOR.test(livingEntity);}, Infected.class).setAlertOthers(Infected.class));
         this.goalSelector.addGoal(2,new CustomMeleeAttackGoal(this,1.5,true)
         {
             @Override
@@ -155,7 +154,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     public void setTarget(@Nullable LivingEntity living) {
         super.setTarget(living);
         if (living != null && living.isAlive() && getMeleeTicks() < 10){
-            setMeleeAttackTicks(40);
+            setMeleeAttackTicks(20);
         }
     }
 
@@ -253,7 +252,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.getEntity() instanceof LivingEntity living && level() instanceof ServerLevel serverLevel){
-            setMeleeAttackTicks(40);
+            setMeleeAttackTicks(20);
             setTargetedLocation(serverLevel,living.getOnPos());
         }
         if (source.is(DamageTypes.IN_WALL)){

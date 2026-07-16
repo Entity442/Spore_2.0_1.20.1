@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -37,24 +38,25 @@ public class Echo extends Projectile {
     public void tick() {
         super.tick();
         if (life > LIFE){
-            this.remove(RemovalReason.DISCARDED);
+            this.discard();
         }else {
             life++;
         }
-        if (level().isClientSide  || !isAlive())
-            return;
-
         flyForward();
     }
     public int getLife(){return life;}
 
     private void flyForward() {
-        HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-        if (hit.getType() != HitResult.Type.MISS) {
-            onHit(hit);
-            return;
+        HitResult hitresult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+        Vec3 vec3 = this.getDeltaMovement();
+        double d0 = this.getX() + vec3.x;
+        double d1 = this.getY() + vec3.y;
+        double d2 = this.getZ() + vec3.z;
+        this.setPos(d0, d1, d2);
+
+        if (hitresult.getType() != HitResult.Type.MISS && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, hitresult)) {
+            this.onHit(hitresult);
         }
-        move(MoverType.SELF, getDeltaMovement());
     }
 
     @Override
