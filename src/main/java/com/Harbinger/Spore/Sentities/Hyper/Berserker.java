@@ -56,8 +56,8 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     public static final EntityDataAccessor<BlockPos> ATTACK_POSITION = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> VIBRATION_LIFE = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> MELEE_ATTACK_TICKS = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.INT);
     private int earAnimationTick;
-    private int meleeAttackTicks;
     private int meleeAttackTicksAnimation;
     public Berserker(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -100,8 +100,8 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     @Override
     public void setTarget(@Nullable LivingEntity living) {
         super.setTarget(living);
-        if (living != null && living.isAlive()){
-            meleeAttackTicks = 40;
+        if (living != null && living.isAlive() && getMeleeTicks() < 10){
+            setMeleeAttackTicks(40);
         }
     }
     @Override
@@ -130,7 +130,10 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         return getMeleeTicks();
     }
     public int getMeleeTicks(){
-        return meleeAttackTicks;
+        return entityData.get(MELEE_ATTACK_TICKS);
+    }
+    public void setMeleeAttackTicks(int i){
+        entityData.set(MELEE_ATTACK_TICKS,i);
     }
     @Override
     public Data getVibrationData() {
@@ -158,14 +161,37 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         if (earAnimationTick > 0){
             earAnimationTick--;
         }
+        int meleeAttackTicks = getMeleeTicks();
         if (meleeAttackTicks > 0){
-            meleeAttackTicks--;
+            if (meleeAttackTicks == 1){
+                setTarget(null);
+            }
+            setMeleeAttackTicks(meleeAttackTicks-1);
         }
         if (meleeAttackTicksAnimation > 0){
             meleeAttackTicksAnimation--;
         }
+        if (tickCount % 20 == 0){
+            if (!level().isClientSide()){
+                attackNearby();
+            }
+        }
     }
-
+    public void attackNearby(){
+        if (getMeleeTicks() > 0){
+            return;
+        }
+        List<LivingEntity> entities = this.level().getEntitiesOfClass(
+                LivingEntity.class,
+                this.getBoundingBox().inflate(1.3),
+                living -> {return Utilities.TARGET_SELECTOR.Test(living);}
+        );
+        if (entities.isEmpty()){
+            return;
+        }else {
+            setTarget(entities.get(0));
+        }
+    }
     public int getEarAnimationTick(){
         return earAnimationTick;
     }
@@ -242,12 +268,18 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         {
             @Override
             public boolean canUse() {
-                return super.canUse() && meleeAttackTicks > 0;
+                if (getMeleeTicks() <= 0){
+                    return false;
+                }
+                return super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return super.canContinueToUse() && meleeAttackTicks > 0;
+                if (getMeleeTicks() <= 0){
+                    return false;
+                }
+                return super.canContinueToUse();
             }
 
             @Override
