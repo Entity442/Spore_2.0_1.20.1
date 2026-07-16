@@ -62,8 +62,8 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     public static final EntityDataAccessor<BlockPos> ATTACK_POSITION = SynchedEntityData.defineId(Charger.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Charger.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> VIBRATION_LIFE = SynchedEntityData.defineId(Charger.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> MELEE_ATTACK_TICKS = SynchedEntityData.defineId(Charger.class, EntityDataSerializers.INT);
     private int earAnimationTick;
-    private int meleeAttackTicks;
     private int meleeAttackTicksAnimation;
 
     public Charger(EntityType<? extends Monster> p_33002_, Level p_33003_) {
@@ -84,12 +84,18 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         {
             @Override
             public boolean canUse() {
-                return super.canUse() && meleeAttackTicks > 0;
+                if (getMeleeTicks() <= 0){
+                    return false;
+                }
+                return super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return super.canContinueToUse() && meleeAttackTicks > 0;
+                if (getMeleeTicks() <= 0){
+                    return false;
+                }
+                return super.canContinueToUse();
             }
 
             @Override
@@ -142,13 +148,13 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         this.level().broadcastEntityEvent(this, (byte)4);
     }
 
-    public int getMeleeAttackTicks(){return meleeAttackTicksAnimation;}
+    public int getMeleeAttackTicksAnimation(){return meleeAttackTicksAnimation;}
 
     @Override
     public void setTarget(@Nullable LivingEntity living) {
         super.setTarget(living);
-        if (living != null && living.isAlive()){
-            meleeAttackTicks = 40;
+        if (living != null && living.isAlive() && getMeleeTicks() < 10){
+            setMeleeAttackTicks(40);
         }
     }
 
@@ -200,8 +206,12 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         if (earAnimationTick > 0){
             earAnimationTick--;
         }
+        int meleeAttackTicks = getMeleeTicks();
         if (meleeAttackTicks > 0){
-            meleeAttackTicks--;
+            if (meleeAttackTicks == 1){
+                setTarget(null);
+            }
+            setMeleeAttackTicks(meleeAttackTicks-1);
         }
         if (meleeAttackTicksAnimation > 0){
             meleeAttackTicksAnimation--;
@@ -225,6 +235,9 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         }
     }
     public void attackNearby(){
+        if (getMeleeTicks() > 0){
+            return;
+        }
         List<LivingEntity> entities = this.level().getEntitiesOfClass(
                 LivingEntity.class,
                 this.getBoundingBox().inflate(1.3),
@@ -255,6 +268,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         this.entityData.define(ATTACK_POSITION, BlockPos.ZERO);
         this.entityData.define(DATA_ID_TYPE_VARIANT, 0);
         this.entityData.define(VIBRATION_LIFE, 0);
+        this.entityData.define(MELEE_ATTACK_TICKS, 0);
     }
     public void setVibrationLife(int val){
         entityData.set(VIBRATION_LIFE,val);
@@ -383,7 +397,10 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     }
 
     public int getMeleeTicks(){
-        return meleeAttackTicks;
+        return entityData.get(MELEE_ATTACK_TICKS);
+    }
+    public void setMeleeAttackTicks(int va){
+        entityData.set(MELEE_ATTACK_TICKS,va);
     }
 
     public enum CHARGER_WALK_MODIFIER{
