@@ -107,7 +107,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         });
         this.goalSelector.addGoal(3, new RushToSoundGoal(this));
         this.goalSelector.addGoal(4 ,new BufferAI(this ));
-        this.goalSelector.addGoal(1,new RandomStrollGoal(this,1){
+        this.goalSelector.addGoal(5,new RandomStrollGoal(this,1){
             @Override
             public void start() {
                 super.start();
@@ -121,6 +121,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     public boolean doHurtTarget(Entity entity) {
         setVibrationLife(0);
         playMeleeAnimation();
+        setMeleeAttackTicks(20);
         return super.doHurtTarget(entity);
     }
     private void Locate(int count, float spread) {
@@ -252,6 +253,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.getEntity() instanceof LivingEntity living && level() instanceof ServerLevel serverLevel){
+            setMeleeAttackTicks(40);
             setTargetedLocation(serverLevel,living.getOnPos());
         }
         if (source.is(DamageTypes.IN_WALL)){
@@ -450,11 +452,17 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
 
         @Override
         public boolean canUse() {
+            if (charger.getMeleeTicks() > 0){
+                return false;
+            }
             return !charger.getTargetLocation().equals(BlockPos.ZERO);
         }
 
         @Override
         public boolean canContinueToUse() {
+            if (charger.getMeleeTicks() > 0){
+                return false;
+            }
             return !charger.getTargetLocation().equals(BlockPos.ZERO) && charger.getVibrationLife() > 0;
         }
 

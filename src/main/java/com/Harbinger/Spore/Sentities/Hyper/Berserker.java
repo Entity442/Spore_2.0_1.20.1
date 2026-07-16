@@ -71,6 +71,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     public boolean doHurtTarget(Entity entity) {
         setVibrationLife(0);
         playMeleeAnimation();
+        setMeleeAttackTicks(40);
         return super.doHurtTarget(entity);
     }
     private void Locate(int count, float spread) {
