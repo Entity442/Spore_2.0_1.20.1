@@ -5,14 +5,11 @@ import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
-import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.FloatDiveGoal;
-import com.Harbinger.Spore.Sentities.AI.HurtTargetGoal;
 import com.Harbinger.Spore.Sentities.AI.LocHiv.BufferAI;
 import com.Harbinger.Spore.Sentities.ArmedInfected;
 import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
 import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
-import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BasicInfected.InfectedPlayer;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Charger;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.HasUsableSlot;
@@ -54,7 +51,8 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     private final VibrationSystem.User vibrationUser = new SporeVibrationUser(this,this);
     private final VibrationSystem.Data vibrationData = new VibrationSystem.Data();
     public static final EntityDataAccessor<BlockPos> ATTACK_POSITION = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.BLOCK_POS);
-    private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> CHARGE = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> CROUCH = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> VIBRATION_LIFE = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> MELEE_ATTACK_TICKS = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.INT);
     private int earAnimationTick;
@@ -148,6 +146,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.getEntity() instanceof LivingEntity living && level() instanceof ServerLevel serverLevel){
+            setMeleeAttackTicks(40);
             setTargetedLocation(serverLevel,living.getOnPos());
         }
         return super.hurt(source, amount);
@@ -175,6 +174,11 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         if (tickCount % 20 == 0){
             if (!level().isClientSide()){
                 attackNearby();
+            }
+            if (horizontalCollision){
+                setCrouch(true);
+            }else {
+                setCharge(getCrouch() && !level().getBlockState(getOnPos().above(3)).isAir());
             }
         }
     }
@@ -215,7 +219,8 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ATTACK_POSITION, BlockPos.ZERO);
-        this.entityData.define(DATA_ID_TYPE_VARIANT, 0);
+        this.entityData.define(CHARGE, false);
+        this.entityData.define(CROUCH, false);
         this.entityData.define(VIBRATION_LIFE, 0);
         this.entityData.define(MELEE_ATTACK_TICKS, 0);
     }
@@ -224,6 +229,20 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     }
     public int getVibrationLife(){
         return entityData.get(VIBRATION_LIFE);
+    }
+    public void setCharge(boolean val){
+        entityData.set(CHARGE,val);
+        this.refreshDimensions();
+    }
+    public boolean getCharge(){
+        return entityData.get(CHARGE);
+    }
+    public void setCrouch(boolean val){
+        entityData.set(CROUCH,val);
+        this.refreshDimensions();
+    }
+    public boolean getCrouch(){
+        return entityData.get(CROUCH);
     }
     public void handleVibrationLife(){
         int i = getVibrationLife();
@@ -249,7 +268,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, SConfig.SERVER.berserker_hp.get() * SConfig.SERVER.global_health.get())
-                .add(Attributes.MOVEMENT_SPEED, 0.15)
+                .add(Attributes.MOVEMENT_SPEED, 0.2)
                 .add(Attributes.ATTACK_DAMAGE, SConfig.SERVER.berserker_damage.get() * SConfig.SERVER.global_damage.get())
                 .add(Attributes.ARMOR, SConfig.SERVER.berserker_armor.get() * SConfig.SERVER.global_armor.get())
                 .add(Attributes.FOLLOW_RANGE, 32)
@@ -265,7 +284,6 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
                 return super.canUse() && SConfig.SERVER.higher_thinking.get();
             }
         });
-        this.goalSelector.addGoal(2, new HurtTargetGoal(this , livingEntity -> {return TARGET_SELECTOR.test(livingEntity);}, Infected.class).setAlertOthers(Infected.class));
         this.goalSelector.addGoal(2,new AOEMeleeAttackGoal(this ,1.2,true, 1.2 ,5, livingEntity -> {return TARGET_SELECTOR.test(livingEntity);})
         {
             @Override
@@ -304,9 +322,24 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         this.goalSelector.addGoal(6,new FloatDiveGoal(this));
     }
 
+    enum SIZES{
+        DEFAULT(EntityDimensions.scalable(1f, 3.5f)),
+        ANIMAL(EntityDimensions.scalable(2f, 1.9f));
+        public final EntityDimensions dimensions;
+
+        SIZES(EntityDimensions dimensions) {
+            this.dimensions = dimensions;
+        }
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose p_21047_) {
+        return getCharge() || getCrouch() ? SIZES.ANIMAL.dimensions : SIZES.DEFAULT.dimensions;
+    }
+
     @Override
     public float amountOfDamage(float value) {
-        return (float) ((SConfig.SERVER.berserker_damage.get() * SConfig.SERVER.global_damage.get()) * 0.5f);
+        return (float) ((SConfig.SERVER.berserker_damage.get() * SConfig.SERVER.global_damage.get()) * 0.25f);
     }
 
     @Override
@@ -339,7 +372,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
             repathTicks = 0;
             checkTicks = 10;
             BlockPos pos = charger.getTargetLocation();
-
+            charger.setCharge(true);
             charger.getNavigation().moveTo(
                     pos.getX() + 0.5,
                     pos.getY(),
@@ -370,7 +403,9 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
                 );
 
                 if (!entities.isEmpty()) {
-                    charger.setTarget(entities.get(0));
+                    LivingEntity living = entities.get(0);
+                    charger.doHurtTarget(living);
+                    charger.setTarget(living);
                     stop();
                 }
             }
@@ -380,7 +415,6 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
                 if (Math.random() < 0.3){
                     charger.Locate(3,2);
                 }
-                charger.playMeleeAnimation();
                 stop();
             }
         }
@@ -388,6 +422,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         @Override
         public void stop() {
             charger.getNavigation().stop();
+            charger.setCharge(false);
             List<LivingEntity> entities = charger.level().getEntitiesOfClass(
                     LivingEntity.class,
                     charger.getBoundingBox().inflate(2),

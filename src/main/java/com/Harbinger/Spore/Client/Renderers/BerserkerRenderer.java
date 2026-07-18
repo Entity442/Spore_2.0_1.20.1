@@ -38,6 +38,8 @@ import java.util.Map;
 
 @OnlyIn(Dist.CLIENT)
 public class BerserkerRenderer<Type extends Berserker> extends BaseInfectedRenderer<Type , EntityModel<Type>> {
+    private final EntityModel<Type>  defModel = this.getModel();
+    private final EntityModel<Type> chargeModel = new BerserkerChargingModel<>();
     private static final ResourceLocation TEXTURE = new ResourceLocation(Spore.MODID,
             "textures/entity/beserker.png");
     private static final ResourceLocation EYES_TEXTURE = new ResourceLocation(Spore.MODID,
@@ -54,6 +56,12 @@ public class BerserkerRenderer<Type extends Berserker> extends BaseInfectedRende
     @Override
     public ResourceLocation eyeLayerTexture() {
         return EYES_TEXTURE;
+    }
+
+    @Override
+    public void render(Type type, float value1, float value2, PoseStack stack, MultiBufferSource bufferSource, int light) {
+        model =type.getCharge() || type.getCrouch() ? chargeModel : defModel;
+        super.render(type, value1, value2, stack, bufferSource, light);
     }
 
     public static class BeserkerArmorLayer<T extends Berserker> extends RenderLayer<T, EntityModel<T>> {

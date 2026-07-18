@@ -208,7 +208,7 @@ public class Sentities {
                     .build(new ResourceLocation(Spore.MODID, "grober").toString()));
 
     public static final Supplier<EntityType<Berserker>> BERSERKER = SPORE_ENTITIES.register("berserker",
-            () -> EntityType.Builder.of(Berserker::new, INFECTED).sized(1f, 3.5f)
+            () -> EntityType.Builder.of(Berserker::new, INFECTED).sized(2f, 1.9f)
                     .build(new ResourceLocation(Spore.MODID, "berserker").toString()));
 
     public static final RegistryObject<EntityType<Hevoker>> HEVOKER = SPORE_ENTITIES.register("hevoker",
