@@ -719,7 +719,8 @@ public class BeserkerModel<T extends Berserker> extends EntityModel<T> implement
 		this.lower_lleg.xRot = this.left_leg.xRot < 0 ? -this.left_leg.xRot : 0;
 		this.lower_leg.xRot = this.right_leg.xRot < 0 ? -this.right_leg.xRot : 0;
 		if (attackAnimationTick > 0) {
-			float swing = -2.0F + 1.5F * Mth.triangleWave((float)attackAnimationTick, 20.0F);
+			float swing = 1.5F * Mth.triangleWave((float)attackAnimationTick, 20.0F);
+			this.animateTentacleX(upper_body,swing*0.5f);
 			this.animateTentacleX(left_arm,swing);
 			this.animateTentacleX(right_arm,swing);
 		}

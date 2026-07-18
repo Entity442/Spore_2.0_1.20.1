@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -149,6 +150,10 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
             setMeleeAttackTicks(40);
             setTargetedLocation(serverLevel,living.getOnPos());
         }
+        if (source.is(DamageTypes.IN_WALL)){
+            setCrouch(true);
+            return false;
+        }
         return super.hurt(source, amount);
     }
     @Override
@@ -175,10 +180,10 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
             if (!level().isClientSide()){
                 attackNearby();
             }
-            if (horizontalCollision){
+            if (horizontalCollision || !level().getBlockState(getOnPos().above(3)).isAir()){
                 setCrouch(true);
             }else {
-                setCharge(getCrouch() && !level().getBlockState(getOnPos().above(3)).isAir());
+                setCharge(false);
             }
         }
     }
@@ -412,6 +417,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
 
             if (charger.blockPosition().closerThan(charger.getTargetLocation(), 2.0)) {
                 charger.getEntityData().set(Charger.ATTACK_POSITION, BlockPos.ZERO);
+                charger.setCharge(false);
                 if (Math.random() < 0.3){
                     charger.Locate(3,2);
                 }
@@ -422,7 +428,6 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         @Override
         public void stop() {
             charger.getNavigation().stop();
-            charger.setCharge(false);
             List<LivingEntity> entities = charger.level().getEntitiesOfClass(
                     LivingEntity.class,
                     charger.getBoundingBox().inflate(2),
