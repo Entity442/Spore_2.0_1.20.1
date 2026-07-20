@@ -190,7 +190,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
             setCrouch(horizontalCollision || goesBerserk() || !level().getBlockState(getOnPos().above(3)).isAir());
         }
         if (tickCount % 10 == 0){
-            if (goesBerserk() && isAggressive()){
+            if (goesBerserk()){
                 breakNearbyBlocks();
             }
         }
