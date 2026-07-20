@@ -102,7 +102,10 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     @Override
     public void setTarget(@Nullable LivingEntity living) {
         super.setTarget(living);
-        if (living != null && living.isAlive() && getMeleeTicks() < 10){
+        if (living != null && living.isAlive() && getMeleeTicks() < 20){
+            if (level() instanceof ServerLevel serverLevel){
+                setTargetedLocation(serverLevel,BlockPos.ZERO);
+            }
             setMeleeAttackTicks(40);
         }
     }
@@ -182,9 +185,10 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
             if (!level().isClientSide()){
                 attackNearby();
             }
-            boolean berserk = goesBerserk();
-            setCrouch(horizontalCollision || berserk || !level().getBlockState(getOnPos().above(3)).isAir());
-            if (berserk && isAggressive()){
+            setCrouch(horizontalCollision || goesBerserk() || !level().getBlockState(getOnPos().above(3)).isAir());
+        }
+        if (tickCount % 10 == 0){
+            if (goesBerserk() && isAggressive()){
                 breakNearbyBlocks();
             }
         }
@@ -248,7 +252,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         entityData.set(CHARGE,val);
     }
     public boolean goesBerserk(){
-        float val = getMaxHealth()/3;
+        float val = getMaxHealth()/2;
         return getHealth() <= val;
     }
     public boolean getCharge(){
