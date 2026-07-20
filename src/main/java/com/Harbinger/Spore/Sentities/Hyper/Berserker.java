@@ -22,6 +22,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -38,6 +39,7 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.DynamicGameEventListener;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.PositionSource;
@@ -188,11 +190,6 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
                 attackNearby();
             }
             setCrouch(horizontalCollision || goesBerserk() || !level().getBlockState(getOnPos().above(3)).isAir());
-        }
-        if (tickCount % 10 == 0){
-            if (goesBerserk()){
-                breakNearbyBlocks();
-            }
         }
         if (tickCount % 40 == 0){
             AttributeInstance instance = getAttribute(Attributes.MOVEMENT_SPEED);
@@ -356,6 +353,16 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
                     for (LivingEntity en : targets) {
                         mob.doHurtTarget(en);
                         setCharge(0);
+                    }
+                    if (goesBerserk()){
+                        for (BlockPos pos : BlockPos.betweenClosed(
+                                Mth.floor(hitbox.minX), Mth.floor(hitbox.minY), Mth.floor(hitbox.minZ),
+                                Mth.floor(hitbox.maxX), Mth.floor(hitbox.maxY), Mth.floor(hitbox.maxZ))) {
+                            BlockState state = level().getBlockState(pos);
+                            if (blockBreakingParameter(state, pos)) {
+                                interactBlock(pos, level());
+                            }
+                        }
                     }
                 }
             }
