@@ -28,6 +28,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -191,6 +192,12 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         if (tickCount % 10 == 0){
             if (goesBerserk() && isAggressive()){
                 breakNearbyBlocks();
+            }
+        }
+        if (tickCount % 40 == 0){
+            AttributeInstance instance = getAttribute(Attributes.MOVEMENT_SPEED);
+            if (instance != null){
+                instance.setBaseValue(goesBerserk() ? 0.22 : 0.2);
             }
         }
         if (getCharge()){
@@ -380,7 +387,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
                 tryToLayCorpsesAround();
             }
         });
-        this.goalSelector.addGoal(1,new RandomStrollGoal(this,1){
+        this.goalSelector.addGoal(5,new RandomStrollGoal(this,1){
             @Override
             public void start() {
                 super.start();
