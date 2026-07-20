@@ -59,6 +59,11 @@ public class BerserkerRenderer<Type extends Berserker> extends BaseInfectedRende
     }
 
     @Override
+    protected boolean isShaking(Type type) {
+        return super.isShaking(type) || (type.goesBerserk() && type.isAggressive());
+    }
+
+    @Override
     public void render(Type type, float value1, float value2, PoseStack stack, MultiBufferSource bufferSource, int light) {
         model =type.getCharge() || type.getCrouch() ? chargeModel : defModel;
         super.render(type, value1, value2, stack, bufferSource, light);

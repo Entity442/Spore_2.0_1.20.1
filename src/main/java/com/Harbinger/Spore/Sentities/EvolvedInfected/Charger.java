@@ -13,6 +13,9 @@ import com.Harbinger.Spore.Sentities.ArmedInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BasicInfected.InfectedPlayer;
+import com.Harbinger.Spore.Sentities.EvolvingInfected;
+import com.Harbinger.Spore.Sentities.Hyper.Berserker;
+import com.Harbinger.Spore.Sentities.Hyper.Inquisitor;
 import com.Harbinger.Spore.Sentities.Projectile.Echo;
 import com.Harbinger.Spore.Sentities.Projectile.StingerProjectile;
 import com.Harbinger.Spore.Sentities.SporeVibrationParameters;
@@ -30,6 +33,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -55,7 +59,7 @@ import java.util.function.BiConsumer;
 
 import static com.Harbinger.Spore.Sentities.EvolvedInfected.Charger.CHARGER_WALK_MODIFIER.*;
 
-public class Charger extends EvolvedInfected implements VibrationSystem , SporeVibrationParameters, ArmedInfected,HasUsableSlot {
+public class Charger extends EvolvedInfected implements VibrationSystem , SporeVibrationParameters, ArmedInfected,HasUsableSlot, EvolvingInfected {
     private final DynamicGameEventListener<Listener> dynamicGameEventListener = new DynamicGameEventListener<>(new VibrationSystem.Listener(this));
     private final VibrationSystem.User vibrationUser = new SporeVibrationUser(this,this);
     private final VibrationSystem.Data vibrationData = new VibrationSystem.Data();
@@ -233,6 +237,7 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
                 }
             }
         }
+        this.tickHyperEvolution(this);
     }
     public void attackNearby(){
         if (getMeleeTicks() > 0){
@@ -249,6 +254,24 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
             setTarget(entities.get(0));
         }
     }
+    @Override
+    public void HyperEvolve(LivingEntity living) {
+        Berserker inquisitor = new Berserker(Sentities.BERSERKER.get(),this.level());
+        Collection<MobEffectInstance> collection = this.getActiveEffects();
+        for(MobEffectInstance mobeffectinstance : collection) {
+            inquisitor.addEffect(new MobEffectInstance(mobeffectinstance));
+        }
+        inquisitor.setKills(this.getKills());
+        inquisitor.setEvoPoints(this.getEvoPoints()-SConfig.SERVER.min_kills_hyper.get());
+        inquisitor.setCustomName(this.getCustomName());
+        inquisitor.setPos(this.getX(),this.getY(),this.getZ());
+        if (this.level() instanceof ServerLevel serverLevel)
+            inquisitor.finalizeSpawn(serverLevel,serverLevel.getCurrentDifficultyAt(this.getOnPos()), MobSpawnType.CONVERSION,null,null);
+        this.level().addFreshEntity(inquisitor);
+        this.discard();
+        EvolvingInfected.super.HyperEvolve(living);
+    }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.getEntity() instanceof LivingEntity living && level() instanceof ServerLevel serverLevel){

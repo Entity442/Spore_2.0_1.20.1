@@ -275,7 +275,7 @@ public class Infected extends Monster implements ColdWeakness {
         return net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(level(), this);
     }
 
-    private void breakNearbyBlocks() {
+    protected void breakNearbyBlocks() {
         boolean brokeAny = false;
         AABB aabb = getBoundingBox().inflate(0.2D).move(0, 0.5, 0);
 
