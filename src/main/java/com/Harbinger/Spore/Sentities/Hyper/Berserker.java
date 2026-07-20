@@ -62,6 +62,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     private int meleeAttackTicksAnimation;
     public Berserker(EntityType<? extends Monster> type, Level level) {
         super(type, level);
+        this.setMaxUpStep(1F);
     }
 
     @Override
@@ -261,6 +262,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     public void setCrouch(boolean val){
         entityData.set(CROUCH,val);
         this.refreshDimensions();
+        this.setMaxUpStep(val ? 2 : 1);
     }
     public boolean getCrouch(){
         return entityData.get(CROUCH);
