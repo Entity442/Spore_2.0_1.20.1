@@ -194,7 +194,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
         if (tickCount % 40 == 0){
             AttributeInstance instance = getAttribute(Attributes.MOVEMENT_SPEED);
             if (instance != null){
-                instance.setBaseValue(goesBerserk() ? 0.22 : 0.2);
+                instance.setBaseValue(goesBerserk() ? 0.3 : 0.2);
             }
         }
         if (getCharge()){
@@ -312,7 +312,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
                 return super.canUse() && SConfig.SERVER.higher_thinking.get();
             }
         });
-        this.goalSelector.addGoal(2,new AOEMeleeAttackGoal(this ,1.2,true, 1.2 ,5, livingEntity -> {return TARGET_SELECTOR.test(livingEntity);})
+        this.goalSelector.addGoal(2,new AOEMeleeAttackGoal(this ,1.2,true, 2.5 ,5, livingEntity -> {return TARGET_SELECTOR.test(livingEntity);})
         {
             @Override
             public boolean canUse() {
