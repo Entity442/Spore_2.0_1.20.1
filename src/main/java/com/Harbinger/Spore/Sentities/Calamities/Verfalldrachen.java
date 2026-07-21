@@ -804,13 +804,12 @@ public class Verfalldrachen extends Calamity implements TrueCalamity, RangedAtta
 
     private void performElectricalHeadAttack(LivingEntity target) {
         if (!canPerformElectricalAttack()) return;
-
         int voltageModifier = (target instanceof IronGolem) ? 3 : 1;
-        float damage = (float) (SConfig.SERVER.verfa_elec_damage.get() *
-                SConfig.SERVER.global_damage.get() *
-                voltageModifier);
+        float initialDamage = (float) (SConfig.SERVER.verfa_elec_damage.get() * SConfig.SERVER.global_damage.get() * voltageModifier);
+        float hp = target.getMaxHealth()/4;
+        float secondCalculation = Math.max(hp, initialDamage);
         this.level().broadcastEntityEvent(this, (byte)7);
-        target.hurt(level().damageSources().lightningBolt(), damage);
+        target.hurt(level().damageSources().lightningBolt(), secondCalculation);
         target.setRemainingFireTicks(100);
         spawnLightningEffect(target);
         beamTicks = 40;
@@ -825,8 +824,10 @@ public class Verfalldrachen extends Calamity implements TrueCalamity, RangedAtta
         playSonicBoomSound();
 
         spawnSonicBoomParticles(target);
-
-        target.hurt(this.damageSources().sonicBoom(this), (float) (SConfig.SERVER.verfa_sound_damage.get() * SConfig.SERVER.global_damage.get()));
+        float initialDamage = (float) (SConfig.SERVER.verfa_sound_damage.get() * SConfig.SERVER.global_damage.get());
+        float hp = target.getMaxHealth()/4;
+        float secondCalculation = Math.max(hp, initialDamage);
+        target.hurt(this.damageSources().sonicBoom(this), secondCalculation);
         applySonicKnockback(target);
         setSonicCharge(getSonicCharge() - 5);
         setSonicTargetId(-1);
@@ -1016,6 +1017,7 @@ public class Verfalldrachen extends Calamity implements TrueCalamity, RangedAtta
         private Vec3 attackDirection;
         private Vec3 flyDestination;
         private Vec3 climbPoint;
+        private int timer;
 
         private boolean reachedClimbHeight;
 
@@ -1052,7 +1054,9 @@ public class Verfalldrachen extends Calamity implements TrueCalamity, RangedAtta
 
         @Override
         public boolean canContinueToUse() {
-
+            if (timer > 200){
+                return false;
+            }
             if (dragon.getTarHead() <= 0
                     || dragon.getElectricalHead() <= 0) {
                 return false;
@@ -1070,6 +1074,7 @@ public class Verfalldrachen extends Calamity implements TrueCalamity, RangedAtta
 
         @Override
         public void start() {
+            timer = 0;
             LivingEntity target = dragon.getTarget();
             if (target == null){
                 return;
@@ -1101,6 +1106,7 @@ public class Verfalldrachen extends Calamity implements TrueCalamity, RangedAtta
 
         @Override
         public void tick() {
+            timer++;
             if (!reachedClimbHeight) {
 
                 Vec3 toClimb = climbPoint.subtract(dragon.position());

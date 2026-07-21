@@ -155,7 +155,7 @@ public class InfectedPillager extends Infected implements CrossbowAttackMob , Ev
         RandomSource randomsource = p_33282_.getRandom();
         this.populateDefaultEquipmentSlots(randomsource, p_33283_);
         this.populateDefaultEquipmentEnchantments(randomsource, p_33283_);
-        setVariant(Math.random() < 0.2 ? InfPillagerSkins.CAPTAIN : InfPillagerSkins.DEFAULT);
+        setVariant(Math.random() < 0.06 ? InfPillagerSkins.CAPTAIN : InfPillagerSkins.DEFAULT);
         return super.finalizeSpawn(p_33282_, p_33283_, p_33284_, p_33285_, p_33286_);
     }
 
