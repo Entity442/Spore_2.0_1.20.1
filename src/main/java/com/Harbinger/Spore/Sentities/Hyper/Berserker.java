@@ -189,7 +189,9 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
             if (!level().isClientSide()){
                 attackNearby();
             }
-            setCrouch(horizontalCollision || goesBerserk() || !level().getBlockState(getOnPos().above(3)).isAir());
+            boolean val = horizontalCollision || goesBerserk() || !level().getBlockState(getOnPos().above(3)).isAir();
+            setCrouch(val);
+            this.setMaxUpStep(goesBerserk() ? 2 : 1);
         }
         if (tickCount % 40 == 0){
             AttributeInstance instance = getAttribute(Attributes.MOVEMENT_SPEED);
@@ -266,7 +268,6 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     public void setCrouch(boolean val){
         entityData.set(CROUCH,val);
         this.refreshDimensions();
-        this.setMaxUpStep(val ? 2 : 1);
     }
     public boolean getCrouch(){
         return entityData.get(CROUCH);
@@ -348,7 +349,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
                     this.resetAttackCooldown();
                     this.mob.swing(InteractionHand.MAIN_HAND);
                     this.mob.doHurtTarget(entity);
-                    AABB hitbox = entity.getBoundingBox().inflate(box);
+                    AABB hitbox = entity.getBoundingBox().inflate(1).move(0,1,0);
                     List<LivingEntity> targets = entity.level().getEntitiesOfClass(LivingEntity.class , hitbox,victims);
                     for (LivingEntity en : targets) {
                         mob.doHurtTarget(en);
@@ -359,7 +360,8 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
                                 Mth.floor(hitbox.minX), Mth.floor(hitbox.minY), Mth.floor(hitbox.minZ),
                                 Mth.floor(hitbox.maxX), Mth.floor(hitbox.maxY), Mth.floor(hitbox.maxZ))) {
                             BlockState state = level().getBlockState(pos);
-                            if (blockBreakingParameter(state, pos)) {
+                            float value = state.getDestroySpeed(mob.level(),pos);
+                            if (value > 0 && value <= getBreaking()){
                                 interactBlock(pos, level());
                             }
                         }
@@ -460,7 +462,6 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
             repathTicks = 0;
             checkTicks = 10;
             BlockPos pos = charger.getTargetLocation();
-            charger.setCharge(40);
             charger.getNavigation().moveTo(
                     pos.getX() + 0.5,
                     pos.getY(),
