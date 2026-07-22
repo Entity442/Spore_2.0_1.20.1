@@ -265,6 +265,11 @@ public class Charger extends EvolvedInfected implements VibrationSystem , SporeV
         inquisitor.setEvoPoints(this.getEvoPoints()-SConfig.SERVER.min_kills_hyper.get());
         inquisitor.setCustomName(this.getCustomName());
         inquisitor.setPos(this.getX(),this.getY(),this.getZ());
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (((HasUsableSlot) inquisitor).hasUsableSlot(slot)) {
+                inquisitor.setItemSlot(slot, this.getItemBySlot(slot));
+            }
+        }
         if (this.level() instanceof ServerLevel serverLevel)
             inquisitor.finalizeSpawn(serverLevel,serverLevel.getCurrentDifficultyAt(this.getOnPos()), MobSpawnType.CONVERSION,null,null);
         this.level().addFreshEntity(inquisitor);
