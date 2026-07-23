@@ -12,6 +12,7 @@ import com.Harbinger.Spore.Sentities.Experiments.Saugling;
 import com.Harbinger.Spore.Sentities.FallenMultipart.*;
 import com.Harbinger.Spore.Sentities.Hyper.Grober;
 import com.Harbinger.Spore.Sentities.Hyper.*;
+import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.Harbinger.Spore.Sentities.Organoids.*;
 import com.Harbinger.Spore.Sentities.Projectile.*;
 import com.Harbinger.Spore.Sentities.Projectile.GunProjectiles.AssassinBullet;
@@ -519,4 +520,9 @@ public class Sentities {
     public static final Supplier<EntityType<LeviathanMultipart>> LEVIATHAN_SEG = SPORE_ENTITIES.register("leviathan_seg",
             () -> EntityType.Builder.of(LeviathanMultipart::new, INFECTED).sized(3.5f, 3.5f)
                     .build(new ResourceLocation(Spore.MODID, "leviathan_seg").toString()));
+
+
+    public static final Supplier<EntityType<Matriarch>> MATRIARCH = SPORE_ENTITIES.register("matriarch",
+            () -> EntityType.Builder.of(Matriarch::new, ORGANOID).sized(3.5f, 5)
+                    .build(new ResourceLocation(Spore.MODID, "matriarch").toString()));
 }

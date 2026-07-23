@@ -1,6 +1,5 @@
 package com.Harbinger.Spore.Client.Layers;
 
-import com.Harbinger.Spore.Sentities.BaseEntities.Calamity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;

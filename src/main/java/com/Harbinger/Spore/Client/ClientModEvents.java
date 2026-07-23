@@ -344,6 +344,8 @@ public class ClientModEvents {
         event.registerEntityRenderer(Sentities.ECHO.get(), EchoRender::new);
         event.registerEntityRenderer(Sentities.BERSERKER.get(), BerserkerRenderer::new);
 
+        event.registerEntityRenderer(Sentities.MATRIARCH.get(), MatriarchRenderer::new);
+
         event.registerBlockEntityRenderer(SblockEntities.OVERGROWN_SPAWNER.get(), new OvergrownSpawnerRenderer());
         event.registerBlockEntityRenderer(SblockEntities.BRAIN_REMNANTS.get(), new BrainRemnantsRenderer());
         event.registerBlockEntityRenderer(SblockEntities.ZOAHOLIC.get(), new ZoaholicRenderer());

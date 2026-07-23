@@ -11,6 +11,7 @@ import com.Harbinger.Spore.Sentities.Experiments.Saugling;
 import com.Harbinger.Spore.Sentities.FallenMultipart.*;
 import com.Harbinger.Spore.Sentities.Hyper.Grober;
 import com.Harbinger.Spore.Sentities.Hyper.*;
+import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.Harbinger.Spore.Sentities.Organoids.*;
 import com.Harbinger.Spore.Sentities.Utility.*;
 import com.Harbinger.Spore.Spore;
@@ -114,6 +115,7 @@ public class Attributes {
         event.put(Sentities.HOLLEN.get(), Hollenhund.createAttributes().build());
         event.put(Sentities.CHARGER.get(), Charger.createAttributes().build());
         event.put(Sentities.BERSERKER.get(), Berserker.createAttributes().build());
+        event.put(Sentities.MATRIARCH.get(), Matriarch.createAttributes().build());
     }
 }
 
