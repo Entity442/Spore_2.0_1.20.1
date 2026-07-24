@@ -1,24 +1,137 @@
 package com.Harbinger.Spore.Sentities.Matriarch;
 
 import com.Harbinger.Spore.Core.SConfig;
+import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
-public class Matriarch extends UtilityEntity {
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+public class Matriarch extends UtilityEntity implements Enemy {
+    private static final EntityDataAccessor<Float> ROTATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<BlockPos> LOOK_LOCATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.BLOCK_POS);
+    protected final IkMatriarchBody matriarchBody;
+    protected final IkMatriarchCoolingTendrils seg1Tentacle1;
+    protected final IkMatriarchCoolingTendrils seg1Tentacle2;
+    protected final IkMatriarchCoolingTendrils seg1Tentacle3;
+    protected final IkMatriarchCoolingTendrils seg2Tentacle1;
+    protected final IkMatriarchCoolingTendrils seg2Tentacle2;
+    protected final IkMatriarchCoolingTendrils seg2Tentacle3;
+    protected final IkMatriarchCoolingTendrils seg3Tentacle1;
+    protected final IkMatriarchCoolingTendrils seg3Tentacle2;
+    protected final IkMatriarchCoolingTendrils seg3Tentacle3;
+    protected final IkMatriarchCoolingTendrils seg4Tentacle1;
+    protected final IkMatriarchCoolingTendrils seg4Tentacle2;
+    protected final IkMatriarchCoolingTendrils seg4Tentacle3;
+    private final MatriarchMultipart[] parts;
+    public final List<MatriarchMultipart> tempList = new ArrayList<>();
+    public final List<IkMatriarchCoolingTendrils> cooling_tentacles = new ArrayList<>();
+    protected final IkMatriarchCoolingTendrils[] coolingTendrils;
     public Matriarch(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        int o = 0;
+        matriarchBody = new IkMatriarchBody(this,"mainNeck",7,new Vec3(0,2,0),new Vec3(13,13,0));
+        tempList.addAll(Arrays.asList(matriarchBody.hitboxes));
+        seg1Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],12,++o,new Vec3(0,3,0),new Vec3(-9,2,3));
+        seg1Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],13,++o,new Vec3(0,3,0.5),new Vec3(-8,2,0));
+        seg1Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],12,++o,new Vec3(0,3,-0.5),new Vec3(-8,2,-3));
+        seg2Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],11,++o,new Vec3(0,3,0.5),new Vec3(-7,1,2));
+        seg2Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],15,++o,new Vec3(0,3,0),new Vec3(-10,0,0));
+        seg2Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],14,++o,new Vec3(0,3,-0.5),new Vec3(-7,3,-2));
+        seg3Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],12,++o,new Vec3(0,3,0.5),new Vec3(-5,4,1.5));
+        seg3Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],11,++o,new Vec3(0,3,0),new Vec3(-5,6,0));
+        seg3Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],12,++o,new Vec3(0,3,-0.5),new Vec3(-5,4,-1.5));
+        seg4Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],8,++o,new Vec3(2,3,0.5),new Vec3(-5,8,3));
+        seg4Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],7,++o,new Vec3(2,3,0),new Vec3(-5,8,0));
+        seg4Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],9,++o,new Vec3(2,3,-0.5),new Vec3(-5,7,-3));
+        parts = tempList.toArray(new MatriarchMultipart[0]);
+        coolingTendrils = cooling_tentacles.toArray(new IkMatriarchCoolingTendrils[0]);
+        this.setId(ENTITY_COUNTER.getAndAdd(this.parts.length + 1) + 1);
+    }
+    @Override
+    public void setId(int va) {
+        super.setId(va);
+        for (int i = 0; i < this.parts.length; i++)
+            this.parts[i].setId(va + i + 1);
+    }
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+    public IkMatriarchCoolingTendrils[] getCoolingTendril(){
+        return coolingTendrils;
     }
 
+    @Override
+    public net.minecraftforge.entity.PartEntity<?>[] getParts() {
+        return this.parts;
+    }
+
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        if (true) return;
+        MatriarchMultipart[] calamityMultiparts = this.parts;
+
+        for(int i = 0; i < calamityMultiparts.length; ++i) {
+            calamityMultiparts[i].setId(i + packet.getId());
+        }
+    }
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ROTATION, 0f);
+        this.entityData.define(LOOK_LOCATION, BlockPos.ZERO);
+    }
+    public void setRotation(float val){
+        entityData.set(ROTATION,val);
+    }
+    public float getRotation(){
+        return entityData.get(ROTATION);
+    }
+    public void setLookLocation(BlockPos pos){
+        entityData.set(LOOK_LOCATION,pos);
+    }
+    public BlockPos getLookLocation(){
+        return entityData.get(LOOK_LOCATION);
+    }
+    public IkMatriarchBody getMatriarchBody() {
+        return matriarchBody;
+    }
 
     @Override
-    public boolean hurt(DamageSource p_21016_, float p_21017_) {
+    protected boolean shouldDespawnInPeaceful() {
         return false;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float val) {
+        return false;
+    }
+
+    public boolean hurt(MatriarchMultipart multipart,DamageSource source, float val) {
+        return false;
+    }
+
+    @Override
+    public boolean shouldRender(double p_20296_, double p_20297_, double p_20298_) {
+        return true;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -32,4 +145,38 @@ public class Matriarch extends UtilityEntity {
 
     }
 
+
+    @Override
+    public void tick() {
+        super.tick();
+        matriarchBody.applyIK();
+        for (IkMatriarchCoolingTendrils tendrils : coolingTendrils){
+            tendrils.applyIK();
+        }
+        BlockPos pos = getLookLocation();
+        if (pos != BlockPos.ZERO){
+            handleSpin(pos);
+            level().addParticle(ParticleTypes.SMOKE,pos.getX(),pos.getY(),pos.getZ(),0,1,0);
+        }
+        if (tickCount % 200 == 0){
+            Vec3 vec3 = Utilities.generatePositionAway(this.position(),8);
+            setLookLocation(new BlockPos((int) vec3.x, (int) vec3.y, (int) vec3.z));
+        }
+    }
+
+    protected void handleSpin(BlockPos pos){
+        double $$0 = pos.getX() - this.getBlockX();
+        double $$1 = pos.getZ() - this.getBlockZ();
+        float targetRotation = !(Math.abs($$1) > 9.999999747378752E-6) && !(Math.abs($$0) > 9.999999747378752E-6) ? 0 : (float)(Mth.atan2($$1, $$0) * 57.2957763671875) - 90.0F  + 180.0F;
+
+        float currentRotation = getRotation();
+        float diff = Mth.wrapDegrees(targetRotation - currentRotation);
+
+        float maxRotationSpeed = 2.0f;
+        if (Math.abs(diff) > maxRotationSpeed) {
+            diff = Math.signum(diff) * maxRotationSpeed;
+        }
+
+        setRotation(currentRotation + diff);
+    }
 }
