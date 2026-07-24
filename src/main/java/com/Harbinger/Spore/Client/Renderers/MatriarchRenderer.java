@@ -42,7 +42,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
                 renderTentacle(stack,type,light, bufferSource, type.getMatriarchBody().getEntities(),partial);
                 stack.translate(0,-2,0);
                 for (IkMatriarchCoolingTendrils ikMatriarchCoolingTendrils : type.getCoolingTendril()){
-                    renderCoolingTentacle(stack,type,light,bufferSource,ikMatriarchCoolingTendrils.getEntities(),partial);
+                    renderCoolingTentacle(stack,type,light,bufferSource,ikMatriarchCoolingTendrils,partial);
                 }
             }
             stack.popPose();
@@ -97,7 +97,8 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         }
         stack.popPose();
     }
-    private void renderCoolingTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, Vec3[] segments, float partial) {
+    private void renderCoolingTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, IkMatriarchCoolingTendrils tendrils, float partial) {
+        Vec3[] segments = tendrils.getEntities();
         if (segments == null || segments.length < 2) return;
         float hurtTime = type.hurtTime - partial;
         float flashIntensity = 0.0F;
@@ -113,12 +114,13 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
 
         for (int i = 0; i < segments.length; i++) {
             Vec3 currentPos = segments[i];
-            renderConnection(origin, currentPos,type,light, stack, buffer,partial,1,g,b,i == segments.length-1);
+            float size = tendrils.getSizes()[i];
+            renderConnection(origin, currentPos,type,light,size, stack, buffer,partial,1,g,b);
             origin = currentPos;
         }
     }
-    private void renderConnection(Vec3 from, Vec3 to, T parent, int light, PoseStack stack, MultiBufferSource buffer, float partial
-            , float r, float g, float b,boolean last) {
+    private void renderConnection(Vec3 from, Vec3 to, T parent, int light,float size, PoseStack stack, MultiBufferSource buffer, float partial
+            , float r, float g, float b) {
         if (from == null || to == null) return;
         Vec3 direction = to.subtract(from);
         float length = (float) direction.length();
@@ -138,7 +140,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
                 VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
                 stack.mulPose(Axis.XP.rotationDegrees( 90));
                 stack.translate(0,-length/2,0);
-                stack.scale(1,length*1.05f,1);
+                stack.scale(size,length*1.05f,size);
                 coolingBit.setupAnim(parent,0,0,parent.tickCount + partial,0,0);
                 coolingBit.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);
             }

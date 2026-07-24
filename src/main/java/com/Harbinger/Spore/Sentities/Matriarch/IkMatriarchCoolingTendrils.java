@@ -13,6 +13,7 @@ public class IkMatriarchCoolingTendrils {
     protected final Vec3[] entities;
     protected final Vec3 defaultBodyOffset;
     protected final Vec3 defaultLimbOffset;
+    protected final float[] sizes;
     protected final String id;
     protected final float[] wiggleTimers;
     protected final float[] wiggleSpeeds;
@@ -22,12 +23,14 @@ public class IkMatriarchCoolingTendrils {
     protected final float[] targetYaws;
     protected final float[] currentYaws;
     protected final MatriarchMultipart[] hitboxes;
+    protected final Vec3[] velocities;
     protected Vec3 sitPosition = null;
     protected Vec3 lastSitPosition = null;
     protected Vec3 lastOwnerPosition = Vec3.ZERO;
     protected Vec3 ownerMovementDelta = Vec3.ZERO;
     protected float lastYaw = 0;
     protected float yawDelta = 0;
+    protected float pitchDelta;
 
     public IkMatriarchCoolingTendrils(Matriarch owner,MatriarchMultipart bodyPart, int amount,int id, Vec3 defaultBodyOffset,
                                       Vec3 defaultLimbOffset) {
@@ -42,6 +45,8 @@ public class IkMatriarchCoolingTendrils {
         this.targetYaws = new float[amount];
         this.currentYaws = new float[amount];
         this.hitboxes = new MatriarchMultipart[amount];
+        this.sizes = new float[amount];
+        this.velocities = new Vec3[]{Vec3.ZERO,Vec3.ZERO,Vec3.ZERO};
         this.id = "c_tentacle"+id+"_";
         for(int i = 0; i < amount; i++){
             entities[i] = new Vec3(0,0,0);
@@ -52,12 +57,18 @@ public class IkMatriarchCoolingTendrils {
             segmentVelocities[i] = new Vec3(0, 0, 0);
             targetYaws[i] = 0;
             currentYaws[i] = 0;
-            hitboxes[i] = new MatriarchMultipart(owner,this.id + i,0.75f,0.75f);
+            float size = 1.0f - (0.8f * (i / (float)(amount - 1)));
+            hitboxes[i] = new MatriarchMultipart(owner,this.id + i,size,size);
+            sizes[i] = size;
         }
         this.defaultBodyOffset = defaultBodyOffset;
         this.defaultLimbOffset = defaultLimbOffset;
         owner.tempList.addAll(Arrays.asList(hitboxes));
         owner.cooling_tentacles.add(this);
+    }
+
+    public float[] getSizes(){
+        return sizes;
     }
 
     public float getWiggleSpeed(){
@@ -98,8 +109,62 @@ public class IkMatriarchCoolingTendrils {
         return entities;
     }
 
-    public Vec3 getLastSitPosition() {
-        return lastSitPosition;
+    protected Vec3 calculateAngularVelocity(Vec3 pos, Vec3 pivot, float yaw, float pitch, float influence) {
+
+        Vec3 rel = pos.subtract(pivot).scale(influence);
+
+        double yawRad = yaw * Mth.DEG_TO_RAD;
+        double pitchRad = pitch * Mth.DEG_TO_RAD;
+
+        Vec3 yawVel = new Vec3(
+                -yawRad * rel.z,
+                0,
+                yawRad * rel.x
+        );
+
+        Vec3 pitchVel = new Vec3(
+                0,
+                pitchRad * rel.z,
+                -pitchRad * rel.y
+        );
+
+        return yawVel.add(pitchVel);
+    }
+
+    protected void applyMovement() {
+        if (entities.length < 3){
+            return;
+        }
+        Vec3 pivot = bodyPart.position();
+        for (int i = 0; i < 3; i++) {
+            float t = (float)i / 3;
+
+            float followStrength = Mth.lerp(t, 0.15f, 0.65f);
+
+            Vec3 translational = ownerMovementDelta.scale(followStrength);
+
+            Vec3 rotational = calculateAngularVelocity(
+                    entities[i],
+                    pivot,
+                    yawDelta * 0.25f,
+                    pitchDelta * 0.25f,
+                    t
+            );
+
+            Vec3 force = translational.add(rotational);
+
+            velocities[i] = velocities[i]
+                    .scale(0.82f)
+                    .add(force);
+
+            float maxVel = Mth.lerp(t, 0.2f, 0.9f);
+
+            if (velocities[i].lengthSqr() > maxVel * maxVel) {
+                velocities[i] = velocities[i].normalize().scale(maxVel);
+            }
+
+            entities[i] = entities[i].add(velocities[i]);
+        }
     }
 
     public Vec3 applyYaw(Vec3 offset) {
@@ -111,7 +176,10 @@ public class IkMatriarchCoolingTendrils {
         Vec3 pivot = bodyPart.position();
         return pivot.add(applyYaw(defaultLimbOffset));
     }
-
+    public Vec3 getStartBasePos() {
+        Vec3 pivot = bodyPart.position();
+        return pivot.add(applyYaw(defaultLimbOffset.add(-2,2,0)));
+    }
     public Vec3 getBodyOffset() {
         Vec3 pivot = bodyPart.position();
         return pivot.add(applyYaw(defaultBodyOffset));
@@ -125,6 +193,13 @@ public class IkMatriarchCoolingTendrils {
         int tip = entities.length - 1;
         Vec3 currentPos = entities[tip];
         entities[tip] = currentPos.lerp(target, 0.05f);
+    }
+    protected void moveStartTowards(Vec3 target) {
+        if (entities.length < 3){
+            return;
+        }
+        Vec3 currentPos = entities[3];
+        entities[3] = currentPos.lerp(target, 0.05f);
     }
 
 
@@ -256,6 +331,7 @@ public class IkMatriarchCoolingTendrils {
         applyBodySpin();
 
         moveTipTowards(defaultTipPos);
+        moveStartTowards(getStartBasePos());
 
         // Forward pass (root to tip) - maintain segment lengths
         for (int i = entities.length - 2; i >= 0; i--) {
@@ -291,7 +367,7 @@ public class IkMatriarchCoolingTendrils {
             Vec3 solvedPos = prevPos.add(dir);
             moveSegmentTowards(i, solvedPos);
         }
-
+        applyMovement();
         applyIdleWiggle();
         updateWiggleTimers();
 

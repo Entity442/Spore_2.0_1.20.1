@@ -8,7 +8,6 @@ public class IkMatriarchBody {
     protected final RandomSource randomSource = RandomSource.create();
     protected final Matriarch owner;
     protected final String headId;
-    private int shootCooldown = 0;
     protected final Vec3[] entities;
     protected final Vec3[] renderPositions;
     protected final Vec3[] velocities;
@@ -323,9 +322,6 @@ public class IkMatriarchBody {
     public void applyIK() {
         if (entities.length == 0) {
             return;
-        }
-        if (shootCooldown > 0){
-            shootCooldown--;
         }
 
         validateChainDistance();

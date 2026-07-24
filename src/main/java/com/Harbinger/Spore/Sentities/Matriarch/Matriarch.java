@@ -3,16 +3,13 @@ package com.Harbinger.Spore.Sentities.Matriarch;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -25,7 +22,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 public class Matriarch extends UtilityEntity implements Enemy {
     private static final EntityDataAccessor<Float> ROTATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
@@ -169,6 +165,13 @@ public class Matriarch extends UtilityEntity implements Enemy {
         double d1 = (pos.getX() + 0.5) - this.getX();
         double d2 = (pos.getZ() + 0.5) - this.getZ();
         float targetRotation = (float)Mth.atan2(-d1, -d2) * (180F / (float)Math.PI);
-        setRotation(targetRotation);
+        float rotation = getRotation();
+        if (rotation > targetRotation){
+            rotation--;
+        }
+        if (rotation < targetRotation){
+            rotation++;
+        }
+        setRotation(rotation);
     }
 }
