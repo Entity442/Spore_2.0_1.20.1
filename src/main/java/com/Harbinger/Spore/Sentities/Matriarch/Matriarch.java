@@ -3,6 +3,7 @@ package com.Harbinger.Spore.Sentities.Matriarch;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -11,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -156,7 +158,6 @@ public class Matriarch extends UtilityEntity implements Enemy {
         BlockPos pos = getLookLocation();
         if (pos != BlockPos.ZERO){
             handleSpin(pos);
-            level().addParticle(ParticleTypes.SMOKE,pos.getX(),pos.getY(),pos.getZ(),0,1,0);
         }
         if (tickCount % 200 == 0){
             Vec3 vec3 = Utilities.generatePositionAway(this.position(),8);
@@ -165,18 +166,9 @@ public class Matriarch extends UtilityEntity implements Enemy {
     }
 
     protected void handleSpin(BlockPos pos){
-        double $$0 = pos.getX() - this.getBlockX();
-        double $$1 = pos.getZ() - this.getBlockZ();
-        float targetRotation = !(Math.abs($$1) > 9.999999747378752E-6) && !(Math.abs($$0) > 9.999999747378752E-6) ? 0 : (float)(Mth.atan2($$1, $$0) * 57.2957763671875) - 90.0F  + 180.0F;
-
-        float currentRotation = getRotation();
-        float diff = Mth.wrapDegrees(targetRotation - currentRotation);
-
-        float maxRotationSpeed = 2.0f;
-        if (Math.abs(diff) > maxRotationSpeed) {
-            diff = Math.signum(diff) * maxRotationSpeed;
-        }
-
-        setRotation(currentRotation + diff);
+        double d1 = (pos.getX() + 0.5) - this.getX();
+        double d2 = (pos.getZ() + 0.5) - this.getZ();
+        float targetRotation = (float)Mth.atan2(-d1, -d2) * (180F / (float)Math.PI);
+        setRotation(targetRotation);
     }
 }
