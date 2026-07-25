@@ -48,18 +48,18 @@ public class Matriarch extends UtilityEntity implements Enemy {
         int o = 0;
         matriarchBody = new IkMatriarchBody(this,"mainNeck",7,new Vec3(0,2,0),new Vec3(13,13,0));
         tempList.addAll(Arrays.asList(matriarchBody.hitboxes));
-        seg1Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],12,++o,new Vec3(0,3,0),new Vec3(-9,2,3));
-        seg1Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],13,++o,new Vec3(0,3,0.5),new Vec3(-8,2,0));
-        seg1Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],12,++o,new Vec3(0,3,-0.5),new Vec3(-8,2,-3));
-        seg2Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],11,++o,new Vec3(0,3,0.5),new Vec3(-7,1,2));
-        seg2Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],15,++o,new Vec3(0,3,0),new Vec3(-10,0,0));
-        seg2Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],14,++o,new Vec3(0,3,-0.5),new Vec3(-7,3,-2));
-        seg3Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],12,++o,new Vec3(0,3,0.5),new Vec3(-5,4,1.5));
-        seg3Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],11,++o,new Vec3(0,3,0),new Vec3(-5,6,0));
-        seg3Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],12,++o,new Vec3(0,3,-0.5),new Vec3(-5,4,-1.5));
-        seg4Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],8,++o,new Vec3(2,3,0.5),new Vec3(-5,8,3));
-        seg4Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],7,++o,new Vec3(2,3,0),new Vec3(-5,8,0));
-        seg4Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],9,++o,new Vec3(2,3,-0.5),new Vec3(-5,7,-3));
+        seg1Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],12,++o,new Vec3(0.75,3,0),new Vec3(-9,2,3));
+        seg1Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],13,++o,new Vec3(0.5,3.5,0.5),new Vec3(-8,2,0));
+        seg1Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],12,++o,new Vec3(1,5,-0.5),new Vec3(-8,2,-3));
+        seg2Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],11,++o,new Vec3(1.4,3.25,0.5),new Vec3(-7,1,2));
+        seg2Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],15,++o,new Vec3(1.64,2.5,0),new Vec3(-10,0,0));
+        seg2Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],14,++o,new Vec3(1.5,4,-0.5),new Vec3(-7,3,-2));
+        seg3Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],12,++o,new Vec3(2.4,3.5,0.5),new Vec3(-5,4,1.5));
+        seg3Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],11,++o,new Vec3(2.5,4,0),new Vec3(-5,6,0));
+        seg3Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],12,++o,new Vec3(3.3,3.75,-0.5),new Vec3(-5,4,-1.5));
+        seg4Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],8,++o,new Vec3(3,3.5,0.5),new Vec3(-5,8,3));
+        seg4Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],7,++o,new Vec3(2,3.25,0),new Vec3(-5,8,0));
+        seg4Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],9,++o,new Vec3(2.5,3,-0.5),new Vec3(-5,7,-3));
         parts = tempList.toArray(new MatriarchMultipart[0]);
         coolingTendrils = cooling_tentacles.toArray(new IkMatriarchCoolingTendrils[0]);
         this.setId(ENTITY_COUNTER.getAndAdd(this.parts.length + 1) + 1);
@@ -167,10 +167,9 @@ public class Matriarch extends UtilityEntity implements Enemy {
         float targetRotation = (float)Mth.atan2(-d1, -d2) * (180F / (float)Math.PI);
         float rotation = getRotation();
         if (rotation > targetRotation){
-            rotation--;
-        }
-        if (rotation < targetRotation){
-            rotation++;
+            rotation =rotation -0.5f;
+        }else if (rotation < targetRotation){
+            rotation =rotation+0.5f;
         }
         setRotation(rotation);
     }
