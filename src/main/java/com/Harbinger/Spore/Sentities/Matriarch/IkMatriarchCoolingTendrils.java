@@ -135,7 +135,7 @@ public class IkMatriarchCoolingTendrils {
         if (entities.length < 3){
             return;
         }
-        Vec3 pivot = bodyPart.position();
+        Vec3 pivot = bodyPart.position().add(0,bodyPart.getBbHeight()*0.5f,0);
         for (int i = 0; i < 3; i++) {
             float t = (float)i / 3;
 
@@ -168,20 +168,24 @@ public class IkMatriarchCoolingTendrils {
     }
 
     public Vec3 applyYaw(Vec3 offset) {
-        float yawRad = bodyPart.getYRot() * Mth.DEG_TO_RAD;
-        return offset.yRot(-yawRad - Mth.HALF_PI);
+        float yaw = -(bodyPart.getYRot() * Mth.DEG_TO_RAD + Mth.HALF_PI);
+        float pitch = -bodyPart.getXRot() * Mth.DEG_TO_RAD;
+
+        return offset
+                .yRot(yaw)
+                .xRot(pitch);
     }
 
     public Vec3 getHeadBasePos() {
-        Vec3 pivot = bodyPart.position();
+        Vec3 pivot = bodyPart.position().add(0,bodyPart.getBbHeight()*0.5f,0);
         return pivot.add(applyYaw(defaultLimbOffset));
     }
     public Vec3 getStartBasePos() {
-        Vec3 pivot = bodyPart.position();
+        Vec3 pivot = bodyPart.position().add(0,bodyPart.getBbHeight()*0.5f,0);;
         return pivot.add(applyYaw(defaultLimbOffset.add(-2,2,0)));
     }
     public Vec3 getBodyOffset() {
-        Vec3 pivot = bodyPart.position();
+        Vec3 pivot = bodyPart.position().add(0,bodyPart.getBbHeight()*0.5f,0);;
         return pivot.add(applyYaw(defaultBodyOffset));
     }
 
@@ -204,7 +208,7 @@ public class IkMatriarchCoolingTendrils {
 
 
     protected void updateOwnerMovementDelta() {
-        Vec3 currentOwnerPos = bodyPart.position();
+        Vec3 currentOwnerPos = bodyPart.position().add(0,bodyPart.getBbHeight()*0.5f,0);;
         ownerMovementDelta = currentOwnerPos.subtract(lastOwnerPosition);
         lastOwnerPosition = currentOwnerPos;
 

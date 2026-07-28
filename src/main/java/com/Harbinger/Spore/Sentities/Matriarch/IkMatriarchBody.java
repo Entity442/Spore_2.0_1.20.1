@@ -367,14 +367,15 @@ public class IkMatriarchBody {
         );
         if (index < entities.length - 1) {
             Vec3 dir = entities[index + 1].subtract(vec3);
-
             if (dir.lengthSqr() > 1.0E-6) {
                 float yaw = (float)(Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0F;
-
+                float pitch = (float) -Math.asin(dir.y);
                 multipart.setYRot(yaw);
                 multipart.setYBodyRot(yaw);
                 multipart.setYHeadRot(yaw);
                 multipart.yRotO = yaw;
+                multipart.setXRot(pitch);
+                multipart.xRotO = pitch;
             }
         }
         multipart.xo = prev.x;
