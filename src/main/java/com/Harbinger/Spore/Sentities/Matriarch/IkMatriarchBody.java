@@ -29,7 +29,7 @@ public class IkMatriarchBody {
     protected float yawDelta;
     protected float pitchDelta;
 
-    protected final static float segmentLength = 4f;
+    protected final static float segmentLength = 5f;
 
     public IkMatriarchBody(
             Matriarch owner, String headId,

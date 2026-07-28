@@ -22,6 +22,8 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     private final CoolingTentacle<T> coolingBit = new CoolingTentacle<>();
     private final CoolingTentacleTip<T> coolingTipBit = new CoolingTentacleTip<>();
     private final MatriarchMidSegModel<T> midSegModel = new MatriarchMidSegModel<>();
+    private final MatriarchBaseSegModel<T> baseSegModel = new MatriarchBaseSegModel<>();
+    private final MatriarchEndSegModel<T> endSegModel = new MatriarchEndSegModel<>();
     private static final ResourceLocation COOLING_TENTACLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/cooling_tentacle.png");
     private static final ResourceLocation MATRIARCH_MIDDLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_segment_middle.png");
     private static final ResourceLocation TEXTURE = new ResourceLocation(Spore.MODID, "textures/entity/blank.png");
@@ -68,12 +70,12 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
 
         for (int i = 0; i < segments.length; i++) {
             Vec3 currentPos = segments[i];
-            renderConnection(origin, currentPos,type,light, stack, buffer, i,partial,1,g,b,i == segments.length-1);
+            renderConnection(origin, currentPos,type,light, stack, buffer,partial,1,g,b,i == segments.length-1,i == 1,i == segments.length-2);
             origin = currentPos;
         }
     }
-    private void renderConnection(Vec3 from, Vec3 to, T parent, int light, PoseStack stack, MultiBufferSource buffer, int index, float partial
-            , float r, float g, float b,boolean val) {
+    private void renderConnection(Vec3 from, Vec3 to, T parent, int light, PoseStack stack, MultiBufferSource buffer, float partial
+            , float r, float g, float b,boolean last,boolean first,boolean prelast) {
         if (from == null || to == null) return;
         Vec3 direction = to.subtract(from);
         float length = (float) direction.length();
@@ -90,8 +92,8 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
             stack.mulPose(Axis.XP.rotation(pitch));
             stack.pushPose();
             {
-                VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(val ? TEXTURE : MATRIARCH_MIDDLE));
-                EntityModel<T> matriarch = val ? testBit : midSegModel;
+                VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(last ? TEXTURE : MATRIARCH_MIDDLE));
+                EntityModel<T> matriarch = last ? testBit : first ? baseSegModel : prelast ? endSegModel : midSegModel;
                 stack.mulPose(Axis.XP.rotationDegrees( 90));
                 stack.translate(0,length/2,0);
                 matriarch.setupAnim(parent,0,0,parent.tickCount + partial,0,0);
