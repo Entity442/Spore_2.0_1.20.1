@@ -63,10 +63,9 @@ public class StingerProjectile extends AbstractArrow {
 
     @Override
     protected void onHitEntity(EntityHitResult result) {
-        super.onHitEntity(result);
         if (result.getEntity() instanceof LivingEntity living){
-            hurt(level().damageSources().mobProjectile(this,(LivingEntity) this.getOwner()),getDamage());
-            if (entityData.get(POISON)){
+            boolean val = living.hurt(level().damageSources().mobProjectile(this,(LivingEntity) this.getOwner()),getDamage());
+            if (entityData.get(POISON) && val){
                 living.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),200,0));
                 living.addEffect(new MobEffectInstance(MobEffects.POISON,200,0));
             }
