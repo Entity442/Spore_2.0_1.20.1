@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, MatriarchBase<T>> {
+public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, MatriarchBaseModel<T>> {
     private final MatriarchSegment<T> testBit = new MatriarchSegment<>();
     private final CoolingTentacle<T> coolingBit = new CoolingTentacle<>();
     private final CoolingTentacleTip<T> coolingTipBit = new CoolingTentacleTip<>();
@@ -26,19 +26,23 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     private final MatriarchEndSegModel<T> endSegModel = new MatriarchEndSegModel<>();
     private static final ResourceLocation COOLING_TENTACLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/cooling_tentacle.png");
     private static final ResourceLocation MATRIARCH_MIDDLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_segment_middle.png");
+    private static final ResourceLocation MATRIARCH_BASE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_base.png");
     private static final ResourceLocation TEXTURE = new ResourceLocation(Spore.MODID, "textures/entity/blank.png");
     public MatriarchRenderer(EntityRendererProvider.Context context) {
-        super(context, new MatriarchBase<>(), 3);
+        super(context, new MatriarchBaseModel<>(), 8);
     }
 
     @Override
     public ResourceLocation getTextureLocation(T t) {
-        return TEXTURE;
+        return MATRIARCH_BASE;
     }
 
     @Override
     public void render(T type, float yaw, float partial, PoseStack stack, MultiBufferSource bufferSource, int light) {
+        stack.pushPose();
+        stack.scale(1.2f,1.2f,1.2f);
         super.render(type, yaw, partial, stack, bufferSource, light);
+        stack.popPose();
         Vec3 entityPos = type.getPosition(partial);
         stack.pushPose();
         {
@@ -53,6 +57,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
             stack.popPose();
         }
     }
+
 
     private void renderTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, Vec3[] segments, float partial) {
         if (segments == null || segments.length < 2) return;
