@@ -250,7 +250,7 @@ public class Sentities {
 
     public static final RegistryObject<EntityType<Conductor>> CONDUCTOR = SPORE_ENTITIES.register("conductor",
             () -> EntityType.Builder.of(Conductor::new, INFECTED).sized(0.6f, 2.2f)
-                    .build(new ResourceLocation(Spore.MODID, "chemist").toString()));
+                    .build(new ResourceLocation(Spore.MODID, "conductor").toString()));
 
     public static final Supplier<EntityType<Gargoyl>> GARGOYLE = SPORE_ENTITIES.register("gargoyle",
             () -> EntityType.Builder.of(Gargoyl::new, INFECTED).sized(0.6f, 1.9f)
