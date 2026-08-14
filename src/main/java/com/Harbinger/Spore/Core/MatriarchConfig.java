@@ -10,7 +10,7 @@ import java.io.File;
 import java.util.List;
 
 public class MatriarchConfig {
-    public static final SConfig.Server SERVER;
+    public static final Server SERVER;
     public static final ForgeConfigSpec SERVER_SPEC;
 
     public static class Server {
@@ -89,7 +89,7 @@ public class MatriarchConfig {
     }
 
     static {
-        Pair<SConfig.Server, ForgeConfigSpec> commonSpecPair = new ForgeConfigSpec.Builder().configure(SConfig.Server::new);
+        Pair<Server, ForgeConfigSpec> commonSpecPair = new ForgeConfigSpec.Builder().configure(Server::new);
         SERVER = commonSpecPair.getLeft();
         SERVER_SPEC = commonSpecPair.getRight();
 

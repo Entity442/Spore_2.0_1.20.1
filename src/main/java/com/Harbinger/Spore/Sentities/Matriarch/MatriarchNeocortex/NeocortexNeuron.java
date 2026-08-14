@@ -1,0 +1,81 @@
+package com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex;
+
+import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.util.RandomSource;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
+
+public class NeocortexNeuron {
+    private static final RandomSource randomSource = RandomSource.create();
+    private final UUID uuid;
+    private final int life;
+    private final int priority;
+    private final UUID[] synapses = new UUID[4];
+
+    public NeocortexNeuron(UUID uuid, int life, int priority) {
+        this.uuid = uuid;
+        this.life = life;
+        this.priority = priority;
+    }
+    public NeocortexNeuron() {
+        this.uuid = UUID.randomUUID();
+        this.life = 100;
+        this.priority = randomSource.nextInt(1,101);
+    }
+    public void setSynapses(UUID uuid, int val){
+        if (val > 3){
+            return;
+        }
+        synapses[val] = uuid;
+    }
+    public UUID getUuid(){
+        return uuid;
+    }
+    @Nullable
+    public NeocortexSynapse getSynapse(int value){
+        if (value > 3){
+            return null;
+        }
+        return MatriarchDataStorage.getSynapse(synapses[value]);
+    }
+    public boolean shouldNeuronDie(){
+        boolean value = true;
+        for (UUID uuid1 : synapses){
+            if (uuid1 != null) {
+                value = false;
+                break;
+            }
+        }
+        return value || life <= 0;
+    }
+    public CompoundTag serializeNBT() {
+        CompoundTag tag = new CompoundTag();
+        tag.putUUID("NeuronId", uuid);
+        tag.putInt("Life",life);
+        tag.putInt("Priority",priority);
+        ListTag synapseIds = new ListTag();
+        CompoundTag synapse = new CompoundTag();
+        for (UUID uuid1 : synapses){
+            synapse.putUUID("synapses",uuid1);
+        }
+        synapseIds.add(synapse);
+        tag.put("synapseIds",synapseIds);
+        return tag;
+    }
+
+    public static NeocortexNeuron deserializeNBT(CompoundTag tag) {
+        UUID uuid1 = tag.getUUID("NeuronId");
+        int i = tag.getInt("Life");
+        int o = tag.getInt("Priority");
+        NeocortexNeuron neuron = new NeocortexNeuron(uuid1,i,o);
+        ListTag mobData = tag.getList("synapseIds", 10);
+        for (int e = 0;e<mobData.size();e++){
+            CompoundTag c = mobData.getCompound(i);
+            neuron.setSynapses(c.getUUID("synapses"),e);
+        }
+        return neuron;
+    }
+}
