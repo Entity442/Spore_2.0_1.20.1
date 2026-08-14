@@ -69,7 +69,7 @@ public class MatriarchConfig {
                     Lists.newArrayList("spore:braurei|1|4","spore:inf_diseased_villager|-1|2","spore:griefer|1|4","spore:griefer|2|3","spore:griefer|3|3"
                             ,"spore:braiomil|-1|3","spore:thorn|3|4","spore:biobloob|-1|8","spore:gargoyle|1|6","spore:gargoyle|4|7","spore:volatile|-1|8"
                             ,"spore:thorn|1|6","spore:brot|-1|8","spore:reaper|-1|8","spore:plagued|-1|7","spore:mephitic|-1|4","spore:howler|0|6","spore:howler|1|7"
-                            ,"spore:howler|2|7","spore:howler|3|5","spore:howler|4|6","spore:busser|3|7"), o -> o instanceof String);
+                            ,"spore:howler|2|7","spore:howler|3|5","spore:howler|4|6","spore:busser|3|7","spore:gastgaber|-1|6"), o -> o instanceof String);
             this.fire_users = builder.defineList("Fire Using units",
                     Lists.newArrayList("spore:griefer|1|4","spore:chemist|0|6","spore:chemist|1|7","spore:chemist|2|7","spore:chemist|3|8","spore:chemist|4|7"
                             ,"spore:conductor|-1|7","spore:umarmed|1|2","spore:usurper|0|4","spore:usurper|1|4"), o -> o instanceof String);
@@ -78,7 +78,7 @@ public class MatriarchConfig {
             this.ranged_users = builder.defineList("Ranged Attack Using units",
                     Lists.newArrayList("spore:inf_pillager|-1|2","spore:chemist|1|7","spore:chemist|2|7","spore:chemist|3|8","spore:chemist|4|7"
                             ,"spore:conductor|-1|7","spore:usurper|0|4","spore:usurper|1|4","spore:usurper|2|4","spore:spitter|0|3","spore:spitter|1|3",
-                            "spore:spitter|2|4","spore:spitter|3|5","spore:spitter|4|5","spore:busser|3|7"), o -> o instanceof String);
+                            "spore:spitter|2|4","spore:spitter|3|5","spore:spitter|4|5","spore:busser|3|7","spore:vanguard|-1|12"), o -> o instanceof String);
 
             builder.pop();
         }
