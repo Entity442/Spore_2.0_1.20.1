@@ -11,8 +11,8 @@ import java.util.UUID;
 public class NeocortexNeuron {
     private static final RandomSource randomSource = RandomSource.create();
     private final UUID uuid;
-    private final int life;
-    private final int priority;
+    private int life;
+    private int priority;
     private final UUID[] synapses = new UUID[4];
 
     public NeocortexNeuron(UUID uuid, int life, int priority) {
@@ -34,6 +34,16 @@ public class NeocortexNeuron {
     public UUID getUuid(){
         return uuid;
     }
+    public void rewardNeuron(){
+        this.life = 100;
+        this.priority++;
+    }
+    public void ageNeuron(){
+        this.life--;
+    }
+    public void hurtNeuron(){
+        this.priority--;
+    }
     @Nullable
     public NeocortexSynapse getSynapse(int value){
         if (value > 3){
@@ -42,6 +52,10 @@ public class NeocortexNeuron {
         return MatriarchDataStorage.getSynapse(synapses[value]);
     }
     public boolean shouldNeuronDie(){
+        int e = MatriarchDataStorage.getNeurologicRequests().size();
+        if (e < 4){
+            return false;
+        }
         boolean value = true;
         for (UUID uuid1 : synapses){
             if (uuid1 != null) {
