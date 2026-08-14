@@ -22,6 +22,11 @@ public class MatriarchConfig {
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> abnormal;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> flying;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> organoids;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> support_buffs;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> support_debuffs;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> fire_users;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> ranged_users;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> water_users;
 
         public Server(ForgeConfigSpec.Builder builder) {
             builder.push("The Lists for Mobs and their variants that the Matriarch will use").comment("mob:id|variant|biomass_cost");
@@ -58,6 +63,22 @@ public class MatriarchConfig {
                     Lists.newArrayList("spore:vigil|0|2","spore:vigil|1|3","spore:vigil|2|2","spore:vigil|3|2","spore:delusioner|0|5","spore:delusioner|1|8"
                             ,"spore:umarmed|0|1","spore:umarmed|1|2","spore:umarmed|2|2","spore:umarmed|3|2","spore:usurper|0|4","spore:usurper|1|4","spore:usurper|2|4"
                             ,"spore:braurei|0|4","spore:braurei|1|4"), o -> o instanceof String);
+            this.support_buffs = builder.defineList("Support units",
+                    Lists.newArrayList("spore:braurei|0|4","spore:inf_witch|-1|3","spore:inebriater|-1|5" ,"spore:howler|0|6"), o -> o instanceof String);
+            this.support_debuffs = builder.defineList("Debuffs units",
+                    Lists.newArrayList("spore:braurei|1|4","spore:inf_diseased_villager|-1|2","spore:griefer|1|4","spore:griefer|2|3","spore:griefer|3|3"
+                            ,"spore:braiomil|-1|3","spore:thorn|3|4","spore:biobloob|-1|8","spore:gargoyle|1|6","spore:gargoyle|4|7","spore:volatile|-1|8"
+                            ,"spore:thorn|1|6","spore:brot|-1|8","spore:reaper|-1|8","spore:plagued|-1|7","spore:mephitic|-1|4","spore:howler|0|6","spore:howler|1|7"
+                            ,"spore:howler|2|7","spore:howler|3|5","spore:howler|4|6","spore:busser|3|7"), o -> o instanceof String);
+            this.fire_users = builder.defineList("Fire Using units",
+                    Lists.newArrayList("spore:griefer|1|4","spore:chemist|0|6","spore:chemist|1|7","spore:chemist|2|7","spore:chemist|3|8","spore:chemist|4|7"
+                            ,"spore:conductor|-1|7","spore:umarmed|1|2","spore:usurper|0|4","spore:usurper|1|4"), o -> o instanceof String);
+            this.water_users = builder.defineList("Water units",
+                    Lists.newArrayList("spore:inf_drowned|-1|1","spore:bloater|-1|4","spore:naiad|0|3","spore:naiad|1|4"), o -> o instanceof String);
+            this.ranged_users = builder.defineList("Ranged Attack Using units",
+                    Lists.newArrayList("spore:inf_pillager|-1|2","spore:chemist|1|7","spore:chemist|2|7","spore:chemist|3|8","spore:chemist|4|7"
+                            ,"spore:conductor|-1|7","spore:usurper|0|4","spore:usurper|1|4","spore:usurper|2|4","spore:spitter|0|3","spore:spitter|1|3",
+                            "spore:spitter|2|4","spore:spitter|3|5","spore:spitter|4|5","spore:busser|3|7"), o -> o instanceof String);
 
             builder.pop();
         }
