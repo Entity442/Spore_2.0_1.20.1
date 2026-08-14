@@ -27,6 +27,7 @@ public class MatriarchConfig {
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> fire_users;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> ranged_users;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> water_users;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> unusual_users;
 
         public Server(ForgeConfigSpec.Builder builder) {
             builder.push("The Lists for Mobs and their variants that the Matriarch will use").comment("mob:id|variant|biomass_cost");
@@ -79,6 +80,9 @@ public class MatriarchConfig {
                     Lists.newArrayList("spore:inf_pillager|-1|2","spore:chemist|1|7","spore:chemist|2|7","spore:chemist|3|8","spore:chemist|4|7"
                             ,"spore:conductor|-1|7","spore:usurper|0|4","spore:usurper|1|4","spore:usurper|2|4","spore:spitter|0|3","spore:spitter|1|3",
                             "spore:spitter|2|4","spore:spitter|3|5","spore:spitter|4|5","spore:busser|3|7","spore:vanguard|-1|12"), o -> o instanceof String);
+            this.unusual_users = builder.defineList("Unusual abilities units",
+                    Lists.newArrayList("spore:lacerator|-1|7","spore:slasher|4|5","spore:biobloob|-1|8","spore:protector|0|3","spore:protector|1|4"
+                            ,"spore:protector|2|3","spore:protector|3|4","spore:protector|4|4","spore:howler|2|7"), o -> o instanceof String);
 
             builder.pop();
         }
