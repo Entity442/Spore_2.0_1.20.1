@@ -82,6 +82,9 @@ public class NeocortexSynapse {
     public int getDangerLevel(){
         return dangerLevel;
     }
+    public boolean shouldSynapseDie(){
+        return getPrimariParent() == null || getSecondaryParent() == null || (entityId == null && playerUUID == null);
+    }
 
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
