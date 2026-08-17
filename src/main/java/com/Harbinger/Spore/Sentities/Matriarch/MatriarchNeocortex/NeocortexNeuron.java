@@ -79,15 +79,21 @@ public class NeocortexNeuron {
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("NeuronId", uuid);
-        tag.putInt("Life",life);
-        tag.putInt("Priority",priority);
+        tag.putInt("Life", life);
+        tag.putInt("Priority", priority);
+
         ListTag synapseIds = new ListTag();
-        CompoundTag synapse = new CompoundTag();
-        for (UUID uuid1 : synapses){
-            synapse.putUUID("synapses",uuid1);
+        for (UUID uuid1 : synapses) {
+            CompoundTag synapse = new CompoundTag();
+            if (uuid1 != null) {
+                synapse.putUUID("synapses", uuid1);
+            } else {
+                synapse.putBoolean("empty", true);
+            }
+            synapseIds.add(synapse);
         }
-        synapseIds.add(synapse);
-        tag.put("synapseIds",synapseIds);
+        tag.put("synapseIds", synapseIds);
+
         return tag;
     }
 
@@ -95,12 +101,16 @@ public class NeocortexNeuron {
         UUID uuid1 = tag.getUUID("NeuronId");
         int i = tag.getInt("Life");
         int o = tag.getInt("Priority");
-        NeocortexNeuron neuron = new NeocortexNeuron(uuid1,i,o);
-        ListTag mobData = tag.getList("synapseIds", 10);
-        for (int e = 0;e<mobData.size();e++){
-            CompoundTag c = mobData.getCompound(i);
-            neuron.setSynapses(c.getUUID("synapses"),e);
+        NeocortexNeuron neuron = new NeocortexNeuron(uuid1, i, o);
+
+        ListTag synapseList = tag.getList("synapseIds", 10);
+        for (int e = 0; e < synapseList.size() && e < 4; e++) {
+            CompoundTag c = synapseList.getCompound(e);
+            if (c.contains("synapses")) {
+                neuron.setSynapses(c.getUUID("synapses"), e);
+            }
         }
+
         return neuron;
     }
 }

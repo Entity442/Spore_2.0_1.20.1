@@ -2,7 +2,6 @@ package com.Harbinger.Spore.ExtremelySusThings;
 
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
-import com.Harbinger.Spore.Spore;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -13,7 +12,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class MatriarchDataStorage extends SavedData {
-    public static final String NAME = Spore.MODID +"_matriarch_world_data";
+    public static final String NAME = "matriarch_world_data";
     public static final int NEURON_COUNT = 128;
     protected static final Map<UUID, NeocortexSynapse> synapses = new HashMap<>();
     protected static final Map<UUID, NeocortexNeuron> neurons = new HashMap<>();
@@ -23,10 +22,6 @@ public class MatriarchDataStorage extends SavedData {
     }
 
     public static MatriarchDataStorage getDataLocation(ServerLevel level){
-        return level.getDataStorage().get(MatriarchDataStorage::load,NAME);
-    }
-
-    public static MatriarchDataStorage get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(
                 MatriarchDataStorage::load,
                 MatriarchDataStorage::new,
@@ -51,6 +46,9 @@ public class MatriarchDataStorage extends SavedData {
     }
     public boolean isDataForMobRecorded(String entityId,UUID uuid){
         Collection<NeocortexSynapse> synapseCollection = getSynapticRequests();
+        if (synapseCollection.isEmpty()){
+            return false;
+        }
         boolean val = false;
         for (NeocortexSynapse synapse : synapseCollection){
             if ((synapse.getEntityId() != null && synapse.getEntityId().equals(entityId)) || (synapse.getPlayerUUID() != null && synapse.getPlayerUUID().equals(uuid))){

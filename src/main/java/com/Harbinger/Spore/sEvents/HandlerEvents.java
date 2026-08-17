@@ -16,6 +16,7 @@ import com.Harbinger.Spore.Sentities.EvolvedInfected.Naiad;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Protector;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Scamper;
 import com.Harbinger.Spore.Sentities.HitboxesForParts;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
 import com.Harbinger.Spore.Sentities.Organoids.*;
 import com.Harbinger.Spore.Sentities.Projectile.*;
@@ -186,6 +187,7 @@ public class HandlerEvents {
     @SubscribeEvent
     public static void onWorldLoad(LevelEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level) {
+            MatriarchDataStorage.getDataLocation(level);
             SporeSavedData data = SporeSavedData.get(level);
             for (ChunkLoadRequest request : data.getRequests()) {
                 ChunkLoaderHelper.ACTIVE_REQUESTS.put(request.getRequestID(), request);
@@ -245,37 +247,66 @@ public class HandlerEvents {
 
     @SubscribeEvent
     public static void Command(RegisterCommandsEvent event){
+        event.getDispatcher().register(Commands.literal(Spore.MODID+":read_matriarch")
+                .executes(arguments -> {
+                    Entity entity = arguments.getSource().getEntity();
+                    if (entity instanceof Player player){
+                        player.displayClientMessage(Component.literal("........................................"),false);
+                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getNeurologicRequests().size()+" Neurons"),false);
+                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getSynapticRequests().size()+" Synapses"),false);
+                        for(NeocortexNeuron neuron : MatriarchDataStorage.getNeurologicRequests()){
+                            player.displayClientMessage(Component.literal(neuron.getUuid().toString()),false);
+                        }
+                        for(NeocortexSynapse neuron : MatriarchDataStorage.getSynapticRequests()){
+                            player.displayClientMessage(Component.literal(neuron.getUuid().toString()),false);
+                            player.displayClientMessage(Component.literal("entity Id "+neuron.getEntityId()),false);
+                            for(String s : neuron.getEffectiveMobs()){
+                                player.displayClientMessage(Component.literal(s),false);
+                            }
+                            player.displayClientMessage(Component.literal("____________"),false);
+                            for(String s : neuron.getEffectiveOrganoids()){
+                                player.displayClientMessage(Component.literal(s),false);
+                            }
+                        }
+                    }
+                    return 1;
+                }).requires(s -> s.hasPermission(1)));
         event.getDispatcher().register(Commands.literal(Spore.MODID+":create_random_synapse")
                 .executes(arguments -> {
                     ServerLevel world = arguments.getSource().getLevel();
                     Entity entity = arguments.getSource().getEntity();
                     if (entity == null)
                         entity = FakePlayerFactory.getMinecraft(world);
-                    if (entity != null){
-                        RandomSource randomSource = RandomSource.create();
-                        List<Entity> entityList = world.getEntities(entity,entity.getBoundingBox().inflate(3));
-                        if (entityList.isEmpty()){
-                            return 1;
-                        }
-                        Entity e = entityList.get(randomSource.nextInt(entityList.size()));
-                        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(world);
-                        if (dataStorage.isDataForMobRecorded(e.getEncodeId(),null)){
-                            return 1;
-                        }
-                        NeocortexSynapse synapse = new NeocortexSynapse(randomSource.nextInt(7),null,e.getEncodeId());
-                        List<String> mobs = new ArrayList<>();
-                        List<String> organoids = new ArrayList<>();
-                        for (int i = 0;i<6;i++){
-                            mobs.add(MatriarchConfig.SERVER.advanced.get().get(MatriarchConfig.SERVER.advanced.get().size()));
-                        }
-                        for (int i = 0;i<4;i++){
-                            organoids.add(MatriarchConfig.SERVER.organoids.get().get(MatriarchConfig.SERVER.organoids.get().size()));
-                        }
-                        synapse.setEffectiveMobs(mobs);
-                        synapse.setEffectiveOrganoids(organoids);
-                        synapse.setEffectiveAttributes(List.of("spore:rejuvenation"));
-                        dataStorage.InstallSynapse(synapse);
+                    if (!(entity instanceof Player player)){
+                        return 1;
                     }
+                    RandomSource randomSource = RandomSource.create();
+                    List<Entity> entityList = world.getEntities(entity,entity.getBoundingBox().inflate(3));
+                    if (entityList.isEmpty()){
+                        player.displayClientMessage(Component.literal("Error in finding nearby mobs"),false);
+                        return 1;
+                    }
+                    Entity e = entityList.get(randomSource.nextInt(entityList.size()));
+                    MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(world);
+                    if (dataStorage.isDataForMobRecorded(e.getEncodeId(),null)){
+                        player.displayClientMessage(Component.literal("Entity already recorded"),false);
+                        return 1;
+                    }
+                    NeocortexSynapse synapse = new NeocortexSynapse(4,null,e.getEncodeId());
+                    player.displayClientMessage(Component.literal("Creating synapse "+ synapse.getUuid()),false);
+                    List<String> mobs = new ArrayList<>();
+                    List<String> organoids = new ArrayList<>();
+                    for (int i = 0;i<6;i++){
+                        mobs.add(MatriarchConfig.SERVER.advanced.get().get(randomSource.nextInt(MatriarchConfig.SERVER.advanced.get().size())));
+                    }
+                    for (int i = 0;i<4;i++){
+                        organoids.add(MatriarchConfig.SERVER.organoids.get().get(randomSource.nextInt(MatriarchConfig.SERVER.organoids.get().size())));
+                    }
+                    synapse.setEffectiveMobs(mobs);
+                    synapse.setEffectiveOrganoids(organoids);
+                    synapse.setEffectiveAttributes(List.of("spore:rejuvenation"));
+                    player.displayClientMessage(Component.literal("Loaded Synapse with data"),false);
+                    dataStorage.InstallSynapse(synapse);
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
         event.getDispatcher().register(Commands.literal(Spore.MODID+":set_area")
