@@ -44,6 +44,17 @@ public class NeocortexNeuron {
     public void hurtNeuron(){
         this.priority--;
     }
+    public int getPriority() {
+        return priority;
+    }
+    public boolean hasEmptySlots() {
+        for (int i = 0; i < 4; i++) {
+            if (synapses[i] == null) {
+                return true;
+            }
+        }
+        return false;
+    }
     @Nullable
     public NeocortexSynapse getSynapse(int value){
         if (value > 3){

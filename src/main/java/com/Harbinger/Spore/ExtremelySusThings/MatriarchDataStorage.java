@@ -14,6 +14,7 @@ import java.util.UUID;
 
 public class MatriarchDataStorage extends SavedData {
     public static final String NAME = Spore.MODID +"_matriarch_world_data";
+    public static final int NEURON_COUNT = 128;
     protected static final Map<UUID, NeocortexSynapse> synapses = new HashMap<>();
     protected static final Map<UUID, NeocortexNeuron> neurons = new HashMap<>();
 
@@ -47,6 +48,146 @@ public class MatriarchDataStorage extends SavedData {
     public void addSynapse(NeocortexSynapse request) {
         synapses.put(request.getUuid(), request);
         setDirty();
+    }
+    public void InstallSynapse(NeocortexSynapse synapse) {
+        Collection<NeocortexNeuron> neuronCollection = getNeurologicRequests();
+        if (neuronCollection.size() < 4) {
+            initializeBaseNeurons();
+            neuronCollection = getNeurologicRequests();
+        }
+
+        if (shouldCreateNewNeuron(neuronCollection)) {
+            NeocortexNeuron newNeuron = createAndConnectNeuron(synapse, neuronCollection);
+            addNeuron(newNeuron);
+        } else {
+            NeocortexNeuron primaryNeuron = findOptimalPrimaryNeuron(synapse, neuronCollection);
+            NeocortexNeuron secondaryNeuron = findOptimalSecondaryNeuron(synapse, neuronCollection, primaryNeuron);
+
+            if (primaryNeuron != null && secondaryNeuron != null) {
+                connectNeuronsToSynapse(primaryNeuron, secondaryNeuron, synapse);
+            } else {
+                NeocortexNeuron newNeuron = createAndConnectNeuron(synapse, neuronCollection);
+                addNeuron(newNeuron);
+            }
+        }
+        addSynapse(synapse);
+        setDirty();
+    }
+
+    private boolean shouldCreateNewNeuron(Collection<NeocortexNeuron> neurons) {
+        if (neurons.size() >= NEURON_COUNT) {
+            return false;
+        }
+
+        int totalSynapses = 0;
+        int filledSlots = 0;
+        for (NeocortexNeuron neuron : neurons) {
+            for (int i = 0; i < 4; i++) {
+                if (neuron.getSynapse(i) != null) {
+                    filledSlots++;
+                }
+            }
+            totalSynapses += 4;
+        }
+
+        return totalSynapses > 0 && (double) filledSlots / totalSynapses > 0.7;
+    }
+
+    private NeocortexNeuron createAndConnectNeuron(NeocortexSynapse synapse, Collection<NeocortexNeuron> existingNeurons) {
+        NeocortexNeuron newNeuron = new NeocortexNeuron();
+
+        if (existingNeurons.size() >= 2) {
+            NeocortexNeuron primary = findOptimalPrimaryNeuron(existingNeurons);
+            NeocortexNeuron secondary = findOptimalSecondaryNeuron(synapse, existingNeurons, primary);
+
+            if (primary != null && secondary != null) {
+                connectNeuronsToSynapse(primary, secondary, synapse);
+            }
+        }
+
+        return newNeuron;
+    }
+
+    private NeocortexNeuron findOptimalPrimaryNeuron(Collection<NeocortexNeuron> neurons) {
+        NeocortexNeuron bestNeuron = null;
+        int highestPriority = -1;
+        int lowestOccupancy = 5;
+
+        for (NeocortexNeuron neuron : neurons) {
+            int occupiedSlots = 0;
+            for (int i = 0; i < 4; i++) {
+                if (neuron.getSynapse(i) != null) {
+                    occupiedSlots++;
+                }
+            }
+
+            if (occupiedSlots < 4) {
+                int priority = neuron.getPriority(); // You need to add a getter for priority
+                if (priority > highestPriority || (priority == highestPriority && occupiedSlots < lowestOccupancy)) {
+                    highestPriority = priority;
+                    lowestOccupancy = occupiedSlots;
+                    bestNeuron = neuron;
+                }
+            }
+        }
+
+        return bestNeuron;
+    }
+
+    private NeocortexNeuron findOptimalSecondaryNeuron(Collection<NeocortexNeuron> neurons, NeocortexNeuron primaryNeuron) {
+        if (primaryNeuron == null) return null;
+
+        NeocortexNeuron bestNeuron = null;
+        int highestPriority = -1;
+        int lowestOccupancy = 5;
+
+        for (NeocortexNeuron neuron : neurons) {
+            if (neuron.equals(primaryNeuron)) continue;
+
+            int occupiedSlots = 0;
+            for (int i = 0; i < 4; i++) {
+                if (neuron.getSynapse(i) != null) {
+                    occupiedSlots++;
+                }
+            }
+
+            if (occupiedSlots < 4) {
+                int priority = neuron.getPriority();
+                if (priority > highestPriority || (priority == highestPriority && occupiedSlots < lowestOccupancy)) {
+                    highestPriority = priority;
+                    lowestOccupancy = occupiedSlots;
+                    bestNeuron = neuron;
+                }
+            }
+        }
+
+        return bestNeuron;
+    }
+
+    private void connectNeuronsToSynapse(NeocortexNeuron primary, NeocortexNeuron secondary, NeocortexSynapse synapse) {
+        int primarySlot = findEmptySynapseSlot(primary);
+        if (primarySlot != -1) {
+            primary.setSynapses(synapse.getUuid(), primarySlot);
+        }
+
+        int secondarySlot = findEmptySynapseSlot(secondary);
+        if (secondarySlot != -1) {
+            secondary.setSynapses(synapse.getUuid(), secondarySlot);
+        }
+    }
+    private int findEmptySynapseSlot(NeocortexNeuron neuron) {
+        for (int i = 0; i < 4; i++) {
+            if (neuron.getSynapse(i) == null) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    public static void initializeBaseNeurons(){
+        for (int i = 0;i<4;i++){
+            NeocortexNeuron neuron = new NeocortexNeuron();
+            neurons.put(neuron.getUuid(),neuron);
+        }
     }
 
     public void removeSynapse(UUID id) {
