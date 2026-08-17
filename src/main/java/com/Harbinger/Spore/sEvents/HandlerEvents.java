@@ -16,6 +16,7 @@ import com.Harbinger.Spore.Sentities.EvolvedInfected.Naiad;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Protector;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Scamper;
 import com.Harbinger.Spore.Sentities.HitboxesForParts;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
 import com.Harbinger.Spore.Sentities.Organoids.*;
 import com.Harbinger.Spore.Sentities.Projectile.*;
 import com.Harbinger.Spore.Sentities.Utility.*;
@@ -244,6 +245,39 @@ public class HandlerEvents {
 
     @SubscribeEvent
     public static void Command(RegisterCommandsEvent event){
+        event.getDispatcher().register(Commands.literal(Spore.MODID+":create_random_synapse")
+                .executes(arguments -> {
+                    ServerLevel world = arguments.getSource().getLevel();
+                    Entity entity = arguments.getSource().getEntity();
+                    if (entity == null)
+                        entity = FakePlayerFactory.getMinecraft(world);
+                    if (entity != null){
+                        RandomSource randomSource = RandomSource.create();
+                        List<Entity> entityList = world.getEntities(entity,entity.getBoundingBox().inflate(3));
+                        if (entityList.isEmpty()){
+                            return 1;
+                        }
+                        Entity e = entityList.get(randomSource.nextInt(entityList.size()));
+                        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(world);
+                        if (dataStorage.isDataForMobRecorded(e.getEncodeId(),null)){
+                            return 1;
+                        }
+                        NeocortexSynapse synapse = new NeocortexSynapse(randomSource.nextInt(7),null,e.getEncodeId());
+                        List<String> mobs = new ArrayList<>();
+                        List<String> organoids = new ArrayList<>();
+                        for (int i = 0;i<6;i++){
+                            mobs.add(MatriarchConfig.SERVER.advanced.get().get(MatriarchConfig.SERVER.advanced.get().size()));
+                        }
+                        for (int i = 0;i<4;i++){
+                            organoids.add(MatriarchConfig.SERVER.organoids.get().get(MatriarchConfig.SERVER.organoids.get().size()));
+                        }
+                        synapse.setEffectiveMobs(mobs);
+                        synapse.setEffectiveOrganoids(organoids);
+                        synapse.setEffectiveAttributes(List.of("spore:rejuvenation"));
+                        dataStorage.InstallSynapse(synapse);
+                    }
+                    return 1;
+                }).requires(s -> s.hasPermission(1)));
         event.getDispatcher().register(Commands.literal(Spore.MODID+":set_area")
         .executes(arguments -> {
             ServerLevel world = arguments.getSource().getLevel();

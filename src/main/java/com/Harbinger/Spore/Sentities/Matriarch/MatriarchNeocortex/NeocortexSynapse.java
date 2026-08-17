@@ -28,12 +28,12 @@ public class NeocortexSynapse {
         this.SecondaryParent = secondaryParent;
         this.uuid = uuid;
     }
-    public NeocortexSynapse(int hordeSize, UUID playerUUID, String entityId, UUID primariParent, UUID secondaryParent) {
+    public NeocortexSynapse(int hordeSize, UUID playerUUID, String entityId) {
         this.hordeSize = hordeSize;
         this.playerUUID = playerUUID;
         this.entityId = entityId;
-        this.PrimariParent = primariParent;
-        this.SecondaryParent = secondaryParent;
+        this.PrimariParent = null;
+        this.SecondaryParent = null;
         this.uuid = UUID.randomUUID();
     }
 

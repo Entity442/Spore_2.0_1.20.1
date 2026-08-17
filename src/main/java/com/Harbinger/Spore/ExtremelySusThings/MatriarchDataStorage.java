@@ -49,6 +49,17 @@ public class MatriarchDataStorage extends SavedData {
         synapses.put(request.getUuid(), request);
         setDirty();
     }
+    public boolean isDataForMobRecorded(String entityId,UUID uuid){
+        Collection<NeocortexSynapse> synapseCollection = getSynapticRequests();
+        boolean val = false;
+        for (NeocortexSynapse synapse : synapseCollection){
+            if ((synapse.getEntityId() != null && synapse.getEntityId().equals(entityId)) || (synapse.getPlayerUUID() != null && synapse.getPlayerUUID().equals(uuid))){
+                val = true;
+                break;
+            }
+        }
+        return val;
+    }
     public void InstallSynapse(NeocortexSynapse synapse) {
         Collection<NeocortexNeuron> neuronCollection = getNeurologicRequests();
         if (neuronCollection.size() < 4) {
@@ -60,8 +71,8 @@ public class MatriarchDataStorage extends SavedData {
             NeocortexNeuron newNeuron = createAndConnectNeuron(synapse, neuronCollection);
             addNeuron(newNeuron);
         } else {
-            NeocortexNeuron primaryNeuron = findOptimalPrimaryNeuron(synapse, neuronCollection);
-            NeocortexNeuron secondaryNeuron = findOptimalSecondaryNeuron(synapse, neuronCollection, primaryNeuron);
+            NeocortexNeuron primaryNeuron = findOptimalPrimaryNeuron(neuronCollection);
+            NeocortexNeuron secondaryNeuron = findOptimalSecondaryNeuron(neuronCollection, primaryNeuron);
 
             if (primaryNeuron != null && secondaryNeuron != null) {
                 connectNeuronsToSynapse(primaryNeuron, secondaryNeuron, synapse);
@@ -98,7 +109,7 @@ public class MatriarchDataStorage extends SavedData {
 
         if (existingNeurons.size() >= 2) {
             NeocortexNeuron primary = findOptimalPrimaryNeuron(existingNeurons);
-            NeocortexNeuron secondary = findOptimalSecondaryNeuron(synapse, existingNeurons, primary);
+            NeocortexNeuron secondary = findOptimalSecondaryNeuron(existingNeurons, primary);
 
             if (primary != null && secondary != null) {
                 connectNeuronsToSynapse(primary, secondary, synapse);
