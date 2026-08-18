@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.ExtremelySusThings;
 
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
 import net.minecraft.nbt.CompoundTag;
@@ -17,6 +18,8 @@ public class MatriarchDataStorage extends SavedData {
     protected static final Map<UUID, NeocortexSynapse> synapses = new HashMap<>();
     protected static final Map<UUID, NeocortexNeuron> neurons = new HashMap<>();
 
+    protected static final Map<UUID, MatriarchExperimentingEnvironment> experimentingEnvironmentMap = new HashMap<>();
+
     public MatriarchDataStorage() {
         super();
     }
@@ -27,6 +30,9 @@ public class MatriarchDataStorage extends SavedData {
                 MatriarchDataStorage::new,
                 NAME
         );
+    }
+    public static Collection<MatriarchExperimentingEnvironment> getExperimentingEnvironmentMap() {
+        return experimentingEnvironmentMap.values();
     }
     public static Collection<NeocortexSynapse> getSynapticRequests() {
         return synapses.values();
@@ -231,6 +237,14 @@ public class MatriarchDataStorage extends SavedData {
                 neurons.put(request.getUuid(), request);
             }
         }
+        if (tag.contains("Environment", 9)) { // 9 = ListTag
+            var list = tag.getList("Environment", 10);
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag entry = list.getCompound(i);
+                MatriarchExperimentingEnvironment environment = MatriarchExperimentingEnvironment.deserializeNBT(entry);
+                experimentingEnvironmentMap.put(environment.getUuid(), environment);
+            }
+        }
         return data;
     }
 
@@ -245,6 +259,10 @@ public class MatriarchDataStorage extends SavedData {
             listTag.add(request.serializeNBT());
         }
         compoundTag.put("Neurons", listTag);
+        for (MatriarchExperimentingEnvironment request : experimentingEnvironmentMap.values()) {
+            listTag.add(request.serializeNBT());
+        }
+        compoundTag.put("Environment", listTag);
         return compoundTag;
     }
 }
