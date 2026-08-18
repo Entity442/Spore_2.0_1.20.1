@@ -47,6 +47,9 @@ public class NeocortexNeuron {
     public int getPriority() {
         return priority;
     }
+    public int getLife() {
+        return life;
+    }
     public boolean hasEmptySlots() {
         for (int i = 0; i < 4; i++) {
             if (synapses[i] == null) {
