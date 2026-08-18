@@ -27,9 +27,7 @@ import java.util.Collection;
 @Mod.EventBusSubscriber
 public class MatriarchEventsReader {
     public static final TagKey<EntityType<?>> INFECTED = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(Spore.MODID,"fungus_entities"));
-    @SubscribeEvent
-    public static void ContinueTesting(EntityJoinLevelEvent event) {
-    }
+
     @SubscribeEvent
     public static void EffectReader(MobEffectEvent.Applicable event){
         MobEffectInstance instance = event.getEffectInstance();

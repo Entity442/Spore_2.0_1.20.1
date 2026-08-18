@@ -1,18 +1,28 @@
 package com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex;
 
 import com.Harbinger.Spore.Core.MatriarchConfig;
+import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.util.*;
 
 public class MatriarchExperimentingEnvironment {
+    private final RandomSource randomSource = RandomSource.create();
     private final BlockPos blockPos;
     private final String entityIds;
     private final UUID uuid;
+    private final net.minecraft.resources.ResourceKey<Level> dimension;
     private final String[][] basicMobs;
     private final String[][] evolvedMobs;
     private final String[][] extremeMobs;
@@ -25,15 +35,15 @@ public class MatriarchExperimentingEnvironment {
     private final String[][] fireUsers;
     private final String[][] unusualUsers;
     private final Map<String[],Float> rewardMap = new HashMap<>();
-    private final Map<String[], Integer> usageCount = new HashMap<>();
     private int totalExperiments = 0;
-    private int successfulExperiments = 0;
-    private float averageSuccessRate = 0.0f;
-    public MatriarchExperimentingEnvironment(BlockPos blockPos, String entityIds, UUID uuid) {
+    private int mobsSummoned = 0;
+    private int threatLevel = 0;
+    public MatriarchExperimentingEnvironment(net.minecraft.resources.ResourceKey<Level> dimension,
+                                                         BlockPos blockPos, String entityIds, UUID uuid) {
         this.blockPos = blockPos;
         this.entityIds = entityIds;
         this.uuid = uuid;
-
+        this.dimension = dimension;
         basicMobs = unpackData(MatriarchConfig.SERVER.basic.get());
         evolvedMobs = unpackData(MatriarchConfig.SERVER.advanced.get());
         extremeMobs = unpackData(MatriarchConfig.SERVER.extreme.get());
@@ -46,11 +56,12 @@ public class MatriarchExperimentingEnvironment {
         fireUsers = unpackData(MatriarchConfig.SERVER.fire_users.get());
         unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
     }
-    public MatriarchExperimentingEnvironment(BlockPos blockPos, String entityIds) {
+    public MatriarchExperimentingEnvironment(net.minecraft.resources.ResourceKey<Level> dimension,
+                                                         BlockPos blockPos, String entityIds) {
         this.blockPos = blockPos;
         this.entityIds = entityIds;
         this.uuid = UUID.randomUUID();
-
+        this.dimension = dimension;
         basicMobs = unpackData(MatriarchConfig.SERVER.basic.get());
         evolvedMobs = unpackData(MatriarchConfig.SERVER.advanced.get());
         extremeMobs = unpackData(MatriarchConfig.SERVER.extreme.get());
@@ -63,16 +74,46 @@ public class MatriarchExperimentingEnvironment {
         fireUsers = unpackData(MatriarchConfig.SERVER.fire_users.get());
         unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
     }
-
+    public ServerLevel getDimension() {
+        return ServerLifecycleHooks.getCurrentServer().getLevel(dimension);
+    }
     public BlockPos getBlockPos() { return blockPos; }
     public String getEntityIds() { return entityIds; }
     public UUID getUuid() { return uuid; }
-    public float getAverageSuccessRate() { return averageSuccessRate; }
     public int getTotalExperiments() { return totalExperiments; }
-    public int getSuccessfulExperiments() { return successfulExperiments; }
 
     public void tick(){
 
+    }
+    public void finishTesting(){
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(getDimension());
+        int reward = rewardMap.size();
+        List<String[]> values = getBestMobs(Math.min(reward, 6));
+        List<String> EffectiveMobs = new ArrayList<>();
+        List<String> EffectiveOrganoids = new ArrayList<>();
+        for (String[] strings : values){
+            if (strings.length <4){
+                System.out.print("Error in creating Matriarch Synapse");
+                return;
+            }
+            boolean regular = true;
+            for (String[] organoid : organoidsMobs){
+                if (Arrays.equals(strings, organoid)){
+                    EffectiveOrganoids.add(strings[0]+"|"+strings[1]+"|"+strings[2]+"|");
+                    regular = false;
+                }
+            }
+            if (regular){
+                EffectiveMobs.add(strings[0]+"|"+strings[1]+"|"+strings[2]+"|");
+            }
+        }
+        NeocortexSynapse neocortexSynapse = new NeocortexSynapse(Math.abs(totalExperiments/mobsSummoned),null,getEntityIds());
+        neocortexSynapse.setEffectiveOrganoids(EffectiveOrganoids);
+        neocortexSynapse.setEffectiveMobs(EffectiveMobs);
+        dataStorage.InstallSynapse(neocortexSynapse);
+    }
+    protected void summonMob(){
+        mobsSummoned++;
     }
 
     public Collection<String[]> getStoredMobs(){
@@ -96,7 +137,6 @@ public class MatriarchExperimentingEnvironment {
         }
         return null;
     }
-
     public void rewardSupportMobs(){
         rewardMechanicsMobs(supportMobs);
     }
@@ -175,9 +215,8 @@ public class MatriarchExperimentingEnvironment {
         tag.putUUID("EnvironmentId", uuid);
         tag.putString("EntityIds", entityIds != null ? entityIds : "");
         tag.putLong("BlockPos", blockPos.asLong());
+        tag.putString("Dimension", dimension.location().toString());
         tag.putInt("TotalExperiments", totalExperiments);
-        tag.putInt("SuccessfulExperiments", successfulExperiments);
-        tag.putFloat("AverageSuccessRate", averageSuccessRate);
 
         ListTag rewardList = new ListTag();
         for (Map.Entry<String[], Float> entry : rewardMap.entrySet()) {
@@ -191,20 +230,6 @@ public class MatriarchExperimentingEnvironment {
             }
         }
         tag.put("RewardMap", rewardList);
-
-        ListTag usageList = new ListTag();
-        for (Map.Entry<String[], Integer> entry : usageCount.entrySet()) {
-            String[] key = entry.getKey();
-            if (key.length >= 2) {
-                CompoundTag entryTag = new CompoundTag();
-                entryTag.putString("MobId", key[0]);
-                entryTag.putInt("Variant", Integer.parseInt(key[1]));
-                entryTag.putInt("Usage", entry.getValue());
-                usageList.add(entryTag);
-            }
-        }
-        tag.put("UsageMap", usageList);
-
         return tag;
     }
 
@@ -213,12 +238,13 @@ public class MatriarchExperimentingEnvironment {
         String entityIds = tag.getString("EntityIds");
         long blockPosLong = tag.getLong("BlockPos");
         BlockPos blockPos = BlockPos.of(blockPosLong);
-
-        MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment( blockPos, entityIds, uuid);
+        ResourceKey<Level> dimKey = ResourceKey.create(
+                Registries.DIMENSION,
+                new ResourceLocation(tag.getString("Dimension"))
+        );
+        MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment(dimKey,blockPos, entityIds, uuid);
 
         environment.totalExperiments = tag.getInt("TotalExperiments");
-        environment.successfulExperiments = tag.getInt("SuccessfulExperiments");
-        environment.averageSuccessRate = tag.getFloat("AverageSuccessRate");
 
         ListTag rewardList = tag.getList("RewardMap", 10);
         for (int i = 0; i < rewardList.size(); i++) {
@@ -228,16 +254,6 @@ public class MatriarchExperimentingEnvironment {
             float reward = entryTag.getFloat("Reward");
             environment.rewardMap.put(new String[]{mobId, String.valueOf(variant)}, reward);
         }
-
-        ListTag usageList = tag.getList("UsageMap", 10);
-        for (int i = 0; i < usageList.size(); i++) {
-            CompoundTag entryTag = usageList.getCompound(i);
-            String mobId = entryTag.getString("MobId");
-            int variant = entryTag.getInt("Variant");
-            int usage = entryTag.getInt("Usage");
-            environment.usageCount.put(new String[]{mobId, String.valueOf(variant)}, usage);
-        }
-
         return environment;
     }
 }
