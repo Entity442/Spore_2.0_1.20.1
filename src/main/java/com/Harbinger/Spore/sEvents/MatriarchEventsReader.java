@@ -142,6 +142,8 @@ public class MatriarchEventsReader {
                             player.displayClientMessage(Component.literal("00000000000000000000000000000"),false);
                             player.displayClientMessage(Component.literal(neuron.getUuid().toString()),false);
                             player.displayClientMessage(Component.literal("entity Id "+neuron.getEntityId()),false);
+                            player.displayClientMessage(Component.literal("Main Parent "+neuron.getPrimariParent()),false);
+                            player.displayClientMessage(Component.literal("Second Parent "+neuron.getSecondaryParent()),false);
                             for(String s : neuron.getEffectiveMobs()){
                                 player.displayClientMessage(Component.literal(s),false);
                             }

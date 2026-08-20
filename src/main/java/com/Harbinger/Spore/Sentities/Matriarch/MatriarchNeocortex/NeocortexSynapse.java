@@ -3,9 +3,6 @@ package com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
-import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,8 +14,8 @@ public class NeocortexSynapse {
     private final UUID playerUUID;
     private final String entityId;
     private final UUID uuid;
-    private final UUID PrimariParent;
-    private final UUID SecondaryParent;
+    private UUID PrimaryParent;
+    private UUID SecondaryParent;
     private final List<String> EffectiveOrganoids = new ArrayList<>();
     private final List<String> EffectiveMobs = new ArrayList<>();
     private final List<String> EffectiveAttributes = new ArrayList<>();
@@ -26,7 +23,7 @@ public class NeocortexSynapse {
         this.hordeSize = hordeSize;
         this.playerUUID = playerUUID;
         this.entityId = entityId;
-        this.PrimariParent = primariParent;
+        this.PrimaryParent = primariParent;
         this.SecondaryParent = secondaryParent;
         this.uuid = uuid;
     }
@@ -34,9 +31,15 @@ public class NeocortexSynapse {
         this.hordeSize = hordeSize;
         this.playerUUID = playerUUID;
         this.entityId = entityId;
-        this.PrimariParent = null;
+        this.PrimaryParent = null;
         this.SecondaryParent = null;
         this.uuid = UUID.randomUUID();
+    }
+    public void setPrimaryParent(UUID uuid){
+        PrimaryParent = uuid;
+    }
+    public void setSecondaryParent(UUID uuid){
+        SecondaryParent = uuid;
     }
     public List<String> getEffectiveOrganoids(){
         return EffectiveOrganoids;
@@ -69,7 +72,7 @@ public class NeocortexSynapse {
         return entityId;
     }
     public NeocortexNeuron getPrimariParent(){
-        return MatriarchDataStorage.getNeuron(PrimariParent);
+        return MatriarchDataStorage.getNeuron(PrimaryParent);
     }
     public NeocortexNeuron getSecondaryParent(){
         return MatriarchDataStorage.getNeuron(SecondaryParent);
@@ -98,8 +101,12 @@ public class NeocortexSynapse {
         if (playerUUID != null) {
             tag.putUUID("PlayedUUID", playerUUID);
         }
-        tag.putUUID("PrimaryParent", PrimariParent);
-        tag.putUUID("SecondaryParent", SecondaryParent);
+        if (PrimaryParent != null) {
+            tag.putUUID("PrimaryParent", PrimaryParent);
+        }
+        if (SecondaryParent != null) {
+            tag.putUUID("SecondaryParent", SecondaryParent);
+        }
         ListTag mobData = new ListTag();
         for (String string : EffectiveMobs) {
             CompoundTag mobTag = new CompoundTag();
@@ -133,8 +140,8 @@ public class NeocortexSynapse {
 
         String entityId = tag.contains("EntityId") ? tag.getString("EntityId") : null;
         UUID playedId = tag.contains("PlayedUUID") ? tag.getUUID("PlayedUUID") : null;
-        UUID primaryParent = tag.getUUID("PrimaryParent");
-        UUID secondaryParent = tag.getUUID("SecondaryParent");
+        UUID primaryParent =tag.contains("PrimaryParent") ? tag.getUUID("PrimaryParent") : null;
+        UUID secondaryParent =tag.contains("SecondaryParent") ? tag.getUUID("SecondaryParent") : null;
         NeocortexSynapse synapse = new NeocortexSynapse(size, playedId, entityId, primaryParent, secondaryParent, uuid1);
 
         ListTag mobData = tag.getList("mobData", 10);

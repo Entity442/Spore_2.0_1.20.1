@@ -1,6 +1,7 @@
 package com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex;
 
 import com.Harbinger.Spore.Core.MatriarchConfig;
+import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
@@ -11,6 +12,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
@@ -99,6 +101,9 @@ public class MatriarchExperimentingEnvironment {
 
     public void tick(){
         tick++;
+        if (tick % 40 == 0){
+            getDimension().playLocalSound(blockPos, Ssounds.SURGERY.get(), SoundSource.BLOCKS,1f,1f,true);
+        }
         if (tick % 200 == 0){
             List<LivingEntity> entities = getEntitiesInAABB();
             if (entities.isEmpty()){

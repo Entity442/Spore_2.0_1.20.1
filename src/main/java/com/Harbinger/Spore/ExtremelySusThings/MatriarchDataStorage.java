@@ -235,11 +235,13 @@ public class MatriarchDataStorage extends SavedData {
     private void connectNeuronsToSynapse(NeocortexNeuron primary, NeocortexNeuron secondary, NeocortexSynapse synapse) {
         int primarySlot = findEmptySynapseSlot(primary);
         if (primarySlot != -1) {
+            synapse.setPrimaryParent(primary.getUuid());
             primary.setSynapses(synapse.getUuid(), primarySlot);
         }
 
         int secondarySlot = findEmptySynapseSlot(secondary);
         if (secondarySlot != -1) {
+            synapse.setSecondaryParent(secondary.getUuid());
             secondary.setSynapses(synapse.getUuid(), secondarySlot);
         }
     }
