@@ -45,6 +45,7 @@ public class MatriarchExperimentingEnvironment {
     private int threatLevel = 0;
     private int tick;
     private boolean shouldDie = false;
+
     public MatriarchExperimentingEnvironment(net.minecraft.resources.ResourceKey<Level> dimension,
                                              BlockPos blockPos, String entityIds, UUID uuid) {
         this.blockPos = blockPos;
@@ -64,6 +65,7 @@ public class MatriarchExperimentingEnvironment {
         fireUsers = unpackData(MatriarchConfig.SERVER.fire_users.get());
         unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
     }
+
     public MatriarchExperimentingEnvironment(net.minecraft.resources.ResourceKey<Level> dimension,
                                              BlockPos blockPos, String entityIds) {
         this.blockPos = blockPos;
@@ -83,15 +85,18 @@ public class MatriarchExperimentingEnvironment {
         fireUsers = unpackData(MatriarchConfig.SERVER.fire_users.get());
         unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
     }
+
     public ServerLevel getDimension() {
         return ServerLifecycleHooks.getCurrentServer().getLevel(dimension);
     }
+
     public BlockPos getBlockPos() { return blockPos; }
     public String getEntityIds() { return entityIds; }
     public UUID getUuid() { return uuid; }
     public int getTotalExperiments() { return totalExperiments; }
     public boolean shouldDie(){return shouldDie;}
     public void setShouldDie(boolean var){shouldDie = var;}
+
     public void tick(){
         tick++;
         if (tick % 200 == 0){
@@ -107,14 +112,16 @@ public class MatriarchExperimentingEnvironment {
                     int amount = (int) (living.getMaxHealth()/10);
                     amount = Math.min(amount, 6);
                     for (int i = 0;i<amount;i++){
-                        summonMob(getFinalValues(living),vec3);
+                        String[] mobData = getFinalValues(living);
+                        if (mobData != null) {
+                            summonMob(mobData, vec3);
+                        }
                     }
                 }
                 threatLevel++;
             }
         }
     }
-
 
     public List<LivingEntity> getEntitiesInAABB() {
         List<LivingEntity> result = new ArrayList<>();
@@ -140,32 +147,52 @@ public class MatriarchExperimentingEnvironment {
 
     public void finishTesting(){
         setShouldDie(true);
-        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(getDimension());
+        ServerLevel level = getDimension();
+        if (level == null) {
+            System.err.println("Dimension is null in finishTesting!");
+            return;
+        }
+
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(level);
+
         int reward = rewardMap.size();
         List<String[]> values = getBestMobs(Math.min(reward, 6));
         List<String> EffectiveMobs = new ArrayList<>();
         List<String> EffectiveOrganoids = new ArrayList<>();
+
         for (String[] strings : values){
-            if (strings.length <4){
-                System.out.print("Error in creating Matriarch Synapse");
+            if (strings.length < 3){
+                System.err.println("Error in creating Matriarch Synapse: strings.length < 3");
                 return;
             }
             boolean regular = true;
             for (String[] organoid : organoidsMobs){
-                if (Arrays.equals(strings, organoid)){
-                    EffectiveOrganoids.add(strings[0]+"|"+strings[1]+"|"+strings[2]+"|");
+                if (organoid.length >= 2 && strings[0].equals(organoid[0]) && strings[1].equals(organoid[1])){
+                    EffectiveOrganoids.add(strings[0]+"|"+strings[1]+"|"+ strings[2]);
                     regular = false;
+                    break;
                 }
             }
             if (regular){
-                EffectiveMobs.add(strings[0]+"|"+strings[1]+"|"+strings[2]+"|");
+                EffectiveMobs.add(strings[0]+"|"+strings[1]+"|"+ strings[2]);
             }
         }
-        NeocortexSynapse neocortexSynapse = new NeocortexSynapse(Math.abs(totalExperiments/mobsSummoned),null,getEntityIds());
+        int hordeSize = 1;
+        if (mobsSummoned > 0) {
+            hordeSize = Math.abs(totalExperiments / mobsSummoned);
+            hordeSize = Math.max(1, Math.min(7, hordeSize));
+        }
+
+        NeocortexSynapse neocortexSynapse = new NeocortexSynapse(
+                Math.abs(hordeSize),
+                null,
+                getEntityIds()
+        ,getDimension().dimension());
         neocortexSynapse.setEffectiveOrganoids(EffectiveOrganoids);
         neocortexSynapse.setEffectiveMobs(EffectiveMobs);
-        dataStorage.InstallSynapse(neocortexSynapse);
+        dataStorage.InstallSynapse(getDimension(),neocortexSynapse);
     }
+
     public List<String[]> findMobsInBothCategories(String[][] category1, String[][] category2) {
         List<String[]> result = new ArrayList<>();
 
@@ -189,7 +216,9 @@ public class MatriarchExperimentingEnvironment {
         }
         if (result.isEmpty()){
             int amount = category1.length;
-            result.add(category1[randomSource.nextInt(amount)]);
+            if (amount > 0) {
+                result.add(category1[randomSource.nextInt(amount)]);
+            }
         }
         return result;
     }
@@ -201,21 +230,37 @@ public class MatriarchExperimentingEnvironment {
         }
         return mobs.get(randomSource.nextInt(mobs.size()));
     }
+
     public String[] getFinalValues(LivingEntity living){
         String[][] category = Math.random() < 0.5f ? getMainCategory() : organoidsMobs;
+
+        if (category == null || category.length == 0) {
+            return null;
+        }
+
         if (living.isInWater()){
-            return getRandomMobInBothCategories(category,waterMobs);
+            return getRandomMobInBothCategories(category, waterMobs);
         }
         if (!living.onGround()){
-            return getRandomMobInBothCategories(category,flyingMobs);
+            return getRandomMobInBothCategories(category, flyingMobs);
         }
-        String[] variant = category[randomSource.nextInt(category.length)];
-        if (threatLevel > 2 && Math.random() < 0.15){
+
+        // ✅ Fixed: Handle null returns
+        if (threatLevel > 2 && Math.random() < 0.15 && unusualUsers.length > 0){
             return unusualUsers[randomSource.nextInt(unusualUsers.length)];
         }
-        return Math.random() < 0.25f ? variant : Math.random() < 0.25f ? getRandomMobInBothCategories(getMainCategory(),supportMobs) : Math.random() < 0.25f ?
-                getRandomMobInBothCategories(getMainCategory(),rangedMobs) : Math.random() < 0.25f ? getRandomMobInBothCategories(getMainCategory(),debuffMobs) :
-                getRandomMobInBothCategories(getMainCategory(),fireUsers);
+
+        double rand = Math.random();
+        if (rand < 0.25f) {
+            String[] variant = category[randomSource.nextInt(category.length)];
+            return variant;
+        } else if (rand < 0.5f) {
+            return getRandomMobInBothCategories(getMainCategory(), supportMobs);
+        } else if (rand < 0.75f) {
+            return getRandomMobInBothCategories(getMainCategory(), rangedMobs);
+        } else {
+            return getRandomMobInBothCategories(getMainCategory(), fireUsers);
+        }
     }
 
     public String[][] getMainCategory(){
@@ -228,33 +273,44 @@ public class MatriarchExperimentingEnvironment {
         return extremeMobs;
     }
 
-    protected void summonMob(String[] ids,Vec3 pos){
+    protected void summonMob(String[] ids, Vec3 pos){
+        if (ids == null || ids.length < 2) {
+            return;
+        }
+
         mobsSummoned++;
         String id = ids[0];
         ResourceLocation location = new ResourceLocation(id);
         int var = Integer.parseUnsignedInt(ids[1]);
         ServerLevel serverLevel = getDimension();
+
+        if (serverLevel == null) {
+            return;
+        }
+
         EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(location);
         if (type != null){
             Entity summoned = type.create(serverLevel);
             if (summoned == null){
                 return;
             }
-            summoned.teleportRelative(pos.x,pos.y,pos.z);
+            summoned.setPos(pos.x, pos.y, pos.z);
             if (summoned instanceof VariantKeeper keeper){
                 keeper.setVariant(var);
             }
             if (summoned instanceof Mob mob){
-                mob.finalizeSpawn(serverLevel,serverLevel.getCurrentDifficultyAt(summoned.getOnPos()), MobSpawnType.REINFORCEMENT,null,null);
+                mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()),
+                        MobSpawnType.REINFORCEMENT, null, null);
             }
             serverLevel.addFreshEntity(summoned);
-            rewardMap.put(ids,0f);
+            rewardMap.put(ids, 0f);
         }
     }
 
     public Collection<String[]> getStoredMobs(){
         return rewardMap.keySet();
     }
+
     public String[] compareMobToData(LivingEntity entity){
         Collection<String[]> collection = getStoredMobs();
         int var = -1;
@@ -266,13 +322,15 @@ public class MatriarchExperimentingEnvironment {
             return null;
         }
         for (String[] strings : collection){
-            int variant =  Integer.parseUnsignedInt(strings[1]);
+            if (strings.length < 2) continue;
+            int variant = Integer.parseUnsignedInt(strings[1]);
             if (strings[0].equals(id) && var == variant){
                 return strings;
             }
         }
         return null;
     }
+
     public void rewardSupportMobs(){
         rewardMechanicsMobs(supportMobs);
     }
@@ -288,6 +346,7 @@ public class MatriarchExperimentingEnvironment {
     public void rewardUnusualMobs(){
         rewardMechanicsMobs(unusualUsers);
     }
+
     protected void rewardMechanicsMobs(String[][] values){
         Collection<String[]> collection = getStoredMobs();
         for (String[] strings : values){
@@ -308,9 +367,9 @@ public class MatriarchExperimentingEnvironment {
         float currentReward = rewardMap.getOrDefault(key, 0.5f);
         float newReward = currentReward - ineffectiveness;
         rewardMap.put(key, newReward);
-
         totalExperiments++;
     }
+
     public void rewardMob(LivingEntity entity, float effectiveness) {
         if (entity == null) return;
         String[] key = compareMobToData(entity);
@@ -320,7 +379,6 @@ public class MatriarchExperimentingEnvironment {
         float currentReward = rewardMap.getOrDefault(key, 0.5f);
         float newReward = currentReward + effectiveness;
         rewardMap.put(key, newReward);
-
         totalExperiments++;
     }
 
@@ -332,19 +390,27 @@ public class MatriarchExperimentingEnvironment {
                 .collect(ArrayList::new, ArrayList::add, ArrayList::addAll);
     }
 
+    // ✅ FIXED: Properly unpack data
     protected String[][] unpackData(List<? extends String> rawData){
-        if (rawData.isEmpty()){
-            return new String[][]{};
+        if (rawData == null || rawData.isEmpty()){
+            return new String[0][0];
         }
-        int size = rawData.size();
-        String[][] val =  new String[3][size];
-        for (int i = 0;i<size;i++){
-            String[] str = rawData.get(i).split("//|");
-            val[i] = str;
-        }
-        return val;
-    }
 
+        List<String[]> tempList = new ArrayList<>();
+        for (String data : rawData) {
+            if (data == null || data.isEmpty()) continue;
+            // ✅ Fixed: Use correct delimiter "|"
+            String[] parts = data.split("\\|");
+            if (parts.length >= 3) {
+                tempList.add(new String[]{parts[0].trim(), parts[1].trim(), parts[2].trim()});
+            } else if (parts.length == 2) {
+                tempList.add(new String[]{parts[0].trim(), parts[1].trim(), "1"});
+            } else if (parts.length == 1) {
+                tempList.add(new String[]{parts[0].trim(), "-1", "1"});
+            }
+        }
+        return tempList.toArray(new String[0][0]);
+    }
 
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
@@ -355,6 +421,7 @@ public class MatriarchExperimentingEnvironment {
         tag.putInt("TotalExperiments", totalExperiments);
         tag.putInt("Threat", threatLevel);
         tag.putBoolean("ShouldDie", shouldDie);
+
         ListTag rewardList = new ListTag();
         for (Map.Entry<String[], Float> entry : rewardMap.entrySet()) {
             String[] key = entry.getKey();
@@ -379,11 +446,12 @@ public class MatriarchExperimentingEnvironment {
                 Registries.DIMENSION,
                 new ResourceLocation(tag.getString("Dimension"))
         );
-        MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment(dimKey,blockPos, entityIds, uuid);
+        MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment(dimKey, blockPos, entityIds, uuid);
 
         environment.totalExperiments = tag.getInt("TotalExperiments");
         int threat = tag.getInt("Threat");
         boolean shouldDie = tag.getBoolean("ShouldDie");
+
         ListTag rewardList = tag.getList("RewardMap", 10);
         for (int i = 0; i < rewardList.size(); i++) {
             CompoundTag entryTag = rewardList.getCompound(i);

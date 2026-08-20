@@ -1,8 +1,14 @@
 package com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex;
 
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,24 +25,28 @@ public class NeocortexSynapse {
     private final List<String> EffectiveOrganoids = new ArrayList<>();
     private final List<String> EffectiveMobs = new ArrayList<>();
     private final List<String> EffectiveAttributes = new ArrayList<>();
-
-    public NeocortexSynapse(int hordeSize, UUID playerUUID, String entityId, UUID primariParent, UUID secondaryParent, UUID uuid) {
+    private final net.minecraft.resources.ResourceKey<Level> dimension;
+    public NeocortexSynapse(int hordeSize, UUID playerUUID, String entityId, UUID primariParent, UUID secondaryParent, UUID uuid, net.minecraft.resources.ResourceKey<Level> dimension) {
         this.hordeSize = hordeSize;
         this.playerUUID = playerUUID;
         this.entityId = entityId;
         this.PrimariParent = primariParent;
         this.SecondaryParent = secondaryParent;
         this.uuid = uuid;
+        this.dimension = dimension;
     }
-    public NeocortexSynapse(int hordeSize, UUID playerUUID, String entityId) {
+    public NeocortexSynapse(int hordeSize, UUID playerUUID, String entityId, net.minecraft.resources.ResourceKey<Level> dimension) {
         this.hordeSize = hordeSize;
         this.playerUUID = playerUUID;
         this.entityId = entityId;
+        this.dimension = dimension;
         this.PrimariParent = null;
         this.SecondaryParent = null;
         this.uuid = UUID.randomUUID();
     }
-
+    public ServerLevel getDimension() {
+        return ServerLifecycleHooks.getCurrentServer().getLevel(dimension);
+    }
     public List<String> getEffectiveOrganoids(){
         return EffectiveOrganoids;
     }
@@ -68,10 +78,12 @@ public class NeocortexSynapse {
         return entityId;
     }
     public NeocortexNeuron getPrimariParent(){
-        return MatriarchDataStorage.getNeuron(PrimariParent);
+        MatriarchDataStorage matriarchDataStorage = MatriarchDataStorage.getDataLocation(getDimension());
+        return matriarchDataStorage.getNeuron(PrimariParent);
     }
     public NeocortexNeuron getSecondaryParent(){
-        return MatriarchDataStorage.getNeuron(SecondaryParent);
+        MatriarchDataStorage matriarchDataStorage = MatriarchDataStorage.getDataLocation(getDimension());
+        return matriarchDataStorage.getNeuron(SecondaryParent);
     }
     public int getHordeSize(){
         return hordeSize;
@@ -99,7 +111,7 @@ public class NeocortexSynapse {
         }
         tag.putUUID("PrimaryParent", PrimariParent);
         tag.putUUID("SecondaryParent", SecondaryParent);
-
+        tag.putString("Dimension", dimension.location().toString());
         ListTag mobData = new ListTag();
         for (String string : EffectiveMobs) {
             CompoundTag mobTag = new CompoundTag();
@@ -135,8 +147,11 @@ public class NeocortexSynapse {
         UUID playedId = tag.contains("PlayedUUID") ? tag.getUUID("PlayedUUID") : null;
         UUID primaryParent = tag.getUUID("PrimaryParent");
         UUID secondaryParent = tag.getUUID("SecondaryParent");
-
-        NeocortexSynapse synapse = new NeocortexSynapse(size, playedId, entityId, primaryParent, secondaryParent, uuid1);
+        ResourceKey<Level> dimKey = ResourceKey.create(
+                Registries.DIMENSION,
+                new ResourceLocation(tag.getString("Dimension"))
+        );
+        NeocortexSynapse synapse = new NeocortexSynapse(size, playedId, entityId, primaryParent, secondaryParent, uuid1,dimKey);
 
         ListTag mobData = tag.getList("mobData", 10);
         List<String> mobDataStorage = new ArrayList<>();
