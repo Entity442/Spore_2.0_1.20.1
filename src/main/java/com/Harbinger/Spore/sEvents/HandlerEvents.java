@@ -16,6 +16,7 @@ import com.Harbinger.Spore.Sentities.EvolvedInfected.Naiad;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Protector;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Scamper;
 import com.Harbinger.Spore.Sentities.HitboxesForParts;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
 import com.Harbinger.Spore.Sentities.Organoids.*;
@@ -311,6 +312,26 @@ public class HandlerEvents {
                     synapse.setEffectiveAttributes(List.of("spore:rejuvenation"));
                     player.displayClientMessage(Component.literal("Loaded Synapse with data"),false);
                     dataStorage.InstallSynapse(synapse);
+                    return 1;
+                }).requires(s -> s.hasPermission(1)));
+        event.getDispatcher().register(Commands.literal(Spore.MODID+":create_test_area")
+                .executes(arguments -> {
+                    ServerLevel world = arguments.getSource().getLevel();
+                    Entity entity = arguments.getSource().getEntity();
+                    if (entity == null)
+                        entity = FakePlayerFactory.getMinecraft(world);
+                    if (!(entity instanceof Player player)){
+                        return 1;
+                    }
+                    RandomSource randomSource = RandomSource.create();
+                    List<Entity> entityList = world.getEntities(entity,entity.getBoundingBox().inflate(3));
+                    if (entityList.isEmpty()){
+                        player.displayClientMessage(Component.literal("Error in finding nearby mobs"),false);
+                        return 1;
+                    }
+                    Entity e = entityList.get(randomSource.nextInt(entityList.size()));
+                    MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(world);
+                    dataStorage.addNewExperimentArea(new MatriarchExperimentingEnvironment(world.dimension(),e.getOnPos(),e.getEncodeId()));
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
         event.getDispatcher().register(Commands.literal(Spore.MODID+":set_area")

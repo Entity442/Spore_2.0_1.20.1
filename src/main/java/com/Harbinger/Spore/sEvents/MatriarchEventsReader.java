@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.sEvents;
 
+import com.Harbinger.Spore.ExtremelySusThings.ChunkLoaderHelper;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
@@ -14,6 +15,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
@@ -27,7 +29,12 @@ import java.util.Collection;
 @Mod.EventBusSubscriber
 public class MatriarchEventsReader {
     public static final TagKey<EntityType<?>> INFECTED = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(Spore.MODID,"fungus_entities"));
-
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            MatriarchDataStorage.tick();
+        }
+    }
     @SubscribeEvent
     public static void EffectReader(MobEffectEvent.Applicable event){
         MobEffectInstance instance = event.getEffectInstance();
@@ -78,6 +85,7 @@ public class MatriarchEventsReader {
             if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
                 environment.rewardMob(living,0.2f);
                 environment.rewardUnusualMobs();
+                environment.finishTesting();
             }
             if (victim.getType().is(INFECTED)){
                 environment.punishMob(victim,0.4f);

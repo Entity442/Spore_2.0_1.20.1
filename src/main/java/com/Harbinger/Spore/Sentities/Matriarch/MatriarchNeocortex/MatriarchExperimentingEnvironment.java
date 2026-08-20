@@ -2,6 +2,7 @@ package com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex;
 
 import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
+import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -11,8 +12,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.util.*;
@@ -22,6 +26,7 @@ public class MatriarchExperimentingEnvironment {
     private final BlockPos blockPos;
     private final String entityIds;
     private final UUID uuid;
+    private final AABB aabb;
     private final net.minecraft.resources.ResourceKey<Level> dimension;
     private final String[][] basicMobs;
     private final String[][] evolvedMobs;
@@ -38,12 +43,15 @@ public class MatriarchExperimentingEnvironment {
     private int totalExperiments = 0;
     private int mobsSummoned = 0;
     private int threatLevel = 0;
+    private int tick;
+    private boolean shouldDie = false;
     public MatriarchExperimentingEnvironment(net.minecraft.resources.ResourceKey<Level> dimension,
-                                                         BlockPos blockPos, String entityIds, UUID uuid) {
+                                             BlockPos blockPos, String entityIds, UUID uuid) {
         this.blockPos = blockPos;
         this.entityIds = entityIds;
         this.uuid = uuid;
         this.dimension = dimension;
+        this.aabb = new AABB(blockPos.getX()-48,-64,blockPos.getZ()-48,blockPos.getX()+48,384,blockPos.getZ()+48);
         basicMobs = unpackData(MatriarchConfig.SERVER.basic.get());
         evolvedMobs = unpackData(MatriarchConfig.SERVER.advanced.get());
         extremeMobs = unpackData(MatriarchConfig.SERVER.extreme.get());
@@ -57,9 +65,10 @@ public class MatriarchExperimentingEnvironment {
         unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
     }
     public MatriarchExperimentingEnvironment(net.minecraft.resources.ResourceKey<Level> dimension,
-                                                         BlockPos blockPos, String entityIds) {
+                                             BlockPos blockPos, String entityIds) {
         this.blockPos = blockPos;
         this.entityIds = entityIds;
+        this.aabb = new AABB(blockPos.getX()-48,-64,blockPos.getZ()-48,blockPos.getX()+48,384,blockPos.getZ()+48);
         this.uuid = UUID.randomUUID();
         this.dimension = dimension;
         basicMobs = unpackData(MatriarchConfig.SERVER.basic.get());
@@ -81,11 +90,56 @@ public class MatriarchExperimentingEnvironment {
     public String getEntityIds() { return entityIds; }
     public UUID getUuid() { return uuid; }
     public int getTotalExperiments() { return totalExperiments; }
-
+    public boolean shouldDie(){return shouldDie;}
+    public void setShouldDie(boolean var){shouldDie = var;}
     public void tick(){
-
+        tick++;
+        if (tick % 200 == 0){
+            List<LivingEntity> entities = getEntitiesInAABB();
+            if (entities.isEmpty()){
+                shouldDie = true;
+            }else {
+                for (LivingEntity living : entities){
+                    if (!living.isAlive()){
+                        return;
+                    }
+                    Vec3 vec3 = Utilities.generatePositionAway(living.position(),8);
+                    int amount = (int) (living.getMaxHealth()/10);
+                    amount = Math.min(amount, 6);
+                    for (int i = 0;i<amount;i++){
+                        summonMob(getFinalValues(living),vec3);
+                    }
+                }
+                threatLevel++;
+            }
+        }
     }
+
+
+    public List<LivingEntity> getEntitiesInAABB() {
+        List<LivingEntity> result = new ArrayList<>();
+        ServerLevel level = getDimension();
+
+        if (level == null) {
+            return result;
+        }
+
+        List<Entity> entities = level.getEntities(null, aabb);
+
+        for (Entity entity : entities) {
+            if (entity instanceof LivingEntity living) {
+                String entityId = living.getEncodeId();
+                if (entityId != null && entityId.equals(this.entityIds)) {
+                    result.add(living);
+                }
+            }
+        }
+
+        return result;
+    }
+
     public void finishTesting(){
+        setShouldDie(true);
         MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(getDimension());
         int reward = rewardMap.size();
         List<String[]> values = getBestMobs(Math.min(reward, 6));
@@ -112,8 +166,90 @@ public class MatriarchExperimentingEnvironment {
         neocortexSynapse.setEffectiveMobs(EffectiveMobs);
         dataStorage.InstallSynapse(neocortexSynapse);
     }
-    protected void summonMob(){
+    public List<String[]> findMobsInBothCategories(String[][] category1, String[][] category2) {
+        List<String[]> result = new ArrayList<>();
+
+        if (category1 == null || category2 == null) {
+            return result;
+        }
+
+        Set<String> category1Set = new HashSet<>();
+        for (String[] mobData : category1) {
+            if (mobData.length >= 2) {
+                category1Set.add(mobData[0] + "|" + mobData[1]);
+            }
+        }
+        for (String[] mobData : category2) {
+            if (mobData.length >= 2) {
+                String key = mobData[0] + "|" + mobData[1];
+                if (category1Set.contains(key)) {
+                    result.add(mobData);
+                }
+            }
+        }
+        if (result.isEmpty()){
+            int amount = category1.length;
+            result.add(category1[randomSource.nextInt(amount)]);
+        }
+        return result;
+    }
+
+    public String[] getRandomMobInBothCategories(String[][] category1, String[][] category2) {
+        List<String[]> mobs = findMobsInBothCategories(category1, category2);
+        if (mobs.isEmpty()) {
+            return null;
+        }
+        return mobs.get(randomSource.nextInt(mobs.size()));
+    }
+    public String[] getFinalValues(LivingEntity living){
+        String[][] category = Math.random() < 0.5f ? getMainCategory() : organoidsMobs;
+        if (living.isInWater()){
+            return getRandomMobInBothCategories(category,waterMobs);
+        }
+        if (!living.onGround()){
+            return getRandomMobInBothCategories(category,flyingMobs);
+        }
+        String[] variant = category[randomSource.nextInt(category.length)];
+        if (threatLevel > 2 && Math.random() < 0.15){
+            return unusualUsers[randomSource.nextInt(unusualUsers.length)];
+        }
+        return Math.random() < 0.25f ? variant : Math.random() < 0.25f ? getRandomMobInBothCategories(getMainCategory(),supportMobs) : Math.random() < 0.25f ?
+                getRandomMobInBothCategories(getMainCategory(),rangedMobs) : Math.random() < 0.25f ? getRandomMobInBothCategories(getMainCategory(),debuffMobs) :
+                getRandomMobInBothCategories(getMainCategory(),fireUsers);
+    }
+
+    public String[][] getMainCategory(){
+        if (threatLevel <= 0){
+            return basicMobs;
+        }
+        if (threatLevel == 1){
+            return evolvedMobs;
+        }
+        return extremeMobs;
+    }
+
+    protected void summonMob(String[] ids,Vec3 pos){
         mobsSummoned++;
+        String id = ids[0];
+        ResourceLocation location = new ResourceLocation(id);
+        int var = Integer.parseUnsignedInt(ids[1]);
+        ServerLevel serverLevel = getDimension();
+        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(location);
+        if (type != null){
+            Entity summoned = type.create(serverLevel);
+            if (summoned == null){
+                return;
+            }
+            summoned.teleportRelative(pos.x,pos.y,pos.z);
+            if (summoned instanceof VariantKeeper keeper){
+                keeper.setVariant(var);
+            }
+            if (summoned instanceof Mob mob){
+                mob.finalizeSpawn(serverLevel,serverLevel.getCurrentDifficultyAt(summoned.getOnPos()), MobSpawnType.REINFORCEMENT,null,null);
+            }
+            serverLevel.addFreshEntity(summoned);
+            rewardMap.put(ids,0f);
+        }
     }
 
     public Collection<String[]> getStoredMobs(){
@@ -217,7 +353,8 @@ public class MatriarchExperimentingEnvironment {
         tag.putLong("BlockPos", blockPos.asLong());
         tag.putString("Dimension", dimension.location().toString());
         tag.putInt("TotalExperiments", totalExperiments);
-
+        tag.putInt("Threat", threatLevel);
+        tag.putBoolean("ShouldDie", shouldDie);
         ListTag rewardList = new ListTag();
         for (Map.Entry<String[], Float> entry : rewardMap.entrySet()) {
             String[] key = entry.getKey();
@@ -245,7 +382,8 @@ public class MatriarchExperimentingEnvironment {
         MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment(dimKey,blockPos, entityIds, uuid);
 
         environment.totalExperiments = tag.getInt("TotalExperiments");
-
+        int threat = tag.getInt("Threat");
+        boolean shouldDie = tag.getBoolean("ShouldDie");
         ListTag rewardList = tag.getList("RewardMap", 10);
         for (int i = 0; i < rewardList.size(); i++) {
             CompoundTag entryTag = rewardList.getCompound(i);
@@ -254,6 +392,8 @@ public class MatriarchExperimentingEnvironment {
             float reward = entryTag.getFloat("Reward");
             environment.rewardMap.put(new String[]{mobId, String.valueOf(variant)}, reward);
         }
+        environment.threatLevel = threat;
+        environment.setShouldDie(shouldDie);
         return environment;
     }
 }

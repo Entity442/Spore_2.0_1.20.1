@@ -7,10 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class MatriarchDataStorage extends SavedData {
     public static final String NAME = "matriarch_world_data";
@@ -49,6 +46,22 @@ public class MatriarchDataStorage extends SavedData {
     public void addSynapse(NeocortexSynapse request) {
         synapses.put(request.getUuid(), request);
         setDirty();
+    }
+    public void addNewExperimentArea(MatriarchExperimentingEnvironment area){
+        experimentingEnvironmentMap.put(area.getUuid(),area);
+    }
+    public static void tick() {
+        List<UUID> toRemove = new ArrayList<>();
+        for (Map.Entry<UUID, MatriarchExperimentingEnvironment> entry : experimentingEnvironmentMap.entrySet()) {
+            MatriarchExperimentingEnvironment request = entry.getValue();
+
+            if (request.shouldDie()) {
+                toRemove.add(request.getUuid());
+            }
+        }
+        for (UUID id : toRemove) {
+            experimentingEnvironmentMap.remove(id);
+        }
     }
     public boolean isDataForMobRecorded(String entityId,UUID uuid){
         Collection<NeocortexSynapse> synapseCollection = getSynapticRequests();
