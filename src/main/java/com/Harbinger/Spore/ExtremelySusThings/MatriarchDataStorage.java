@@ -14,7 +14,6 @@ public class MatriarchDataStorage extends SavedData {
     public static final int NEURON_COUNT = 128;
     protected static final Map<UUID, NeocortexSynapse> synapses = new HashMap<>();
     protected static final Map<UUID, NeocortexNeuron> neurons = new HashMap<>();
-
     protected static final Map<UUID, MatriarchExperimentingEnvironment> experimentingEnvironmentMap = new HashMap<>();
 
     public MatriarchDataStorage() {
@@ -28,90 +27,109 @@ public class MatriarchDataStorage extends SavedData {
                 NAME
         );
     }
+
     public static Collection<MatriarchExperimentingEnvironment> getExperimentingEnvironmentMap() {
         return experimentingEnvironmentMap.values();
     }
+
     public static Collection<NeocortexSynapse> getSynapticRequests() {
         return synapses.values();
     }
+
     public static Collection<NeocortexNeuron> getNeurologicRequests() {
         return neurons.values();
     }
+
     public NeocortexSynapse getSynapse(UUID uuid){
         return synapses.get(uuid);
     }
+
     public NeocortexNeuron getNeuron(UUID uuid){
         return neurons.get(uuid);
     }
+
     public void addSynapse(NeocortexSynapse request) {
         synapses.put(request.getUuid(), request);
         setDirty();
     }
+
     public void addNewExperimentArea(MatriarchExperimentingEnvironment area){
-        experimentingEnvironmentMap.put(area.getUuid(),area);
+        experimentingEnvironmentMap.put(area.getUuid(), area);
+        setDirty();
     }
+
+    // ✅ FIXED: Actually tick the environments
     public static void tickTesting() {
         List<UUID> toRemove = new ArrayList<>();
         for (Map.Entry<UUID, MatriarchExperimentingEnvironment> entry : experimentingEnvironmentMap.entrySet()) {
-            MatriarchExperimentingEnvironment request = entry.getValue();
+            MatriarchExperimentingEnvironment environment = entry.getValue();
 
-            if (request.shouldDie()) {
-                toRemove.add(request.getUuid());
+            // ✅ Actually call the tick method
+            environment.tick();
+
+            if (environment.shouldDie()) {
+                toRemove.add(environment.getUuid());
             }
         }
         for (UUID id : toRemove) {
             experimentingEnvironmentMap.remove(id);
         }
     }
+
     public static void tickNeurons() {
         List<UUID> toRemove = new ArrayList<>();
         for (Map.Entry<UUID, NeocortexNeuron> entry : neurons.entrySet()) {
-            NeocortexNeuron request = entry.getValue();
+            NeocortexNeuron neuron = entry.getValue();
 
-            if (request.shouldNeuronDie()) {
-                toRemove.add(request.getUuid());
+            // Age neurons each tick
+            neuron.ageNeuron();
+
+            if (neuron.shouldNeuronDie()) {
+                toRemove.add(neuron.getUuid());
             }
         }
         for (UUID id : toRemove) {
             neurons.remove(id);
         }
     }
+
     public static void tickSynapses() {
         List<UUID> toRemove = new ArrayList<>();
         for (Map.Entry<UUID, NeocortexSynapse> entry : synapses.entrySet()) {
-            NeocortexSynapse request = entry.getValue();
+            NeocortexSynapse synapse = entry.getValue();
 
-            if (request.shouldSynapseDie()) {
-                toRemove.add(request.getUuid());
+            if (synapse.shouldSynapseDie()) {
+                toRemove.add(synapse.getUuid());
             }
         }
         for (UUID id : toRemove) {
             synapses.remove(id);
         }
     }
-    public boolean isDataForMobRecorded(String entityId,UUID uuid){
+
+    public boolean isDataForMobRecorded(String entityId, UUID uuid){
         Collection<NeocortexSynapse> synapseCollection = getSynapticRequests();
         if (synapseCollection.isEmpty()){
             return false;
         }
-        boolean val = false;
         for (NeocortexSynapse synapse : synapseCollection){
-            if ((synapse.getEntityId() != null && synapse.getEntityId().equals(entityId)) || (synapse.getPlayerUUID() != null && synapse.getPlayerUUID().equals(uuid))){
-                val = true;
-                break;
+            if ((synapse.getEntityId() != null && synapse.getEntityId().equals(entityId)) ||
+                    (synapse.getPlayerUUID() != null && synapse.getPlayerUUID().equals(uuid))){
+                return true;
             }
         }
-        return val;
+        return false;
     }
-    public void InstallSynapse(ServerLevel serverLevel,NeocortexSynapse synapse) {
+
+    public void InstallSynapse(ServerLevel serverLevel, NeocortexSynapse synapse) {
         Collection<NeocortexNeuron> neuronCollection = getNeurologicRequests();
         if (neuronCollection.size() < 4) {
-            initializeBaseNeurons(serverLevel.getLevel());
+            initializeBaseNeurons(serverLevel);
             neuronCollection = getNeurologicRequests();
         }
 
         if (shouldCreateNewNeuron(neuronCollection)) {
-            NeocortexNeuron newNeuron = createAndConnectNeuron(serverLevel,synapse, neuronCollection);
+            NeocortexNeuron newNeuron = createAndConnectNeuron(serverLevel, synapse, neuronCollection);
             addNeuron(newNeuron);
         } else {
             NeocortexNeuron primaryNeuron = findOptimalPrimaryNeuron(neuronCollection);
@@ -120,7 +138,7 @@ public class MatriarchDataStorage extends SavedData {
             if (primaryNeuron != null && secondaryNeuron != null) {
                 connectNeuronsToSynapse(primaryNeuron, secondaryNeuron, synapse);
             } else {
-                NeocortexNeuron newNeuron = createAndConnectNeuron(serverLevel,synapse, neuronCollection);
+                NeocortexNeuron newNeuron = createAndConnectNeuron(serverLevel, synapse, neuronCollection);
                 addNeuron(newNeuron);
             }
         }
@@ -147,7 +165,7 @@ public class MatriarchDataStorage extends SavedData {
         return totalSynapses > 0 && (double) filledSlots / totalSynapses > 0.7;
     }
 
-    private NeocortexNeuron createAndConnectNeuron(ServerLevel serverLevel,NeocortexSynapse synapse, Collection<NeocortexNeuron> existingNeurons) {
+    private NeocortexNeuron createAndConnectNeuron(ServerLevel serverLevel, NeocortexSynapse synapse, Collection<NeocortexNeuron> existingNeurons) {
         NeocortexNeuron newNeuron = new NeocortexNeuron(serverLevel.dimension());
 
         if (existingNeurons.size() >= 2) {
@@ -176,7 +194,7 @@ public class MatriarchDataStorage extends SavedData {
             }
 
             if (occupiedSlots < 4) {
-                int priority = neuron.getPriority(); // You need to add a getter for priority
+                int priority = neuron.getPriority();
                 if (priority > highestPriority || (priority == highestPriority && occupiedSlots < lowestOccupancy)) {
                     highestPriority = priority;
                     lowestOccupancy = occupiedSlots;
@@ -229,6 +247,7 @@ public class MatriarchDataStorage extends SavedData {
             secondary.setSynapses(synapse.getUuid(), secondarySlot);
         }
     }
+
     private int findEmptySynapseSlot(NeocortexNeuron neuron) {
         for (int i = 0; i < 4; i++) {
             if (neuron.getSynapse(i) == null) {
@@ -237,13 +256,13 @@ public class MatriarchDataStorage extends SavedData {
         }
         return -1;
     }
+
     public void initializeBaseNeurons(ServerLevel serverLevel){
-        for (int i = 0;i<4;i++){
+        for (int i = 0; i < 4; i++){
             NeocortexNeuron neuron = new NeocortexNeuron(serverLevel.dimension());
-            neurons.put(neuron.getUuid(),neuron);
+            neurons.put(neuron.getUuid(), neuron);
         }
     }
-
 
     public void addNeuron(NeocortexNeuron request) {
         neurons.put(request.getUuid(), request);
@@ -252,23 +271,26 @@ public class MatriarchDataStorage extends SavedData {
 
     public static MatriarchDataStorage load(CompoundTag tag){
         MatriarchDataStorage data = new MatriarchDataStorage();
-        if (tag.contains("Neurons", 9)) { // 9 = ListTag
+
+        if (tag.contains("Neurons", 9)) {
             var list = tag.getList("Neurons", 10);
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag entry = list.getCompound(i);
-                NeocortexNeuron request = NeocortexNeuron.deserializeNBT(entry);
-                neurons.put(request.getUuid(), request);
+                NeocortexNeuron neuron = NeocortexNeuron.deserializeNBT(entry);
+                neurons.put(neuron.getUuid(), neuron);
             }
         }
-        if (tag.contains("Synapses", 9)) { // 9 = ListTag
+
+        if (tag.contains("Synapses", 9)) {
             var list = tag.getList("Synapses", 10);
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag entry = list.getCompound(i);
-                NeocortexSynapse request = NeocortexSynapse.deserializeNBT(entry);
-                synapses.put(request.getUuid(), request);
+                NeocortexSynapse synapse = NeocortexSynapse.deserializeNBT(entry);
+                synapses.put(synapse.getUuid(), synapse);
             }
         }
-        if (tag.contains("Environment", 9)) { // 9 = ListTag
+
+        if (tag.contains("Environment", 9)) {
             var list = tag.getList("Environment", 10);
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag entry = list.getCompound(i);
@@ -276,24 +298,32 @@ public class MatriarchDataStorage extends SavedData {
                 experimentingEnvironmentMap.put(environment.getUuid(), environment);
             }
         }
+
         return data;
     }
 
     @Override
     public CompoundTag save(CompoundTag compoundTag) {
-        var listTag = new net.minecraft.nbt.ListTag();
-        for (NeocortexNeuron request : neurons.values()) {
-            listTag.add(request.serializeNBT());
+        var neuronList = new net.minecraft.nbt.ListTag();
+        for (NeocortexNeuron neuron : neurons.values()) {
+            neuronList.add(neuron.serializeNBT());
         }
-        compoundTag.put("Neurons", listTag);
-        for (NeocortexSynapse request : synapses.values()) {
-            listTag.add(request.serializeNBT());
+        compoundTag.put("Neurons", neuronList);
+        System.out.println("💾 Saved " + neurons.size() + " neurons");
+
+        var synapseList = new net.minecraft.nbt.ListTag();
+        for (NeocortexSynapse synapse : synapses.values()) {
+            synapseList.add(synapse.serializeNBT());
         }
-        compoundTag.put("Synapses", listTag);
-        for (MatriarchExperimentingEnvironment request : experimentingEnvironmentMap.values()) {
-            listTag.add(request.serializeNBT());
+        compoundTag.put("Synapses", synapseList);
+        System.out.println("💾 Saved " + synapses.size() + " synapses");
+
+        var environmentList = new net.minecraft.nbt.ListTag();
+        for (MatriarchExperimentingEnvironment environment : experimentingEnvironmentMap.values()) {
+            environmentList.add(environment.serializeNBT());
         }
-        compoundTag.put("Environment", listTag);
+        compoundTag.put("Environment", environmentList);
+
         return compoundTag;
     }
 }

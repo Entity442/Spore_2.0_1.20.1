@@ -209,6 +209,7 @@ public class MatriarchEventsReader {
                     Entity e = entityList.get(randomSource.nextInt(entityList.size()));
                     MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(world);
                     dataStorage.addNewExperimentArea(new MatriarchExperimentingEnvironment(world.dimension(),e.getOnPos(),e.getEncodeId()));
+                    player.displayClientMessage(Component.literal("Creating testing Area "),false);
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
     }
