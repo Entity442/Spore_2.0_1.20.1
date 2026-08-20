@@ -50,14 +50,7 @@ public class NeocortexNeuron {
     public int getLife() {
         return life;
     }
-    public boolean hasEmptySlots() {
-        for (int i = 0; i < 4; i++) {
-            if (synapses[i] == null) {
-                return true;
-            }
-        }
-        return false;
-    }
+
     @Nullable
     public NeocortexSynapse getSynapse(int value){
         if (value > 3){

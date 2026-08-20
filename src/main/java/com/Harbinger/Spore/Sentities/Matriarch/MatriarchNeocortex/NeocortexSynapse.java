@@ -83,7 +83,7 @@ public class NeocortexSynapse {
         return dangerLevel;
     }
     public boolean shouldSynapseDie(){
-        return getPrimariParent() == null || getSecondaryParent() == null || (entityId == null && playerUUID == null);
+        return getPrimariParent() == null || getSecondaryParent() == null;
     }
 
     public CompoundTag serializeNBT() {
@@ -97,12 +97,8 @@ public class NeocortexSynapse {
         if (playerUUID != null) {
             tag.putUUID("PlayedUUID", playerUUID);
         }
-        if (PrimariParent != null) {
-            tag.putUUID("PrimaryParent", PrimariParent);
-        }
-        if (SecondaryParent != null) {
-            tag.putUUID("SecondaryParent", SecondaryParent);
-        }
+        tag.putUUID("PrimaryParent", PrimariParent);
+        tag.putUUID("SecondaryParent", SecondaryParent);
 
         ListTag mobData = new ListTag();
         for (String string : EffectiveMobs) {
@@ -137,8 +133,8 @@ public class NeocortexSynapse {
 
         String entityId = tag.contains("EntityId") ? tag.getString("EntityId") : null;
         UUID playedId = tag.contains("PlayedUUID") ? tag.getUUID("PlayedUUID") : null;
-        UUID primaryParent = tag.contains("PrimaryParent") ? tag.getUUID("PrimaryParent") : null;
-        UUID secondaryParent = tag.contains("SecondaryParent") ? tag.getUUID("SecondaryParent") : null;
+        UUID primaryParent = tag.getUUID("PrimaryParent");
+        UUID secondaryParent = tag.getUUID("SecondaryParent");
 
         NeocortexSynapse synapse = new NeocortexSynapse(size, playedId, entityId, primaryParent, secondaryParent, uuid1);
 
