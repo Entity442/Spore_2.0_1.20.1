@@ -20,23 +20,18 @@ public class NeocortexNeuron {
     private int life;
     private int priority;
     private final UUID[] synapses = new UUID[4];
-    private final net.minecraft.resources.ResourceKey<Level> dimension;
 
-    public NeocortexNeuron(UUID uuid, int life, int priority, net.minecraft.resources.ResourceKey<Level> dimension) {
+    public NeocortexNeuron(UUID uuid, int life, int priority) {
         this.uuid = uuid;
         this.life = life;
         this.priority = priority;
-        this.dimension = dimension;
     }
-    public NeocortexNeuron(net.minecraft.resources.ResourceKey<Level> dimension) {
-        this.dimension = dimension;
+    public NeocortexNeuron() {
         this.uuid = UUID.randomUUID();
         this.life = 100;
         this.priority = randomSource.nextInt(1,101);
     }
-    public ServerLevel getDimension() {
-        return ServerLifecycleHooks.getCurrentServer().getLevel(dimension);
-    }
+
     public void setSynapses(UUID uuid, int val){
         if (val > 3){
             return;
@@ -68,8 +63,7 @@ public class NeocortexNeuron {
         if (value > 3){
             return null;
         }
-        MatriarchDataStorage matriarchDataStorage = MatriarchDataStorage.getDataLocation(getDimension());
-        return matriarchDataStorage.getSynapse(synapses[value]);
+        return MatriarchDataStorage.getSynapse(synapses[value]);
     }
     public boolean shouldNeuronDie(){
         int e = MatriarchDataStorage.getNeurologicRequests().size();
@@ -90,7 +84,6 @@ public class NeocortexNeuron {
         tag.putUUID("NeuronId", uuid);
         tag.putInt("Life", life);
         tag.putInt("Priority", priority);
-        tag.putString("Dimension", dimension.location().toString());
         ListTag synapseIds = new ListTag();
         for (UUID uuid1 : synapses) {
             CompoundTag synapse = new CompoundTag();
@@ -110,11 +103,7 @@ public class NeocortexNeuron {
         UUID uuid1 = tag.getUUID("NeuronId");
         int i = tag.getInt("Life");
         int o = tag.getInt("Priority");
-        ResourceKey<Level> dimKey = ResourceKey.create(
-                Registries.DIMENSION,
-                new ResourceLocation(tag.getString("Dimension"))
-        );
-        NeocortexNeuron neuron = new NeocortexNeuron(uuid1, i, o,dimKey);
+        NeocortexNeuron neuron = new NeocortexNeuron(uuid1, i, o);
 
         ListTag synapseList = tag.getList("synapseIds", 10);
         for (int e = 0; e < synapseList.size() && e < 4; e++) {

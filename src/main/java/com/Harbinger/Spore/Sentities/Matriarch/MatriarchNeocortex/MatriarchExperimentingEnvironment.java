@@ -186,11 +186,10 @@ public class MatriarchExperimentingEnvironment {
         NeocortexSynapse neocortexSynapse = new NeocortexSynapse(
                 Math.abs(hordeSize),
                 null,
-                getEntityIds()
-        ,getDimension().dimension());
+                getEntityIds());
         neocortexSynapse.setEffectiveOrganoids(EffectiveOrganoids);
         neocortexSynapse.setEffectiveMobs(EffectiveMobs);
-        dataStorage.InstallSynapse(getDimension(),neocortexSynapse);
+        MatriarchDataStorage.InstallSynapse(getDimension(),neocortexSynapse);
     }
 
     public List<String[]> findMobsInBothCategories(String[][] category1, String[][] category2) {

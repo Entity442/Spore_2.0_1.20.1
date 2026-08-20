@@ -40,11 +40,11 @@ public class MatriarchDataStorage extends SavedData {
         return neurons.values();
     }
 
-    public NeocortexSynapse getSynapse(UUID uuid){
+    public static NeocortexSynapse getSynapse(UUID uuid){
         return synapses.get(uuid);
     }
 
-    public NeocortexNeuron getNeuron(UUID uuid){
+    public static NeocortexNeuron getNeuron(UUID uuid){
         return neurons.get(uuid);
     }
 
@@ -58,13 +58,11 @@ public class MatriarchDataStorage extends SavedData {
         setDirty();
     }
 
-    // ✅ FIXED: Actually tick the environments
     public static void tickTesting() {
         List<UUID> toRemove = new ArrayList<>();
         for (Map.Entry<UUID, MatriarchExperimentingEnvironment> entry : experimentingEnvironmentMap.entrySet()) {
             MatriarchExperimentingEnvironment environment = entry.getValue();
 
-            // ✅ Actually call the tick method
             environment.tick();
 
             if (environment.shouldDie()) {
@@ -80,9 +78,6 @@ public class MatriarchDataStorage extends SavedData {
         List<UUID> toRemove = new ArrayList<>();
         for (Map.Entry<UUID, NeocortexNeuron> entry : neurons.entrySet()) {
             NeocortexNeuron neuron = entry.getValue();
-
-            // Age neurons each tick
-            neuron.ageNeuron();
 
             if (neuron.shouldNeuronDie()) {
                 toRemove.add(neuron.getUuid());
@@ -121,29 +116,30 @@ public class MatriarchDataStorage extends SavedData {
         return false;
     }
 
-    public void InstallSynapse(ServerLevel serverLevel, NeocortexSynapse synapse) {
+    public static void InstallSynapse(ServerLevel serverLevel, NeocortexSynapse synapse) {
         Collection<NeocortexNeuron> neuronCollection = getNeurologicRequests();
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
         if (neuronCollection.size() < 4) {
-            initializeBaseNeurons(serverLevel);
+            initializeBaseNeurons();
             neuronCollection = getNeurologicRequests();
         }
 
-        if (shouldCreateNewNeuron(neuronCollection)) {
-            NeocortexNeuron newNeuron = createAndConnectNeuron(serverLevel, synapse, neuronCollection);
-            addNeuron(newNeuron);
+        if (dataStorage.shouldCreateNewNeuron(neuronCollection)) {
+            NeocortexNeuron newNeuron = dataStorage.createAndConnectNeuron(synapse, neuronCollection);
+            dataStorage.addNeuron(newNeuron);
         } else {
-            NeocortexNeuron primaryNeuron = findOptimalPrimaryNeuron(neuronCollection);
-            NeocortexNeuron secondaryNeuron = findOptimalSecondaryNeuron(neuronCollection, primaryNeuron);
+            NeocortexNeuron primaryNeuron = dataStorage.findOptimalPrimaryNeuron(neuronCollection);
+            NeocortexNeuron secondaryNeuron = dataStorage.findOptimalSecondaryNeuron(neuronCollection, primaryNeuron);
 
             if (primaryNeuron != null && secondaryNeuron != null) {
-                connectNeuronsToSynapse(primaryNeuron, secondaryNeuron, synapse);
+                dataStorage.connectNeuronsToSynapse(primaryNeuron, secondaryNeuron, synapse);
             } else {
-                NeocortexNeuron newNeuron = createAndConnectNeuron(serverLevel, synapse, neuronCollection);
-                addNeuron(newNeuron);
+                NeocortexNeuron newNeuron = dataStorage.createAndConnectNeuron(synapse, neuronCollection);
+                dataStorage.addNeuron(newNeuron);
             }
         }
-        addSynapse(synapse);
-        setDirty();
+        dataStorage.addSynapse(synapse);
+        dataStorage.setDirty();
     }
 
     private boolean shouldCreateNewNeuron(Collection<NeocortexNeuron> neurons) {
@@ -165,8 +161,8 @@ public class MatriarchDataStorage extends SavedData {
         return totalSynapses > 0 && (double) filledSlots / totalSynapses > 0.7;
     }
 
-    private NeocortexNeuron createAndConnectNeuron(ServerLevel serverLevel, NeocortexSynapse synapse, Collection<NeocortexNeuron> existingNeurons) {
-        NeocortexNeuron newNeuron = new NeocortexNeuron(serverLevel.dimension());
+    private NeocortexNeuron createAndConnectNeuron(NeocortexSynapse synapse, Collection<NeocortexNeuron> existingNeurons) {
+        NeocortexNeuron newNeuron = new NeocortexNeuron();
 
         if (existingNeurons.size() >= 2) {
             NeocortexNeuron primary = findOptimalPrimaryNeuron(existingNeurons);
@@ -257,9 +253,9 @@ public class MatriarchDataStorage extends SavedData {
         return -1;
     }
 
-    public void initializeBaseNeurons(ServerLevel serverLevel){
+    public static void initializeBaseNeurons(){
         for (int i = 0; i < 4; i++){
-            NeocortexNeuron neuron = new NeocortexNeuron(serverLevel.dimension());
+            NeocortexNeuron neuron = new NeocortexNeuron();
             neurons.put(neuron.getUuid(), neuron);
         }
     }

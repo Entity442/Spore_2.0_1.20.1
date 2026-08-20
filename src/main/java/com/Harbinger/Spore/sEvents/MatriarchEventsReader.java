@@ -174,7 +174,7 @@ public class MatriarchEventsReader {
                         player.displayClientMessage(Component.literal("Entity already recorded"),false);
                         return 1;
                     }
-                    NeocortexSynapse synapse = new NeocortexSynapse(4,null,e.getEncodeId(),world.dimension());
+                    NeocortexSynapse synapse = new NeocortexSynapse(4,null,e.getEncodeId());
                     player.displayClientMessage(Component.literal("Creating synapse "+ synapse.getUuid()),false);
                     List<String> mobs = new ArrayList<>();
                     List<String> organoids = new ArrayList<>();
@@ -188,7 +188,7 @@ public class MatriarchEventsReader {
                     synapse.setEffectiveOrganoids(organoids);
                     synapse.setEffectiveAttributes(List.of("spore:rejuvenation"));
                     player.displayClientMessage(Component.literal("Loaded Synapse with data"),false);
-                    dataStorage.InstallSynapse(world,synapse);
+                    MatriarchDataStorage.InstallSynapse(world,synapse);
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
         event.getDispatcher().register(Commands.literal(Spore.MODID+":create_test_area")
