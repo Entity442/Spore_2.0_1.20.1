@@ -50,7 +50,7 @@ public class MatriarchDataStorage extends SavedData {
     public void addNewExperimentArea(MatriarchExperimentingEnvironment area){
         experimentingEnvironmentMap.put(area.getUuid(),area);
     }
-    public static void tick() {
+    public static void tickTesting() {
         List<UUID> toRemove = new ArrayList<>();
         for (Map.Entry<UUID, MatriarchExperimentingEnvironment> entry : experimentingEnvironmentMap.entrySet()) {
             MatriarchExperimentingEnvironment request = entry.getValue();
@@ -61,6 +61,32 @@ public class MatriarchDataStorage extends SavedData {
         }
         for (UUID id : toRemove) {
             experimentingEnvironmentMap.remove(id);
+        }
+    }
+    public static void tickNeurons() {
+        List<UUID> toRemove = new ArrayList<>();
+        for (Map.Entry<UUID, NeocortexNeuron> entry : neurons.entrySet()) {
+            NeocortexNeuron request = entry.getValue();
+
+            if (request.shouldNeuronDie()) {
+                toRemove.add(request.getUuid());
+            }
+        }
+        for (UUID id : toRemove) {
+            neurons.remove(id);
+        }
+    }
+    public static void tickSynapses() {
+        List<UUID> toRemove = new ArrayList<>();
+        for (Map.Entry<UUID, NeocortexSynapse> entry : synapses.entrySet()) {
+            NeocortexSynapse request = entry.getValue();
+
+            if (request.shouldSynapseDie()) {
+                toRemove.add(request.getUuid());
+            }
+        }
+        for (UUID id : toRemove) {
+            synapses.remove(id);
         }
     }
     public boolean isDataForMobRecorded(String entityId,UUID uuid){
@@ -234,20 +260,20 @@ public class MatriarchDataStorage extends SavedData {
     }
     public static MatriarchDataStorage load(CompoundTag tag){
         MatriarchDataStorage data = new MatriarchDataStorage();
-        if (tag.contains("Synapses", 9)) { // 9 = ListTag
-            var list = tag.getList("Synapses", 10);
-            for (int i = 0; i < list.size(); i++) {
-                CompoundTag entry = list.getCompound(i);
-                NeocortexSynapse request = NeocortexSynapse.deserializeNBT(entry);
-                synapses.put(request.getUuid(), request);
-            }
-        }
         if (tag.contains("Neurons", 9)) { // 9 = ListTag
             var list = tag.getList("Neurons", 10);
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag entry = list.getCompound(i);
                 NeocortexNeuron request = NeocortexNeuron.deserializeNBT(entry);
                 neurons.put(request.getUuid(), request);
+            }
+        }
+        if (tag.contains("Synapses", 9)) { // 9 = ListTag
+            var list = tag.getList("Synapses", 10);
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag entry = list.getCompound(i);
+                NeocortexSynapse request = NeocortexSynapse.deserializeNBT(entry);
+                synapses.put(request.getUuid(), request);
             }
         }
         if (tag.contains("Environment", 9)) { // 9 = ListTag
@@ -264,14 +290,14 @@ public class MatriarchDataStorage extends SavedData {
     @Override
     public CompoundTag save(CompoundTag compoundTag) {
         var listTag = new net.minecraft.nbt.ListTag();
-        for (NeocortexSynapse request : synapses.values()) {
-            listTag.add(request.serializeNBT());
-        }
-        compoundTag.put("Synapses", listTag);
         for (NeocortexNeuron request : neurons.values()) {
             listTag.add(request.serializeNBT());
         }
         compoundTag.put("Neurons", listTag);
+        for (NeocortexSynapse request : synapses.values()) {
+            listTag.add(request.serializeNBT());
+        }
+        compoundTag.put("Synapses", listTag);
         for (MatriarchExperimentingEnvironment request : experimentingEnvironmentMap.values()) {
             listTag.add(request.serializeNBT());
         }

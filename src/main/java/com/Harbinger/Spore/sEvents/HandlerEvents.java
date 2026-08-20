@@ -262,7 +262,7 @@ public class HandlerEvents {
                             player.displayClientMessage(Component.literal(neuron.getLife()+" Life"),false);
                         }
                         for(NeocortexSynapse neuron : MatriarchDataStorage.getSynapticRequests()){
-                            player.displayClientMessage(Component.literal("0"),false);
+                            player.displayClientMessage(Component.literal("00000000000000000000000000000"),false);
                             player.displayClientMessage(Component.literal(neuron.getUuid().toString()),false);
                             player.displayClientMessage(Component.literal("entity Id "+neuron.getEntityId()),false);
                             for(String s : neuron.getEffectiveMobs()){
