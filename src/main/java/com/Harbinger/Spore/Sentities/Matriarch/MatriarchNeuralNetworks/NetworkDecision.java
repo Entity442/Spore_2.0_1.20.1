@@ -11,7 +11,7 @@ public class NetworkDecision {
     private final UUID decisionId;
     private final LowerNeuralNetwork.NetworkType type;
     private final float output;
-    private final float[] activationPattern;
+    private final Integer[] activationPattern;
     private final UUID synapseId;
     private final String entityId;
     private final UUID primaryNeuronId;
@@ -19,19 +19,16 @@ public class NetworkDecision {
     private final int primaryPriority;
     private final int secondaryPriority;
     private String[] selectedData;
-    private boolean successful = false;
-    private float effectiveness = 0.0f;
-    private boolean resolved = false;
     private int tick;
     
     public NetworkDecision(UUID decisionId, LowerNeuralNetwork.NetworkType type, float output,
-                          float[] activationPattern, UUID synapseId, String entityId,
+                           Integer[] activationPattern, UUID synapseId, String entityId,
                           UUID primaryNeuronId, UUID secondaryNeuronId,
                           int primaryPriority, int secondaryPriority) {
         this.decisionId = decisionId;
         this.type = type;
         this.output = output;
-        this.activationPattern = activationPattern.clone();
+        this.activationPattern = activationPattern;
         this.synapseId = synapseId;
         this.entityId = entityId;
         this.primaryNeuronId = primaryNeuronId;
@@ -47,23 +44,18 @@ public class NetworkDecision {
         this.selectedData = data;
     }
     
-    public void setSuccessful(boolean successful) {
-        this.successful = successful;
-        this.resolved = true;
-    }
+
     public void tickDecision(){
         tick++;
     }
     public boolean shouldDie(){return tick > 600;}
     
-    public void setEffectiveness(float effectiveness) {
-        this.effectiveness = effectiveness;
-    }
+
 
     public UUID getDecisionId() { return decisionId; }
     public LowerNeuralNetwork.NetworkType getType() { return type; }
     public float getOutput() { return output; }
-    public float[] getActivationPattern() { return activationPattern.clone(); }
+    public Integer[] getActivationPattern() { return activationPattern; }
     public UUID getSynapseId() { return synapseId; }
     public String getEntityId() { return entityId; }
     public UUID getPrimaryNeuronId() { return primaryNeuronId; }
@@ -71,9 +63,6 @@ public class NetworkDecision {
     public int getPrimaryPriority() { return primaryPriority; }
     public int getSecondaryPriority() { return secondaryPriority; }
     public String[] getSelectedData() { return selectedData; }
-    public boolean isSuccessful() { return successful; }
-    public float getEffectiveness() { return effectiveness; }
-    public boolean isResolved() { return resolved; }
     
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
@@ -92,9 +81,6 @@ public class NetworkDecision {
         
         tag.putInt("PrimaryPriority", primaryPriority);
         tag.putInt("SecondaryPriority", secondaryPriority);
-        tag.putBoolean("Successful", successful);
-        tag.putFloat("Effectiveness", effectiveness);
-        tag.putBoolean("Resolved", resolved);
         
         // Save activation pattern
         ListTag patternList = new ListTag();
@@ -129,7 +115,7 @@ public class NetworkDecision {
         int secondaryPriority = tag.getInt("SecondaryPriority");
         
         NetworkDecision decision = new NetworkDecision(
-            decisionId, type, output, new float[16],
+            decisionId, type, output, new Integer[]{},
             synapseId, entityId, primaryNeuronId, secondaryNeuronId,
             primaryPriority, secondaryPriority
         );
@@ -137,7 +123,7 @@ public class NetworkDecision {
         // Load activation pattern
         ListTag patternList = tag.getList("ActivationPattern", 5);
         for (int i = 0; i < patternList.size() && i < 16; i++) {
-            decision.activationPattern[i] = patternList.getFloat(i);
+            decision.activationPattern[i] = patternList.getInt(i);
         }
         
         // Load selected data
@@ -150,10 +136,6 @@ public class NetworkDecision {
             }
             decision.selectedData = data;
         }
-        
-        decision.successful = tag.getBoolean("Successful");
-        decision.effectiveness = tag.getFloat("Effectiveness");
-        decision.resolved = tag.getBoolean("Resolved");
         
         return decision;
     }

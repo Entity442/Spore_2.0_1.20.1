@@ -51,7 +51,7 @@ public class LowerNeuralNetwork {
 
     private void initializeNetwork() {
         for (int i = 0; i < 16; i++) {
-            neurons[i] = new LowerNeuron();
+            neurons[i] = new LowerNeuron(i);
         }
         neurons[0].setType(LowerNeuron.NeuronType.INPUT);
         neurons[15].setType(LowerNeuron.NeuronType.OUTPUT);
@@ -87,6 +87,7 @@ public class LowerNeuralNetwork {
 
     public NetworkDecision processAndDecide(float input, UUID synapseId, String entityId,
                                             NeocortexNeuron primaryNeuron, NeocortexNeuron secondaryNeuron) {
+        moraleBoost();
         float output = process(input);
 
         NetworkDecision decision = new NetworkDecision(
@@ -107,6 +108,14 @@ public class LowerNeuralNetwork {
         activeDecisions.put(decision.getDecisionId(), decision);
 
         return decision;
+    }
+    public void moraleBoost(){
+        int e = neurons.length;
+        if (e > neurons.length/2){
+            for (LowerNeuron neuron : neurons) {
+                neuron.value = neuron.value + randomSource.nextFloat();
+            }
+        }
     }
 
     public float process(float input) {
@@ -210,9 +219,6 @@ public class LowerNeuralNetwork {
             if (decision == null) return;
         }
 
-        decision.setSuccessful(true);
-        decision.setEffectiveness(effectiveness);
-
         learn(true, effectiveness);
 
         if (decision.getPrimaryNeuronId() != null) {
@@ -231,6 +237,15 @@ public class LowerNeuralNetwork {
                 neuron.rewardNeuron();
             }
         }
+        Integer[] pattern = getActivationPattern();
+        for (int i = 0;i<16;i++){
+            LowerNeuron neuron = neurons[i];
+            for (int e : pattern){
+                if (neuron.id == e){
+                    neuron.value = neuron.value+0.1f;
+                }
+            }
+        }
 
         activeDecisions.remove(decisionId);
         addToHistory(decision);
@@ -246,8 +261,6 @@ public class LowerNeuralNetwork {
             if (decision == null) return;
         }
 
-        decision.setSuccessful(false);
-        decision.setEffectiveness(ineffectiveness);
 
         learn(false, ineffectiveness);
 
@@ -268,7 +281,15 @@ public class LowerNeuralNetwork {
                 neuron.hurtNeuron();
             }
         }
-
+        Integer[] pattern = getActivationPattern();
+        for (int i = 0;i<16;i++){
+            LowerNeuron neuron = neurons[i];
+            for (int e : pattern){
+                if (neuron.id == e){
+                    neuron.value = neuron.value-0.1f;
+                }
+            }
+        }
         activeDecisions.remove(decisionId);
         addToHistory(decision);
     }
@@ -317,12 +338,22 @@ public class LowerNeuralNetwork {
         }
     }
 
-    public float[] getActivationPattern() {
-        float[] pattern = new float[16];
+    public Integer[] getActivationPattern() {
+        int positive = 0;
         for (int i = 0; i < 16; i++) {
-            pattern[i] = neurons[i].getValue();
+            float value = neurons[i].getValue();
+            if (value > 0){
+                positive++;
+            }
         }
-        return pattern;
+        Integer[] val = new Integer[positive];
+        for (int i = 0; i < positive; i++) {
+            float value = neurons[i].getValue();
+            if (value > 0){
+                val[i] = neurons[i].id;
+            }
+        }
+        return val;
     }
 
     public NetworkDecision getActiveDecision(UUID decisionId) {
@@ -345,10 +376,16 @@ public class LowerNeuralNetwork {
     public int getSuccessfulActivations() { return successfulActivations; }
 
     public static class LowerNeuron {
+        private final int id;
         private float value = 0;
         private float bias = (float) (Math.random() * 2 - 1);
         private final Map<Integer, Float> weights = new HashMap<>();
         private NeuronType type = NeuronType.HIDDEN;
+
+        public LowerNeuron(int id) {
+            this.id = id;
+        }
+        public int getId(){return id;}
 
         public enum NeuronType { INPUT, HIDDEN, OUTPUT }
 

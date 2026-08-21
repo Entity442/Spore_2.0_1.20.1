@@ -3,6 +3,7 @@ package com.Harbinger.Spore.sEvents;
 import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
@@ -295,6 +297,20 @@ public class MatriarchEventsReader {
         event.getDispatcher().register(Commands.literal(Spore.MODID+":lobotomize")
                 .executes(arguments -> {
                     MatriarchDataStorage.clearData();
+                    return 1;
+                }).requires(s -> s.hasPermission(1)));
+        event.getDispatcher().register(Commands.literal(Spore.MODID+":matriarch")
+                .executes(arguments -> {
+                    Entity entity = arguments.getSource().getEntity();
+                    if (!(entity instanceof Player player)){
+                        return 1;
+                    }
+                    Level level = entity.level();
+                    List<Matriarch> matriarches = level.getEntitiesOfClass(Matriarch.class,player.getBoundingBox().inflate(64));
+                    for (Matriarch matriarch : matriarches){
+                        player.displayClientMessage(Component.literal("........................................"),false);
+                        player.displayClientMessage(Component.literal("Targets "+matriarch.getTarget()),false);
+                    }
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
     }
