@@ -27,6 +27,11 @@ public class MatriarchDataStorage extends SavedData {
                 NAME
         );
     }
+    public static void clearData(){
+        synapses.clear();
+        neurons.clear();
+        experimentingEnvironmentMap.clear();
+    }
 
     public static Collection<MatriarchExperimentingEnvironment> getExperimentingEnvironmentMap() {
         return experimentingEnvironmentMap.values();

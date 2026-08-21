@@ -176,7 +176,7 @@ public class MatriarchExperimentingEnvironment {
         }
 
         int reward = rewardMap.size();
-        List<String[]> values = getBestMobs(Math.min(reward, 6));
+        List<String[]> values = getBestMobs(Math.min(threatLevel, reward));
         List<String> EffectiveMobs = new ArrayList<>();
         List<String> EffectiveOrganoids = new ArrayList<>();
 
@@ -200,6 +200,10 @@ public class MatriarchExperimentingEnvironment {
         if (mobsSummoned > 0) {
             hordeSize = Math.abs(totalExperiments / mobsSummoned);
             hordeSize = Math.max(1, Math.min(7, hordeSize));
+        }
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(level);
+        if (dataStorage.isDataForMobRecorded(entityIds,null)){
+            return;
         }
 
         NeocortexSynapse neocortexSynapse = new NeocortexSynapse(
@@ -314,13 +318,13 @@ public class MatriarchExperimentingEnvironment {
             if (!(summoned instanceof Mob mob)){
                 return;
             }
-            mob.moveTo(pos.x, pos.y+2, pos.z);
+            mob.moveTo(blockPos.getX(), blockPos.getY()+1, blockPos.getZ());
             mob.randomTeleport(pos.x, pos.y+2, pos.z,false);
+            mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()),
+                    MobSpawnType.REINFORCEMENT, null, null);
             if (var != -1 && mob instanceof VariantKeeper keeper){
                 keeper.setVariant(var);
             }
-            mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()),
-                    MobSpawnType.REINFORCEMENT, null, null);
             serverLevel.addFreshEntity(mob);
             if (!rewardMap.containsKey(ids)){
                 rewardMap.put(ids, 0f);

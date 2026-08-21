@@ -222,5 +222,10 @@ public class MatriarchEventsReader {
                     player.displayClientMessage(Component.literal("Creating testing Area "),false);
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
+        event.getDispatcher().register(Commands.literal(Spore.MODID+":lobotomize")
+                .executes(arguments -> {
+                    MatriarchDataStorage.clearData();
+                    return 1;
+                }).requires(s -> s.hasPermission(1)));
     }
 }
