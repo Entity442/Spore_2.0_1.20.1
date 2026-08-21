@@ -1,6 +1,7 @@
 package com.Harbinger.Spore.sEvents;
 
 import com.Harbinger.Spore.Core.MatriarchConfig;
+import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
@@ -16,11 +17,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
@@ -55,11 +61,21 @@ public class MatriarchEventsReader {
         MobEffectInstance instance = event.getEffectInstance();
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
         if (environment != null){
-            if (instance.getEffect().isBeneficial() && event.getEntity().getType().is(INFECTED)){
+            MobEffect effect = instance.getEffect();
+            if (effect.isBeneficial() && event.getEntity().getType().is(INFECTED)){
                 environment.rewardSupportMobs();
             }
-            if (!instance.getEffect().isBeneficial() && Utilities.TARGET_SELECTOR.Test(event.getEntity())){
+            if (!effect.isBeneficial() && Utilities.TARGET_SELECTOR.Test(event.getEntity())){
                 environment.rewardToxicMobs();
+                if (effect.equals(Seffects.CORROSION.get())){
+                    environment.setEffectIds("spore:corrosives");
+                }
+                if (effect.equals(Seffects.MARKER.get())){
+                    environment.setEffectIds("spore:localization");
+                }
+                if (effect.equals(MobEffects.POISON)){
+                    environment.setEffectIds("spore:toxicity");
+                }
             }
         }
     }
@@ -72,6 +88,9 @@ public class MatriarchEventsReader {
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
         if (environment != null && living.getType().is(INFECTED)){
             environment.rewardRangedMobs();
+            if (Math.random() < 0.5){
+                environment.setEffectIds("spore:ballistic");
+            }
         }
     }
     @SubscribeEvent
@@ -85,11 +104,27 @@ public class MatriarchEventsReader {
             }
             if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
                 environment.rewardMob(living,0.15f);
+                if (wearsArmor(victim)){
+                    environment.setEffectIds("spore:grinding");
+                }else if (victim.getArmorValue() > 10){
+                    environment.setEffectIds("spore:laceration");
+                }
             }
             if (victim.getType().is(INFECTED)){
                 environment.punishMob(victim,0.1f);
+                if (event.getAmount() > 10 && Math.random() < 0.2){
+                    environment.setEffectIds("spore:rejuvenation");
+                }
             }
         }
+    }
+    public static boolean wearsArmor(LivingEntity living){
+        for (ItemStack slot : living.getArmorSlots()){
+            if (slot.getItem() instanceof ArmorItem){
+                return true;
+            }
+        }
+        return false;
     }
     @SubscribeEvent
     public static void DeathReader(LivingDeathEvent event) {
@@ -154,44 +189,6 @@ public class MatriarchEventsReader {
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getSynapticRequests().size()+" Synapses"),false);
 
                     }
-                    return 1;
-                }).requires(s -> s.hasPermission(1)));
-        event.getDispatcher().register(Commands.literal(Spore.MODID+":create_random_synapse")
-                .executes(arguments -> {
-                    ServerLevel world = arguments.getSource().getLevel();
-                    Entity entity = arguments.getSource().getEntity();
-                    if (entity == null)
-                        entity = FakePlayerFactory.getMinecraft(world);
-                    if (!(entity instanceof Player player)){
-                        return 1;
-                    }
-                    RandomSource randomSource = RandomSource.create();
-                    List<Entity> entityList = world.getEntities(entity,entity.getBoundingBox().inflate(3));
-                    if (entityList.isEmpty()){
-                        player.displayClientMessage(Component.literal("Error in finding nearby mobs"),false);
-                        return 1;
-                    }
-                    Entity e = entityList.get(randomSource.nextInt(entityList.size()));
-                    MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(world);
-                    if (dataStorage.isDataForMobRecorded(e.getEncodeId(),null)){
-                        player.displayClientMessage(Component.literal("Entity already recorded"),false);
-                        return 1;
-                    }
-                    NeocortexSynapse synapse = new NeocortexSynapse(4,null,e.getEncodeId());
-                    player.displayClientMessage(Component.literal("Creating synapse "+ synapse.getUuid()),false);
-                    List<String> mobs = new ArrayList<>();
-                    List<String> organoids = new ArrayList<>();
-                    for (int i = 0;i<6;i++){
-                        mobs.add(MatriarchConfig.SERVER.advanced.get().get(randomSource.nextInt(MatriarchConfig.SERVER.advanced.get().size())));
-                    }
-                    for (int i = 0;i<4;i++){
-                        organoids.add(MatriarchConfig.SERVER.organoids.get().get(randomSource.nextInt(MatriarchConfig.SERVER.organoids.get().size())));
-                    }
-                    synapse.setEffectiveMobs(mobs);
-                    synapse.setEffectiveOrganoids(organoids);
-                    synapse.setEffectiveAttributes(List.of("spore:rejuvenation"));
-                    player.displayClientMessage(Component.literal("Loaded Synapse with data"),false);
-                    MatriarchDataStorage.InstallSynapse(world,synapse);
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
         event.getDispatcher().register(Commands.literal(Spore.MODID+":create_test_area")

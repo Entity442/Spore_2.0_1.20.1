@@ -1,7 +1,6 @@
 package com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex;
 
 import com.Harbinger.Spore.Core.MatriarchConfig;
-import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
@@ -13,7 +12,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
@@ -43,6 +41,7 @@ public class MatriarchExperimentingEnvironment {
     private final String[][] fireUsers;
     private final String[][] unusualUsers;
     private final Map<String[],Float> rewardMap = new HashMap<>();
+    private final List<String> effectIds = new ArrayList<>();
     private int totalExperiments = 0;
     private int mobsSummoned = 0;
     private int threatLevel = 0;
@@ -99,7 +98,12 @@ public class MatriarchExperimentingEnvironment {
     public int getTotalExperiments() { return totalExperiments; }
     public boolean shouldDie(){return shouldDie;}
     public void setShouldDie(boolean var){shouldDie = var;}
-
+    public void setEffectIds(String string){
+        effectIds.add(string);
+    }
+    public List<String> getEffectIds(){
+        return effectIds;
+    }
     public void tick(){
         tick++;
         if (tick % 200 == 0){
@@ -131,7 +135,7 @@ public class MatriarchExperimentingEnvironment {
     public boolean noInfected(LivingEntity living){
         AABB aabb1 = living.getBoundingBox().inflate(6,1,6);
         List<Entity> entities = getDimension().getEntities(living,aabb1,entity -> {return entity.getType().is(MatriarchEventsReader.INFECTED);});
-        return entities.isEmpty();
+        return !entities.isEmpty();
     }
 
     public List<LivingEntity> getEntitiesInAABB() {
@@ -198,6 +202,7 @@ public class MatriarchExperimentingEnvironment {
                 getEntityIds());
         neocortexSynapse.setEffectiveOrganoids(EffectiveOrganoids);
         neocortexSynapse.setEffectiveMobs(EffectiveMobs);
+        neocortexSynapse.setEffectiveAttributes(effectIds);
         MatriarchDataStorage.InstallSynapse(getDimension(),neocortexSynapse);
     }
 
@@ -444,6 +449,13 @@ public class MatriarchExperimentingEnvironment {
             }
         }
         tag.put("RewardMap", rewardList);
+        ListTag attributes = new ListTag();
+        for (String s : effectIds){
+            CompoundTag entryTag = new CompoundTag();
+            entryTag.putString("attribute",s);
+            attributes.add(entryTag);
+        }
+        tag.put("Attributes",attributes);
         return tag;
     }
 
@@ -469,6 +481,12 @@ public class MatriarchExperimentingEnvironment {
             int variant = entryTag.getInt("Variant");
             float reward = entryTag.getFloat("Reward");
             environment.rewardMap.put(new String[]{mobId, String.valueOf(variant)}, reward);
+        }
+        ListTag attributes = tag.getList("Attributes", 10);
+        for (int i = 0; i < attributes.size(); i++) {
+            CompoundTag entryTag = attributes.getCompound(i);
+            String string = entryTag.getString("attribute");
+            environment.setEffectIds(string);
         }
         environment.threatLevel = threat;
         environment.setShouldDie(shouldDie);
