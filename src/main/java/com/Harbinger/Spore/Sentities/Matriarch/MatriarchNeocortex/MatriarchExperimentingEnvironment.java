@@ -314,7 +314,9 @@ public class MatriarchExperimentingEnvironment {
             mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()),
                     MobSpawnType.REINFORCEMENT, null, null);
             serverLevel.addFreshEntity(mob);
-            rewardMap.put(ids, 0f);
+            if (!rewardMap.containsKey(ids)){
+                rewardMap.put(ids, 0f);
+            }
         }
     }
 
