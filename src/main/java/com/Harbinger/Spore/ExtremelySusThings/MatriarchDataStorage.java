@@ -3,6 +3,7 @@ package com.Harbinger.Spore.ExtremelySusThings;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.LowerNetworkManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -15,7 +16,7 @@ public class MatriarchDataStorage extends SavedData {
     protected static final Map<UUID, NeocortexSynapse> synapses = new HashMap<>();
     protected static final Map<UUID, NeocortexNeuron> neurons = new HashMap<>();
     protected static final Map<UUID, MatriarchExperimentingEnvironment> experimentingEnvironmentMap = new HashMap<>();
-
+    private static LowerNetworkManager lowerNetworkManager = new LowerNetworkManager();
     public MatriarchDataStorage() {
         super();
     }
@@ -297,7 +298,12 @@ public class MatriarchDataStorage extends SavedData {
                 experimentingEnvironmentMap.put(environment.getUuid(), environment);
             }
         }
-
+        if (tag.contains("LowerNetworks", 10)) {
+            CompoundTag networkTag = tag.getCompound("LowerNetworks");
+            lowerNetworkManager = LowerNetworkManager.deserializeNBT(networkTag);
+        } else {
+            lowerNetworkManager = new LowerNetworkManager();
+        }
         return data;
     }
 
@@ -308,20 +314,22 @@ public class MatriarchDataStorage extends SavedData {
             neuronList.add(neuron.serializeNBT());
         }
         compoundTag.put("Neurons", neuronList);
-        System.out.println("💾 Saved " + neurons.size() + " neurons");
 
         var synapseList = new net.minecraft.nbt.ListTag();
         for (NeocortexSynapse synapse : synapses.values()) {
             synapseList.add(synapse.serializeNBT());
         }
         compoundTag.put("Synapses", synapseList);
-        System.out.println("💾 Saved " + synapses.size() + " synapses");
 
         var environmentList = new net.minecraft.nbt.ListTag();
         for (MatriarchExperimentingEnvironment environment : experimentingEnvironmentMap.values()) {
             environmentList.add(environment.serializeNBT());
         }
         compoundTag.put("Environment", environmentList);
+        if (lowerNetworkManager != null) {
+            CompoundTag networkTag = lowerNetworkManager.serializeNBT();
+            compoundTag.put("LowerNetworks", networkTag);
+        }
 
         return compoundTag;
     }

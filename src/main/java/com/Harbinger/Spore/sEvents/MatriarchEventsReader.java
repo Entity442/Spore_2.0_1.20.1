@@ -6,6 +6,8 @@ import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.LowerNetworkManager;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.NetworkDecision;
 import com.Harbinger.Spore.Spore;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -35,19 +37,20 @@ import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 @Mod.EventBusSubscriber
 public class MatriarchEventsReader {
     public static final TagKey<EntityType<?>> INFECTED = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("spore:fungus_entities"));
     static int tick = 0;
+    private static final Map<UUID, List<UUID>> environmentDecisions = new HashMap<>();
+    private static final Map<UUID, UUID> entityDecisionMap = new HashMap<>();
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             tick++;
             MatriarchDataStorage.tickTesting();
+            LowerNetworkManager.tickDecision();
             if (tick % 40 == 0){
                 MatriarchDataStorage.tickNeurons();
                 MatriarchDataStorage.tickSynapses();
@@ -62,6 +65,7 @@ public class MatriarchEventsReader {
             MobEffect effect = instance.getEffect();
             if (effect.isBeneficial() && event.getEntity().getType().is(INFECTED)){
                 environment.rewardSupportMobs();
+                rewardEnvironmentDecisions(environment.getUuid(), 0.7f);
             }
             if (!effect.isBeneficial() && Utilities.TARGET_SELECTOR.Test(event.getEntity())){
                 environment.rewardToxicMobs();
@@ -76,9 +80,11 @@ public class MatriarchEventsReader {
                         environment.setEffectIds("spore:toxicity");
                     }
                 }
+                rewardEnvironmentDecisions(environment.getUuid(), 0.6f);
             }
         }
     }
+
     @SubscribeEvent
     public static void ProjectileReader(ProjectileImpactEvent event) {
         Entity living = event.getEntity();
@@ -91,27 +97,37 @@ public class MatriarchEventsReader {
             if (Math.random() < 0.5){
                 environment.setEffectIds("spore:ballistic");
             }
+            rewardEnvironmentDecisions(environment.getUuid(), 0.65f);
         }
     }
+
     @SubscribeEvent
     public static void DamageReader(LivingDamageEvent event) {
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
         if (environment != null){
             Entity attacker = event.getSource().getEntity();
             LivingEntity victim = event.getEntity();
+
             if (event.getSource().is(DamageTypes.ON_FIRE) && Utilities.TARGET_SELECTOR.Test(victim)){
                 environment.rewardFireMobs();
+                rewardEnvironmentDecisions(environment.getUuid(), 0.8f);
             }
+
             if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
-                environment.rewardMob(living,0.15f + (event.getAmount() * 0.05f));
+                float effectiveness = 0.15f + (event.getAmount() * 0.05f);
+                environment.rewardMob(living, effectiveness);
+                rewardMobDecision(living, effectiveness);
+
                 if (wearsArmor(victim)){
                     environment.setEffectIds("spore:grinding");
-                }else if (victim.getArmorValue() > 10){
+                } else if (victim.getArmorValue() > 10){
                     environment.setEffectIds("spore:laceration");
                 }
             }
             if (victim.getType().is(INFECTED)){
-                environment.punishMob(victim,0.1f);
+                float ineffectiveness = 0.1f;
+                environment.punishMob(victim, ineffectiveness);
+                punishMobDecision(victim, ineffectiveness);
                 if (event.getAmount() > 10 && Math.random() < 0.2){
                     environment.setEffectIds("spore:rejuvenation");
                 }
@@ -132,15 +148,25 @@ public class MatriarchEventsReader {
         LivingEntity victim = event.getEntity();
         if (environment != null){
             Entity attacker = event.getSource().getEntity();
-            if (attacker instanceof LivingEntity living && living.getType().is(INFECTED) && Objects.equals(victim.getEncodeId(), environment.getEntityIds())){
-                environment.rewardMob(living,1f);
+            if (attacker instanceof LivingEntity living && living.getType().is(INFECTED) &&
+                    Objects.equals(victim.getEncodeId(), environment.getEntityIds())){
+
+                environment.rewardMob(living, 1f);
+                rewardMobDecision(living, 1f);
+
                 if (Math.random() < 0.2){
                     environment.rewardUnusualMobs();
+                    rewardEnvironmentDecisions(environment.getUuid(), 0.9f);
                 }
                 environment.lowerSampleSize();
+
+                completeEnvironmentDecisions(environment.getUuid(), true, 1f);
             }
+
             if (victim.getType().is(INFECTED)){
-                environment.punishMob(victim,0.5f);
+                float ineffectiveness = 0.5f;
+                environment.punishMob(victim, ineffectiveness);
+                punishMobDecision(victim, ineffectiveness);
             }
         }
     }
@@ -159,6 +185,73 @@ public class MatriarchEventsReader {
         }
 
         return null;
+    }
+    public static void registerEnvironmentDecisions(UUID environmentId, List<UUID> decisionIds) {
+        environmentDecisions.put(environmentId, decisionIds);
+        for (UUID decisionId : decisionIds) {
+            NetworkDecision decision = LowerNetworkManager.getDecision(decisionId);
+            if (decision != null && decision.getEntityId() != null) {
+                entityDecisionMap.put(UUID.randomUUID(), decisionId);
+            }
+        }
+    }
+    public static void registerEntityDecision(UUID entityId, UUID decisionId) {
+        entityDecisionMap.put(entityId, decisionId);
+    }
+    public static void rewardEnvironmentDecisions(UUID environmentId, float effectiveness) {
+        List<UUID> decisionIds = environmentDecisions.get(environmentId);
+        if (decisionIds != null) {
+            for (UUID decisionId : decisionIds) {
+                LowerNetworkManager.rewardDecision(decisionId, effectiveness);
+            }
+        }
+    }
+    public static void punishEnvironmentDecisions(UUID environmentId, float ineffectiveness) {
+        List<UUID> decisionIds = environmentDecisions.get(environmentId);
+        if (decisionIds != null) {
+            for (UUID decisionId : decisionIds) {
+                LowerNetworkManager.punishDecision(decisionId, ineffectiveness);
+            }
+        }
+    }
+    public static void completeEnvironmentDecisions(UUID environmentId, boolean success, float effectiveness) {
+        List<UUID> decisionIds = environmentDecisions.remove(environmentId);
+        if (decisionIds != null) {
+            for (UUID decisionId : decisionIds) {
+                if (success) {
+                    LowerNetworkManager.rewardDecision(decisionId, effectiveness);
+                } else {
+                    LowerNetworkManager.punishDecision(decisionId, effectiveness);
+                }
+            }
+        }
+    }
+
+    public static void rewardMobDecision(LivingEntity mob, float effectiveness) {
+        if (mob == null) return;
+
+        // Find decision for this mob
+        UUID mobId = mob.getUUID();
+        for (Map.Entry<UUID, UUID> entry : entityDecisionMap.entrySet()) {
+            if (entry.getKey().equals(mobId)) {
+                LowerNetworkManager.rewardDecision(entry.getValue(), effectiveness);
+                entityDecisionMap.remove(entry.getKey());
+                break;
+            }
+        }
+    }
+
+    public static void punishMobDecision(LivingEntity mob, float ineffectiveness) {
+        if (mob == null) return;
+
+        UUID mobId = mob.getUUID();
+        for (Map.Entry<UUID, UUID> entry : entityDecisionMap.entrySet()) {
+            if (entry.getKey().equals(mobId)) {
+                LowerNetworkManager.punishDecision(entry.getValue(), ineffectiveness);
+                entityDecisionMap.remove(entry.getKey());
+                break;
+            }
+        }
     }
     @SubscribeEvent
     public static void Command(RegisterCommandsEvent event){
