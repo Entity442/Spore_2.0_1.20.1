@@ -119,8 +119,7 @@ public class MatriarchExperimentingEnvironment {
                         return;
                     }
                     Vec3 vec3 = Utilities.generatePositionAway(living.position(),8);
-                    int amount = (int) (living.getMaxHealth()/10);
-                    amount = Math.min(amount, 6);
+                    int amount = 2 + threatLevel;
                     for (int i = 0;i<amount;i++){
                         String[] mobData = getFinalValues(living);
                         if (mobData != null) {
