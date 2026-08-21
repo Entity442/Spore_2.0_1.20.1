@@ -174,7 +174,6 @@ public class MatriarchExperimentingEnvironment {
 
         for (String[] strings : values){
             if (strings.length < 3){
-                System.err.println("Error in creating Matriarch Synapse: strings.length < 3");
                 return;
             }
             boolean regular = true;
@@ -202,6 +201,7 @@ public class MatriarchExperimentingEnvironment {
         neocortexSynapse.setEffectiveOrganoids(EffectiveOrganoids);
         neocortexSynapse.setEffectiveMobs(EffectiveMobs);
         neocortexSynapse.setEffectiveAttributes(effectIds);
+        neocortexSynapse.setDangerLevel(threatLevel);
         MatriarchDataStorage.InstallSynapse(getDimension(),neocortexSynapse);
     }
 
