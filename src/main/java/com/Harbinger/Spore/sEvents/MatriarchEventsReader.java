@@ -135,7 +135,9 @@ public class MatriarchEventsReader {
             Entity attacker = event.getSource().getEntity();
             if (attacker instanceof LivingEntity living && living.getType().is(INFECTED) && Objects.equals(victim.getEncodeId(), environment.getEntityIds())){
                 environment.rewardMob(living,0.2f);
-                environment.rewardUnusualMobs();
+                if (Math.random() < 0.2){
+                    environment.rewardUnusualMobs();
+                }
                 environment.lowerSampleSize();
             }
             if (victim.getType().is(INFECTED)){
@@ -183,6 +185,10 @@ public class MatriarchEventsReader {
                             }
                             player.displayClientMessage(Component.literal("____________"),false);
                             for(String s : neuron.getEffectiveOrganoids()){
+                                player.displayClientMessage(Component.literal(s),false);
+                            }
+                            player.displayClientMessage(Component.literal("____________"),false);
+                            for(String s : neuron.getEffectiveAttributes()){
                                 player.displayClientMessage(Component.literal(s),false);
                             }
                         }
