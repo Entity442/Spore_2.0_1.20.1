@@ -158,8 +158,6 @@ public class MatriarchExperimentingEnvironment {
             return;
         }
 
-        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(level);
-
         int reward = rewardMap.size();
         List<String[]> values = getBestMobs(Math.min(reward, 6));
         List<String> EffectiveMobs = new ArrayList<>();
@@ -256,8 +254,7 @@ public class MatriarchExperimentingEnvironment {
 
         double rand = Math.random();
         if (rand < 0.25f) {
-            String[] variant = category[randomSource.nextInt(category.length)];
-            return variant;
+            return category[randomSource.nextInt(category.length)];
         } else if (rand < 0.5f) {
             return getRandomMobInBothCategories(getMainCategory(), supportMobs);
         } else if (rand < 0.75f) {
@@ -285,7 +282,12 @@ public class MatriarchExperimentingEnvironment {
         mobsSummoned++;
         String id = ids[0];
         ResourceLocation location = new ResourceLocation(id);
-        int var = Integer.parseUnsignedInt(ids[1]);
+        int var;
+        try {
+            var = Integer.parseInt(ids[1]);
+        }catch (NumberFormatException e) {
+            var = -1;
+        }
         ServerLevel serverLevel = getDimension();
 
         if (serverLevel == null) {
@@ -299,7 +301,7 @@ public class MatriarchExperimentingEnvironment {
                 return;
             }
             summoned.setPos(pos.x, pos.y, pos.z);
-            if (summoned instanceof VariantKeeper keeper){
+            if (var != -1 && summoned instanceof VariantKeeper keeper){
                 keeper.setVariant(var);
             }
             if (summoned instanceof Mob mob){
