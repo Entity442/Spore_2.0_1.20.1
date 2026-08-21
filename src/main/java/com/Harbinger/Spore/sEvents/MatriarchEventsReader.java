@@ -129,9 +129,6 @@ public class MatriarchEventsReader {
                 .executes(arguments -> {
                     Entity entity = arguments.getSource().getEntity();
                     if (entity instanceof Player player){
-                        player.displayClientMessage(Component.literal("........................................"),false);
-                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getNeurologicRequests().size()+" Neurons"),false);
-                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getSynapticRequests().size()+" Synapses"),false);
                         for(NeocortexNeuron neuron : MatriarchDataStorage.getNeurologicRequests()){
                             player.displayClientMessage(Component.literal("U"),false);
                             player.displayClientMessage(Component.literal(neuron.getUuid().toString()),false);
@@ -152,6 +149,10 @@ public class MatriarchEventsReader {
                                 player.displayClientMessage(Component.literal(s),false);
                             }
                         }
+                        player.displayClientMessage(Component.literal("........................................"),false);
+                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getNeurologicRequests().size()+" Neurons"),false);
+                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getSynapticRequests().size()+" Synapses"),false);
+
                     }
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
