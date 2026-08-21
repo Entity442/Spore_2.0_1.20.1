@@ -1,6 +1,5 @@
 package com.Harbinger.Spore.sEvents;
 
-import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
@@ -22,7 +21,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
@@ -37,7 +35,6 @@ import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -106,7 +103,7 @@ public class MatriarchEventsReader {
                 environment.rewardFireMobs();
             }
             if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
-                environment.rewardMob(living,0.15f);
+                environment.rewardMob(living,0.15f + (event.getAmount() * 0.05f));
                 if (wearsArmor(victim)){
                     environment.setEffectIds("spore:grinding");
                 }else if (victim.getArmorValue() > 10){
@@ -136,14 +133,14 @@ public class MatriarchEventsReader {
         if (environment != null){
             Entity attacker = event.getSource().getEntity();
             if (attacker instanceof LivingEntity living && living.getType().is(INFECTED) && Objects.equals(victim.getEncodeId(), environment.getEntityIds())){
-                environment.rewardMob(living,0.2f);
+                environment.rewardMob(living,1f);
                 if (Math.random() < 0.2){
                     environment.rewardUnusualMobs();
                 }
                 environment.lowerSampleSize();
             }
             if (victim.getType().is(INFECTED)){
-                environment.punishMob(victim,0.4f);
+                environment.punishMob(victim,0.5f);
             }
         }
     }
