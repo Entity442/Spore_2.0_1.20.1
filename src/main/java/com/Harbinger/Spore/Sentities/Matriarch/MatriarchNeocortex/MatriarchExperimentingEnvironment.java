@@ -101,9 +101,6 @@ public class MatriarchExperimentingEnvironment {
 
     public void tick(){
         tick++;
-        if (tick % 40 == 0){
-            getDimension().playLocalSound(blockPos, Ssounds.SURGERY.get(), SoundSource.BLOCKS,1f,1f,true);
-        }
         if (tick % 200 == 0){
             List<LivingEntity> entities = getEntitiesInAABB();
             if (entities.isEmpty()){
@@ -297,18 +294,16 @@ public class MatriarchExperimentingEnvironment {
         EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(location);
         if (type != null){
             Entity summoned = type.create(serverLevel);
-            if (summoned == null){
+            if (!(summoned instanceof Mob mob)){
                 return;
             }
-            summoned.setPos(pos.x, pos.y, pos.z);
-            if (var != -1 && summoned instanceof VariantKeeper keeper){
+            mob.randomTeleport(pos.x, pos.y, pos.z,false);
+            if (var != -1 && mob instanceof VariantKeeper keeper){
                 keeper.setVariant(var);
             }
-            if (summoned instanceof Mob mob){
-                mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()),
-                        MobSpawnType.REINFORCEMENT, null, null);
-            }
-            serverLevel.addFreshEntity(summoned);
+            mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()),
+                    MobSpawnType.REINFORCEMENT, null, null);
+            serverLevel.addFreshEntity(mob);
             rewardMap.put(ids, 0f);
         }
     }
@@ -329,7 +324,7 @@ public class MatriarchExperimentingEnvironment {
         }
         for (String[] strings : collection){
             if (strings.length < 2) continue;
-            int variant = Integer.parseUnsignedInt(strings[1]);
+            int variant = Integer.parseInt(strings[1]);
             if (strings[0].equals(id) && var == variant){
                 return strings;
             }

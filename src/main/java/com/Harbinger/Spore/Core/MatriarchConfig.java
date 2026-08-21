@@ -67,7 +67,7 @@ public class MatriarchConfig {
             this.support_buffs = builder.defineList("Support units",
                     Lists.newArrayList("spore:braurei|0|4","spore:inf_witch|-1|3","spore:inebriater|-1|5" ,"spore:howler|0|6"), o -> o instanceof String);
             this.support_debuffs = builder.defineList("Debuffs units",
-                    Lists.newArrayList("spore:braurei|1|4","spore:inf_diseased_villager|-1|2","spore:griefer|1|4","spore:griefer|2|3","spore:griefer|3|3"
+                    Lists.newArrayList("spore:braurei|1|4","spore:inf_witch|-1|3","spore:inf_diseased_villager|-1|2","spore:griefer|1|4","spore:griefer|2|3","spore:griefer|3|3"
                             ,"spore:braiomil|-1|3","spore:biobloob|-1|8","spore:gargoyle|1|6","spore:gargoyle|4|7","spore:volatile|-1|8"
                             ,"spore:thorn|1|6","spore:brot|-1|8","spore:reaper|-1|8","spore:plagued|-1|7","spore:mephitic|-1|4","spore:howler|0|6","spore:howler|1|7"
                             ,"spore:howler|2|7","spore:howler|3|5","spore:howler|4|6","spore:busser|3|7","spore:gastgaber|-1|6"), o -> o instanceof String);
