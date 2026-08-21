@@ -40,6 +40,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 @Mod.EventBusSubscriber
 public class MatriarchEventsReader {
@@ -129,12 +130,13 @@ public class MatriarchEventsReader {
     @SubscribeEvent
     public static void DeathReader(LivingDeathEvent event) {
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
+        LivingEntity victim = event.getEntity();
         if (environment != null){
             Entity attacker = event.getSource().getEntity();
-            LivingEntity victim = event.getEntity();
-            if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
+            if (attacker instanceof LivingEntity living && living.getType().is(INFECTED) && Objects.equals(victim.getEncodeId(), environment.getEntityIds())){
                 environment.rewardMob(living,0.2f);
                 environment.rewardUnusualMobs();
+                environment.lowerSampleSize();
             }
             if (victim.getType().is(INFECTED)){
                 environment.punishMob(victim,0.4f);

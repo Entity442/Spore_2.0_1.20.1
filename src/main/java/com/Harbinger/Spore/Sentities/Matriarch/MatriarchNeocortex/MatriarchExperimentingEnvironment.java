@@ -103,6 +103,9 @@ public class MatriarchExperimentingEnvironment {
     public void setEffectIds(String string){
         effectIds.add(string);
     }
+    public void lowerSampleSize(){
+        sampleSize--;
+    }
 
     public List<String> getEffectIds(){
         return effectIds;
@@ -112,10 +115,8 @@ public class MatriarchExperimentingEnvironment {
         if (tick % 200 == 0){
             List<LivingEntity> entities = getEntitiesInAABB();
             if (entities.isEmpty()){
-                if (sampleSize > 1){
+                if (sampleSize-- <= 0){
                     finishTesting();
-                }else {
-                    shouldDie = true;
                 }
             }else {
                 for (LivingEntity living : entities){
