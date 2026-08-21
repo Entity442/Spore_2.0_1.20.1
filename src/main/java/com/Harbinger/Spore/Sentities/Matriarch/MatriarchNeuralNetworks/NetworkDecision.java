@@ -18,7 +18,6 @@ public class NetworkDecision {
     private final UUID secondaryNeuronId;
     private final int primaryPriority;
     private final int secondaryPriority;
-    private final long timestamp;
     private String[] selectedData;
     private boolean successful = false;
     private float effectiveness = 0.0f;
@@ -28,7 +27,7 @@ public class NetworkDecision {
     public NetworkDecision(UUID decisionId, LowerNeuralNetwork.NetworkType type, float output,
                           float[] activationPattern, UUID synapseId, String entityId,
                           UUID primaryNeuronId, UUID secondaryNeuronId,
-                          int primaryPriority, int secondaryPriority, long timestamp) {
+                          int primaryPriority, int secondaryPriority) {
         this.decisionId = decisionId;
         this.type = type;
         this.output = output;
@@ -39,7 +38,6 @@ public class NetworkDecision {
         this.secondaryNeuronId = secondaryNeuronId;
         this.primaryPriority = primaryPriority;
         this.secondaryPriority = secondaryPriority;
-        this.timestamp = timestamp;
     }
     public UUID getUUID(){
         return decisionId;
@@ -72,7 +70,6 @@ public class NetworkDecision {
     public UUID getSecondaryNeuronId() { return secondaryNeuronId; }
     public int getPrimaryPriority() { return primaryPriority; }
     public int getSecondaryPriority() { return secondaryPriority; }
-    public long getTimestamp() { return timestamp; }
     public String[] getSelectedData() { return selectedData; }
     public boolean isSuccessful() { return successful; }
     public float getEffectiveness() { return effectiveness; }
@@ -95,7 +92,6 @@ public class NetworkDecision {
         
         tag.putInt("PrimaryPriority", primaryPriority);
         tag.putInt("SecondaryPriority", secondaryPriority);
-        tag.putLong("Timestamp", timestamp);
         tag.putBoolean("Successful", successful);
         tag.putFloat("Effectiveness", effectiveness);
         tag.putBoolean("Resolved", resolved);
@@ -131,12 +127,11 @@ public class NetworkDecision {
         UUID secondaryNeuronId = tag.contains("SecondaryNeuronId") ? tag.getUUID("SecondaryNeuronId") : null;
         int primaryPriority = tag.getInt("PrimaryPriority");
         int secondaryPriority = tag.getInt("SecondaryPriority");
-        long timestamp = tag.getLong("Timestamp");
         
         NetworkDecision decision = new NetworkDecision(
             decisionId, type, output, new float[16],
             synapseId, entityId, primaryNeuronId, secondaryNeuronId,
-            primaryPriority, secondaryPriority, timestamp
+            primaryPriority, secondaryPriority
         );
         
         // Load activation pattern

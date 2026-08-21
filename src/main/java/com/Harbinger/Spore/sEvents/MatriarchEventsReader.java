@@ -291,27 +291,7 @@ public class MatriarchEventsReader {
                     }
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
-        event.getDispatcher().register(Commands.literal(Spore.MODID+":create_test_area")
-                .executes(arguments -> {
-                    ServerLevel world = arguments.getSource().getLevel();
-                    Entity entity = arguments.getSource().getEntity();
-                    if (entity == null)
-                        entity = FakePlayerFactory.getMinecraft(world);
-                    if (!(entity instanceof Player player)){
-                        return 1;
-                    }
-                    RandomSource randomSource = RandomSource.create();
-                    List<Entity> entityList = world.getEntities(entity,entity.getBoundingBox().inflate(3));
-                    if (entityList.isEmpty()){
-                        player.displayClientMessage(Component.literal("Error in finding nearby mobs"),false);
-                        return 1;
-                    }
-                    Entity e = entityList.get(randomSource.nextInt(entityList.size()));
-                    MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(world);
-                    dataStorage.addNewExperimentArea(new MatriarchExperimentingEnvironment(world.dimension(),e.getOnPos(),e.getEncodeId()));
-                    player.displayClientMessage(Component.literal("Creating testing Area "),false);
-                    return 1;
-                }).requires(s -> s.hasPermission(1)));
+
         event.getDispatcher().register(Commands.literal(Spore.MODID+":lobotomize")
                 .executes(arguments -> {
                     MatriarchDataStorage.clearData();

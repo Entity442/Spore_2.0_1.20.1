@@ -56,7 +56,7 @@ public class LowerNetworkManager {
         return network;
     }
 
-    public NeocortexSynapse findSynapseByEntity(String entityId) {
+    public static NeocortexSynapse findSynapseByEntity(String entityId) {
         Collection<NeocortexNeuron> neurons = MatriarchDataStorage.getNeurologicRequests();
         for (NeocortexNeuron neuron : neurons) {
             for (int i = 0; i < 4; i++) {
@@ -69,7 +69,7 @@ public class LowerNetworkManager {
         return null;
     }
 
-    public NetworkDecision processEntity(String entityId, LowerNeuralNetwork.NetworkType type) {
+    public static NetworkDecision processEntity(String entityId, LowerNeuralNetwork.NetworkType type) {
         NeocortexSynapse synapse = findSynapseByEntity(entityId);
         if (synapse == null) {
             return null;
@@ -78,7 +78,7 @@ public class LowerNetworkManager {
         return processSynapse(synapse, entityId, type);
     }
 
-    public NetworkDecision processSynapse(NeocortexSynapse synapse, String entityId, 
+    public static NetworkDecision processSynapse(NeocortexSynapse synapse, String entityId,
                                          LowerNeuralNetwork.NetworkType type) {
         if (synapse == null) {
             return null;

@@ -7,6 +7,7 @@ import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Knight;
+import com.Harbinger.Spore.Sentities.VariantKeeper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -33,6 +34,7 @@ import java.util.List;
 public class Verwa extends Organoid {
     public static final EntityDataAccessor<String> STORED_MOB = SynchedEntityData.defineId(Verwa.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> TIMER = SynchedEntityData.defineId(Verwa.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STORED_VAR = SynchedEntityData.defineId(Verwa.class, EntityDataSerializers.INT);
     public AnimationState burst = new AnimationState();
     private int burstTimeout = 0;
     public Verwa(EntityType<? extends PathfinderMob> type, Level level) {
@@ -44,6 +46,10 @@ public class Verwa extends Organoid {
         super.addAdditionalSaveData(tag);
         tag.putInt("timer",entityData.get(TIMER));
         tag.putString("stored_mob",entityData.get(STORED_MOB));
+        tag.putInt("stored_var",entityData.get(STORED_VAR));
+    }
+    public void setStoredVar(int i){
+        entityData.set(STORED_VAR,i);
     }
 
     @Override
@@ -51,19 +57,25 @@ public class Verwa extends Organoid {
         super.readAdditionalSaveData(tag);
         entityData.set(TIMER, tag.getInt("timer"));
         entityData.set(STORED_MOB, tag.getString("stored_mob"));
+        entityData.set(STORED_VAR, tag.getInt("stored_var"));
     }
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(TIMER,0);
         this.entityData.define(STORED_MOB,"spore:knight");
+        this.entityData.define(STORED_VAR,-1);
     }
 
     public Entity getStoredEntity(){
         ResourceLocation location = new ResourceLocation(this.entityData.get(STORED_MOB));
         EntityType<?> entityType = ForgeRegistries.ENTITY_TYPES.getValue(location);
         if (entityType != null){
-            return entityType.create(this.level());
+            Entity entity = entityType.create(this.level());
+            if (entity instanceof VariantKeeper keeper){
+                keeper.setVariant(entityData.get(STORED_VAR));
+            }
+            return entity;
         }
         return new Knight(Sentities.KNIGHT.get(),this.level());
     }

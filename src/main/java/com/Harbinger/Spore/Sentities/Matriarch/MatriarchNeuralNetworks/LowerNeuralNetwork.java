@@ -99,8 +99,7 @@ public class LowerNeuralNetwork {
                 primaryNeuron != null ? primaryNeuron.getUuid() : null,
                 secondaryNeuron != null ? secondaryNeuron.getUuid() : null,
                 primaryNeuron != null ? primaryNeuron.getPriority() : 0,
-                secondaryNeuron != null ? secondaryNeuron.getPriority() : 0,
-                System.currentTimeMillis()
+                secondaryNeuron != null ? secondaryNeuron.getPriority() : 0
         );
 
         decision.setSelectedData(selectBasedOnOutput(output, synapseId));

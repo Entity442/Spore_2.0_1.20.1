@@ -121,6 +121,13 @@ public class MatriarchDataStorage extends SavedData {
         }
         return false;
     }
+    public boolean isTestingAreaAround(String val){
+        Collection<MatriarchExperimentingEnvironment> environments = getExperimentingEnvironmentMap();
+        for (MatriarchExperimentingEnvironment environment : environments){
+            return environment.getEntityIds().equals(val);
+        }
+        return false;
+    }
 
     public static void InstallSynapse(ServerLevel serverLevel, NeocortexSynapse synapse) {
         Collection<NeocortexNeuron> neuronCollection = getNeurologicRequests();
