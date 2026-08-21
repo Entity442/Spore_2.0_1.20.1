@@ -135,7 +135,6 @@ public class MatriarchEventsReader {
             if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
                 environment.rewardMob(living,0.2f);
                 environment.rewardUnusualMobs();
-                environment.finishTesting();
             }
             if (victim.getType().is(INFECTED)){
                 environment.punishMob(victim,0.4f);

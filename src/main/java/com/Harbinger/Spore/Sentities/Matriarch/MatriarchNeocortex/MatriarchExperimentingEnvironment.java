@@ -47,6 +47,7 @@ public class MatriarchExperimentingEnvironment {
     private int threatLevel = 0;
     private int tick;
     private boolean shouldDie = false;
+    private int sampleSize = 0;
 
     public MatriarchExperimentingEnvironment(net.minecraft.resources.ResourceKey<Level> dimension,
                                              BlockPos blockPos, String entityIds, UUID uuid) {
@@ -86,6 +87,7 @@ public class MatriarchExperimentingEnvironment {
         debuffMobs = unpackData(MatriarchConfig.SERVER.support_debuffs.get());
         fireUsers = unpackData(MatriarchConfig.SERVER.fire_users.get());
         unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
+        sampleSize = getEntitiesInAABB().size();
     }
 
     public ServerLevel getDimension() {
@@ -101,6 +103,7 @@ public class MatriarchExperimentingEnvironment {
     public void setEffectIds(String string){
         effectIds.add(string);
     }
+
     public List<String> getEffectIds(){
         return effectIds;
     }
@@ -109,7 +112,11 @@ public class MatriarchExperimentingEnvironment {
         if (tick % 200 == 0){
             List<LivingEntity> entities = getEntitiesInAABB();
             if (entities.isEmpty()){
-                shouldDie = true;
+                if (sampleSize > 1){
+                    finishTesting();
+                }else {
+                    shouldDie = true;
+                }
             }else {
                 for (LivingEntity living : entities){
                     if (!living.isAlive()){
@@ -434,6 +441,7 @@ public class MatriarchExperimentingEnvironment {
         tag.putInt("TotalExperiments", totalExperiments);
         tag.putInt("Threat", threatLevel);
         tag.putBoolean("ShouldDie", shouldDie);
+        tag.putInt("Sample",sampleSize);
 
         ListTag rewardList = new ListTag();
         for (Map.Entry<String[], Float> entry : rewardMap.entrySet()) {
@@ -488,6 +496,7 @@ public class MatriarchExperimentingEnvironment {
         }
         environment.threatLevel = threat;
         environment.setShouldDie(shouldDie);
+        environment.sampleSize = tag.getInt("Sample");
         return environment;
     }
 }
