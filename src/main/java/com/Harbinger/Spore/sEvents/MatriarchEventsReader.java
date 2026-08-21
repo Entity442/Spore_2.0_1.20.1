@@ -37,7 +37,7 @@ import java.util.List;
 
 @Mod.EventBusSubscriber
 public class MatriarchEventsReader {
-    public static final TagKey<EntityType<?>> INFECTED = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(Spore.MODID,"fungus_entities"));
+    public static final TagKey<EntityType<?>> INFECTED = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("spore:fungus_entities"));
     static int tick = 0;
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
