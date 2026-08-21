@@ -61,7 +61,7 @@ public class MatriarchConfig {
                     Lists.newArrayList("spore:scavenger|-1|4","spore:busser|0|7","spore:busser|1|8","spore:busser|2|6","spore:busser|3|7","spore:busser|4|7"
                             ,"spore:gargoyle|0|5","spore:gargoyle|1|6","spore:gargoyle|2|7","spore:gargoyle|3|6","spore:gargoyle|4|7"), o -> o instanceof String);
             this.organoids = builder.defineList("Organoid units",
-                    Lists.newArrayList("spore:vigil|0|2","spore:vigil|1|3","spore:vigil|2|2","spore:vigil|3|2","spore:delusioner|0|5","spore:delusioner|1|8"
+                    Lists.newArrayList("spore:delusioner|0|5","spore:delusioner|1|8"
                             ,"spore:umarmed|0|1","spore:umarmed|1|2","spore:umarmed|2|2","spore:umarmed|3|2","spore:usurper|0|4","spore:usurper|1|4","spore:usurper|2|4"
                             ,"spore:braurei|0|4","spore:braurei|1|4"), o -> o instanceof String);
             this.support_buffs = builder.defineList("Support units",

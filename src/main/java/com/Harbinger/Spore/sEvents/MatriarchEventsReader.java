@@ -68,14 +68,16 @@ public class MatriarchEventsReader {
             }
             if (!effect.isBeneficial() && Utilities.TARGET_SELECTOR.Test(event.getEntity())){
                 environment.rewardToxicMobs();
-                if (effect.equals(Seffects.CORROSION.get())){
-                    environment.setEffectIds("spore:corrosives");
-                }
-                if (effect.equals(Seffects.MARKER.get())){
-                    environment.setEffectIds("spore:localization");
-                }
-                if (effect.equals(MobEffects.POISON)){
-                    environment.setEffectIds("spore:toxicity");
+                if (Math.random() < 0.2){
+                    if (effect.equals(Seffects.CORROSION.get())){
+                        environment.setEffectIds("spore:corrosives");
+                    }
+                    if (effect.equals(Seffects.MARKER.get())){
+                        environment.setEffectIds("spore:localization");
+                    }
+                    if (effect.equals(MobEffects.POISON)){
+                        environment.setEffectIds("spore:toxicity");
+                    }
                 }
             }
         }

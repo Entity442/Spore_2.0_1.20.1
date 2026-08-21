@@ -314,8 +314,8 @@ public class MatriarchExperimentingEnvironment {
             if (!(summoned instanceof Mob mob)){
                 return;
             }
-            mob.moveTo(pos.x, pos.y, pos.z);
-            mob.randomTeleport(pos.x, pos.y, pos.z,false);
+            mob.moveTo(pos.x, pos.y+2, pos.z);
+            mob.randomTeleport(pos.x, pos.y+2, pos.z,false);
             if (var != -1 && mob instanceof VariantKeeper keeper){
                 keeper.setVariant(var);
             }
