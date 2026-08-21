@@ -5,6 +5,7 @@ import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
+import com.Harbinger.Spore.sEvents.MatriarchEventsReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -110,6 +111,9 @@ public class MatriarchExperimentingEnvironment {
                     if (!living.isAlive()){
                         return;
                     }
+                    if (noInfected(living)){
+                        return;
+                    }
                     Vec3 vec3 = Utilities.generatePositionAway(living.position(),8);
                     int amount = (int) (living.getMaxHealth()/10);
                     amount = Math.min(amount, 6);
@@ -123,6 +127,11 @@ public class MatriarchExperimentingEnvironment {
                 threatLevel++;
             }
         }
+    }
+    public boolean noInfected(LivingEntity living){
+        AABB aabb1 = living.getBoundingBox().inflate(6,1,6);
+        List<Entity> entities = getDimension().getEntities(living,aabb1,entity -> {return entity.getType().is(MatriarchEventsReader.INFECTED);});
+        return entities.isEmpty();
     }
 
     public List<LivingEntity> getEntitiesInAABB() {
@@ -244,7 +253,6 @@ public class MatriarchExperimentingEnvironment {
             return getRandomMobInBothCategories(category, flyingMobs);
         }
 
-        // ✅ Fixed: Handle null returns
         if (threatLevel > 2 && Math.random() < 0.15 && unusualUsers.length > 0){
             return unusualUsers[randomSource.nextInt(unusualUsers.length)];
         }
@@ -297,6 +305,7 @@ public class MatriarchExperimentingEnvironment {
             if (!(summoned instanceof Mob mob)){
                 return;
             }
+            mob.moveTo(pos.x, pos.y, pos.z);
             mob.randomTeleport(pos.x, pos.y, pos.z,false);
             if (var != -1 && mob instanceof VariantKeeper keeper){
                 keeper.setVariant(var);
