@@ -278,10 +278,7 @@ public class MatriarchExperimentingEnvironment {
         if (threatLevel <= 0){
             return basicMobs;
         }
-        if (threatLevel == 1){
-            return evolvedMobs;
-        }
-        return extremeMobs;
+        return Math.random() < 0.1 * threatLevel ? extremeMobs : evolvedMobs;
     }
 
     protected void summonMob(String[] ids, Vec3 pos){
