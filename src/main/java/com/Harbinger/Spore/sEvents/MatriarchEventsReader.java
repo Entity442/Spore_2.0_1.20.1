@@ -1,6 +1,7 @@
 package com.Harbinger.Spore.sEvents;
 
 import com.Harbinger.Spore.Core.Seffects;
+import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
@@ -8,7 +9,9 @@ import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExper
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.LowerNetworkManager;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.LowerNeuralNetwork;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.NetworkDecision;
+import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.Spore;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -33,6 +36,7 @@ import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
@@ -188,18 +192,7 @@ public class MatriarchEventsReader {
 
         return null;
     }
-    public static void registerEnvironmentDecisions(UUID environmentId, List<UUID> decisionIds) {
-        environmentDecisions.put(environmentId, decisionIds);
-        for (UUID decisionId : decisionIds) {
-            NetworkDecision decision = LowerNetworkManager.getDecision(decisionId);
-            if (decision != null && decision.getEntityId() != null) {
-                entityDecisionMap.put(UUID.randomUUID(), decisionId);
-            }
-        }
-    }
-    public static void registerEntityDecision(UUID entityId, UUID decisionId) {
-        entityDecisionMap.put(entityId, decisionId);
-    }
+
     public static void rewardEnvironmentDecisions(UUID environmentId, float effectiveness) {
         List<UUID> decisionIds = environmentDecisions.get(environmentId);
         if (decisionIds != null) {
@@ -208,14 +201,7 @@ public class MatriarchEventsReader {
             }
         }
     }
-    public static void punishEnvironmentDecisions(UUID environmentId, float ineffectiveness) {
-        List<UUID> decisionIds = environmentDecisions.get(environmentId);
-        if (decisionIds != null) {
-            for (UUID decisionId : decisionIds) {
-                LowerNetworkManager.punishDecision(decisionId, ineffectiveness);
-            }
-        }
-    }
+
     public static void completeEnvironmentDecisions(UUID environmentId, boolean success, float effectiveness) {
         List<UUID> decisionIds = environmentDecisions.remove(environmentId);
         if (decisionIds != null) {
@@ -310,6 +296,61 @@ public class MatriarchEventsReader {
                     for (Matriarch matriarch : matriarches){
                         player.displayClientMessage(Component.literal("........................................"),false);
                         player.displayClientMessage(Component.literal("Targets "+matriarch.getTarget()),false);
+                    }
+                    return 1;
+                }).requires(s -> s.hasPermission(1)));
+        event.getDispatcher().register(Commands.literal(Spore.MODID+":learn")
+                .executes(arguments -> {
+                    Entity entity = arguments.getSource().getEntity();
+                    if (!(entity instanceof Player player)){
+                        return 1;
+                    }
+                    Level level = entity.level();
+                    if (level instanceof ServerLevel serverLevel){
+                        List<LivingEntity> matriarches = serverLevel.getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(32));
+                        if (matriarches.isEmpty()){
+                            player.displayClientMessage(Component.literal("No Entities "),false);
+                        }else {
+                            for (LivingEntity living : matriarches){
+                                if (Utilities.TARGET_SELECTOR.Test(living)){
+                                    MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
+                                    if (dataStorage.isDataForMobRecorded(living.getEncodeId(),null)){
+                                        NetworkDecision decision = LowerNetworkManager.processEntity(living.getEncodeId(), LowerNeuralNetwork.NetworkType.MOB);
+                                        if (decision == null){
+                                            player.displayClientMessage(Component.literal("Decision was NULL "),false);
+                                        }else {
+                                            NeocortexSynapse synapse = MatriarchDataStorage.getSynapse(decision.getSynapseId());
+                                            player.displayClientMessage(Component.literal("Loaded Synapse "+synapse.getUuid()),false);
+                                            int amountOfMobs = synapse.getHordeSize();
+                                            player.displayClientMessage(Component.literal("Horde Size "+amountOfMobs),false);
+                                            for (int e = 0;e<player.getRandom().nextInt(amountOfMobs);e++){
+                                                String[] mobs = decision.getSelectedData();
+                                                BlockPos blockPos = living.blockPosition();
+                                                if (blockPos.equals(BlockPos.ZERO)) {
+                                                    player.displayClientMessage(Component.literal("Position was NULL "),false);
+                                                    return 1;
+                                                }
+                                                int i = Integer.parseInt(mobs[1]);
+                                                Verwa verwa = new Verwa(Sentities.VERVA.get(), serverLevel);
+                                                verwa.setStoredMob(mobs[0]);
+                                                verwa.setStoredVar(i);
+                                                verwa.randomTeleport(blockPos.getX(), blockPos.getY(), blockPos.getZ(),false);
+                                                serverLevel.addFreshEntity(verwa);
+                                            }
+                                        }
+                                    }else {
+                                        if (dataStorage.isTestingAreaAround(living.getEncodeId())){
+                                            player.displayClientMessage(Component.literal("Test running"),false);
+                                        }else {
+                                            MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment(serverLevel.dimension(),living.blockPosition(),living.getEncodeId());
+                                            player.displayClientMessage(Component.literal("Data missing starting test "),false);
+                                            dataStorage.addNewExperimentArea(environment);
+                                        }
+                                    }
+                                    break;
+                                }
+                            }
+                        }
                     }
                     return 1;
                 }).requires(s -> s.hasPermission(1)));

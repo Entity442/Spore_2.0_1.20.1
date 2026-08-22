@@ -201,10 +201,6 @@ public class MatriarchExperimentingEnvironment {
             hordeSize = Math.abs(totalExperiments / mobsSummoned);
             hordeSize = Math.max(1, Math.min(7, hordeSize));
         }
-        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(level);
-        if (dataStorage.isDataForMobRecorded(entityIds,null)){
-            return;
-        }
 
         NeocortexSynapse neocortexSynapse = new NeocortexSynapse(
                 Math.abs(hordeSize),
