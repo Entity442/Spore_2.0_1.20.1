@@ -299,60 +299,175 @@ public class MatriarchEventsReader {
                     }
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
-        event.getDispatcher().register(Commands.literal(Spore.MODID+":learn")
+        event.getDispatcher().register(Commands.literal(Spore.MODID + ":learn")
                 .executes(arguments -> {
                     Entity entity = arguments.getSource().getEntity();
-                    if (!(entity instanceof Player player)){
+                    if (!(entity instanceof Player player)) {
                         return 1;
                     }
+
                     Level level = entity.level();
-                    if (level instanceof ServerLevel serverLevel){
-                        List<LivingEntity> matriarches = serverLevel.getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(32));
-                        if (matriarches.isEmpty()){
-                            player.displayClientMessage(Component.literal("No Entities "),false);
-                        }else {
-                            for (LivingEntity living : matriarches){
-                                if (Utilities.TARGET_SELECTOR.Test(living)){
-                                    MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
-                                    if (dataStorage.isDataForMobRecorded(living.getEncodeId(),null)){
-                                        NetworkDecision decision = LowerNetworkManager.processEntity(living.getEncodeId(), LowerNeuralNetwork.NetworkType.MOB);
-                                        if (decision == null){
-                                            player.displayClientMessage(Component.literal("Decision was NULL "),false);
-                                        }else {
-                                            NeocortexSynapse synapse = MatriarchDataStorage.getSynapse(decision.getSynapseId());
-                                            player.displayClientMessage(Component.literal("Loaded Synapse "+synapse.getUuid()),false);
-                                            int amountOfMobs = synapse.getHordeSize();
-                                            player.displayClientMessage(Component.literal("Horde Size "+amountOfMobs),false);
-                                            for (int e = 0;e<player.getRandom().nextInt(amountOfMobs);e++){
-                                                String[] mobs = decision.getSelectedData();
-                                                BlockPos blockPos = living.blockPosition();
-                                                if (blockPos.equals(BlockPos.ZERO)) {
-                                                    player.displayClientMessage(Component.literal("Position was NULL "),false);
-                                                    return 1;
-                                                }
-                                                int i = Integer.parseInt(mobs[1]);
-                                                Verwa verwa = new Verwa(Sentities.VERVA.get(), serverLevel);
-                                                verwa.setStoredMob(mobs[0]);
-                                                verwa.setStoredVar(i);
-                                                verwa.randomTeleport(blockPos.getX(), blockPos.getY(), blockPos.getZ(),false);
-                                                serverLevel.addFreshEntity(verwa);
-                                            }
-                                        }
-                                    }else {
-                                        if (dataStorage.isTestingAreaAround(living.getEncodeId())){
-                                            player.displayClientMessage(Component.literal("Test running"),false);
-                                        }else {
-                                            MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment(serverLevel.dimension(),living.blockPosition(),living.getEncodeId());
-                                            player.displayClientMessage(Component.literal("Data missing starting test "),false);
-                                            dataStorage.addNewExperimentArea(environment);
-                                        }
-                                    }
-                                    break;
+                    if (!(level instanceof ServerLevel serverLevel)) {
+                        return 1;
+                    }
+
+                    // Find nearby Matriarchs
+                    List<LivingEntity> matriarches = serverLevel.getEntitiesOfClass(
+                            LivingEntity.class,
+                            player.getBoundingBox().inflate(32)
+                    );
+
+                    if (matriarches.isEmpty()) {
+                        player.displayClientMessage(Component.literal("§cNo Matriarchs found within 32 blocks!"), false);
+                        return 1;
+                    }
+
+                    MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
+                    boolean foundMatriarch = false;
+
+                    for (LivingEntity living : matriarches) {
+                        if (!Utilities.TARGET_SELECTOR.Test(living)) {
+                            continue;
+                        }
+
+                        foundMatriarch = true;
+                        String entityId = living.getEncodeId();
+
+                        if (entityId == null || entityId.isEmpty()) {
+                            player.displayClientMessage(Component.literal("§cInvalid entity ID!"), false);
+                            continue;
+                        }
+
+                        // Check if data exists for this entity
+                        if (dataStorage.isDataForMobRecorded(entityId, null)) {
+                            // ✅ Process the entity through the lower network
+                            NetworkDecision decision = LowerNetworkManager.processEntity(
+                                    entityId,
+                                    LowerNeuralNetwork.NetworkType.MOB
+                            );
+
+                            if (decision == null) {
+                                player.displayClientMessage(Component.literal("§cDecision was NULL - no synapse found!"), false);
+                                continue;
+                            }
+
+                            // Get the synapse
+                            NeocortexSynapse synapse = MatriarchDataStorage.getSynapse(decision.getSynapseId());
+                            if (synapse == null) {
+                                player.displayClientMessage(Component.literal("§cSynapse not found!"), false);
+                                continue;
+                            }
+
+                            // ✅ Store the decision ID for later tracking
+                            UUID decisionId = decision.getDecisionId();
+                            player.displayClientMessage(Component.literal(
+                                    "§7Decision ID: §f" + decisionId.toString().substring(0, 8)
+                            ), false);
+
+                            // Get horde size
+                            int hordeSize = synapse.getHordeSize();
+                            player.displayClientMessage(Component.literal(
+                                    "§7Horde Size: §f" + hordeSize
+                            ), false);
+
+                            // ✅ Determine how many mobs to spawn (at least 1)
+                            int spawnCount = Math.max(1, player.getRandom().nextInt(hordeSize + 1));
+                            player.displayClientMessage(Component.literal(
+                                    "§7Spawning: §f" + spawnCount + " mobs"
+                            ), false);
+
+                            // Get the selected mob data
+                            String[] mobs = decision.getSelectedData();
+                            if (mobs == null || mobs.length < 2) {
+                                player.displayClientMessage(Component.literal("§cInvalid mob data from decision!"), false);
+                                continue;
+                            }
+
+                            BlockPos basePos = living.blockPosition();
+                            if (basePos.equals(BlockPos.ZERO)) {
+                                player.displayClientMessage(Component.literal("§cMatriarch position is ZERO!"), false);
+                                continue;
+                            }
+
+                            // ✅ Track spawned entities for decision reward
+                            List<UUID> spawnedEntityIds = new ArrayList<>();
+
+                            for (int e = 0; e < spawnCount; e++) {
+                                try {
+                                    // Parse mob data
+                                    String mobId = mobs[0];
+                                    int variant = Integer.parseInt(mobs[1]);
+
+                                    // Create the entity
+                                    Verwa verwa = new Verwa(Sentities.VERVA.get(), serverLevel);
+                                    verwa.setStoredMob(mobId);
+                                    verwa.setStoredVar(variant);
+
+                                    // ✅ Spread them around the Matriarch
+                                    double angle = 2 * Math.PI * e / spawnCount;
+                                    double radius = 2 + player.getRandom().nextDouble() * 4;
+                                    int xOffset = (int) (Math.cos(angle) * radius);
+                                    int zOffset = (int) (Math.sin(angle) * radius);
+
+                                    BlockPos spawnPos = basePos.offset(xOffset, 0, zOffset);
+                                    verwa.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+
+                                    // Add to world
+                                    serverLevel.addFreshEntity(verwa);
+                                    spawnedEntityIds.add(verwa.getUUID());
+
+                                } catch (NumberFormatException t) {
+                                    player.displayClientMessage(Component.literal(
+                                            "§cInvalid variant number: " + mobs[1]
+                                    ), false);
+                                } catch (Exception r) {
+                                    player.displayClientMessage(Component.literal(
+                                            "§cError spawning mob: " + r.getMessage()
+                                    ), false);
                                 }
+                            }
+
+                            player.displayClientMessage(Component.literal(
+                                    "§a✅ Spawned " + spawnedEntityIds.size() + " mobs for testing!"
+                            ), false);
+
+                            // Show decision summary
+                            player.displayClientMessage(Component.literal(
+                                    "§7Selected Mob: §f" + mobs[0] + " (Variant: " + mobs[1] + ")"
+                            ), false);
+
+                            // ✅ Only process the first valid Matriarch
+                            break;
+
+                        } else {
+                            // No data exists - check if test is running
+                            if (dataStorage.isTestingAreaAround(entityId)) {
+                                player.displayClientMessage(Component.literal(
+                                        "§eTest already running for " + entityId
+                                ), false);
+                            } else {
+                                // Create new test environment
+                                MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment(
+                                        serverLevel.dimension(),
+                                        living.blockPosition(),
+                                        entityId
+                                );
+                                dataStorage.addNewExperimentArea(environment);
+                                player.displayClientMessage(Component.literal(
+                                        "§a✅ Created new test environment for " + entityId
+                                ), false);
                             }
                         }
                     }
+
+                    if (!foundMatriarch) {
+                        player.displayClientMessage(Component.literal(
+                                "§cNo valid Matriarchs found nearby!"
+                        ), false);
+                    }
+
                     return 1;
-                }).requires(s -> s.hasPermission(1)));
+                })
+                .requires(s -> s.hasPermission(1)));
     }
 }

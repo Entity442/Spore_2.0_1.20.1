@@ -124,7 +124,9 @@ public class MatriarchDataStorage extends SavedData {
     public boolean isTestingAreaAround(String val){
         Collection<MatriarchExperimentingEnvironment> environments = getExperimentingEnvironmentMap();
         for (MatriarchExperimentingEnvironment environment : environments){
-            return environment.getEntityIds().equals(val);
+            if (environment.getEntityIds().equals(val)) {
+                return true;
+            }
         }
         return false;
     }

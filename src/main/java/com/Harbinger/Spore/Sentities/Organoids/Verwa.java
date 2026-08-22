@@ -124,6 +124,9 @@ public class Verwa extends Organoid {
             if (level() instanceof ServerLevel serverLevel && living instanceof Mob mob){
                 mob.finalizeSpawn(serverLevel,level().getCurrentDifficultyAt(this.getOnPos()),MobSpawnType.SPAWNER,null,null);
             }
+            if (living instanceof VariantKeeper keeper){
+                keeper.setVariant(entityData.get(STORED_VAR));
+            }
         }
         entity.moveTo(this.getX(),this.getY()+0.2,this.getZ());
         this.level().addFreshEntity(entity);

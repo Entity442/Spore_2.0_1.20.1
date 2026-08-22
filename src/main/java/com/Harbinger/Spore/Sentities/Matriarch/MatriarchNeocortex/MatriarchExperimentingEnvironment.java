@@ -176,7 +176,7 @@ public class MatriarchExperimentingEnvironment {
         }
 
         int reward = rewardMap.size();
-        List<String[]> values = getBestMobs(Math.min(threatLevel, reward));
+        List<String[]> values = getBestMobs(Math.min(threatLevel+2, reward));
         List<String> EffectiveMobs = new ArrayList<>();
         List<String> EffectiveOrganoids = new ArrayList<>();
 

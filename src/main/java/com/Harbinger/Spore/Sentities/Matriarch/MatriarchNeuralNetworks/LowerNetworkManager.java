@@ -167,21 +167,6 @@ public class LowerNetworkManager {
         }
         return all;
     }
-    
-    public String getNetworkSummary() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("=== Lower Neural Networks Summary ===\n");
-        for (LowerNeuralNetwork network : networks.values()) {
-            sb.append(String.format(
-                "%s: Success Rate: %.2f%%, Active Decisions: %d, Activations: %d\n",
-                network.getType().name(),
-                network.getAverageSuccessRate() * 100,
-                network.getActiveDecisions().size(),
-                network.getTotalActivations()
-            ));
-        }
-        return sb.toString();
-    }
 
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
@@ -195,18 +180,18 @@ public class LowerNetworkManager {
     
     public static LowerNetworkManager deserializeNBT(CompoundTag tag) {
         LowerNetworkManager manager = new LowerNetworkManager();
-        manager.networks.clear();
+        networks.clear();
         
         ListTag networkList = tag.getList("Networks", 10);
         for (int i = 0; i < networkList.size(); i++) {
             CompoundTag networkTag = networkList.getCompound(i);
             LowerNeuralNetwork network = LowerNeuralNetwork.deserializeNBT(networkTag);
-            manager.networks.put(network.getNetworkId(), network);
+            networks.put(network.getNetworkId(), network);
         }
 
-        for (LowerNeuralNetwork network : manager.networks.values()) {
+        for (LowerNeuralNetwork network : networks.values()) {
             for (NetworkDecision decision : network.getDecisionHistory()) {
-                manager.allDecisions.put(decision.getDecisionId(), decision);
+                allDecisions.put(decision.getDecisionId(), decision);
             }
         }
         
