@@ -344,7 +344,7 @@ public class MatriarchEventsReader {
                     return 1;
                 })
                 .requires(s -> s.hasPermission(1)));
-        event.getDispatcher().register(Commands.literal(Spore.MODID + ":learn")
+        event.getDispatcher().register(Commands.literal(Spore.MODID + ":pregnant")
                 .executes(arguments -> {
                     Entity entity = arguments.getSource().getEntity();
                     if (!(entity instanceof Player player)) {
