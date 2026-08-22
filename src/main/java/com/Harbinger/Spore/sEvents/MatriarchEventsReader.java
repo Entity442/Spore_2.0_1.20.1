@@ -8,9 +8,6 @@ import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.LowerNetworkManager;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.LowerNeuralNetwork;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.NetworkDecision;
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.Spore;
 import net.minecraft.commands.Commands;
@@ -20,7 +17,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -32,11 +28,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
@@ -49,14 +43,12 @@ import java.util.*;
 public class MatriarchEventsReader {
     public static final TagKey<EntityType<?>> INFECTED = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("spore:fungus_entities"));
     static int tick = 0;
-    private static final Map<UUID, List<UUID>> environmentDecisions = new HashMap<>();
-    private static final Map<UUID, UUID> entityDecisionMap = new HashMap<>();
+
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             tick++;
             MatriarchDataStorage.tickTesting();
-            LowerNetworkManager.tickDecision();
             if (tick % 40 == 0){
                 MatriarchDataStorage.tickNeurons();
                 MatriarchDataStorage.tickSynapses();
@@ -71,7 +63,6 @@ public class MatriarchEventsReader {
             MobEffect effect = instance.getEffect();
             if (effect.isBeneficial() && event.getEntity().getType().is(INFECTED)){
                 environment.rewardSupportMobs();
-                rewardEnvironmentDecisions(environment.getUuid(), 0.7f);
             }
             if (!effect.isBeneficial() && Utilities.TARGET_SELECTOR.Test(event.getEntity())){
                 environment.rewardToxicMobs();
@@ -86,7 +77,6 @@ public class MatriarchEventsReader {
                         environment.setEffectIds("spore:toxicity");
                     }
                 }
-                rewardEnvironmentDecisions(environment.getUuid(), 0.6f);
             }
         }
     }
@@ -103,7 +93,6 @@ public class MatriarchEventsReader {
             if (Math.random() < 0.5){
                 environment.setEffectIds("spore:ballistic");
             }
-            rewardEnvironmentDecisions(environment.getUuid(), 0.65f);
         }
     }
 
@@ -116,13 +105,11 @@ public class MatriarchEventsReader {
 
             if (event.getSource().is(DamageTypes.ON_FIRE) && Utilities.TARGET_SELECTOR.Test(victim)){
                 environment.rewardFireMobs();
-                rewardEnvironmentDecisions(environment.getUuid(), 0.8f);
             }
 
             if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
                 float effectiveness = 0.15f + (event.getAmount() * 0.05f);
                 environment.rewardMob(living, effectiveness);
-                rewardMobDecision(living, effectiveness);
 
                 if (wearsArmor(victim)){
                     environment.setEffectIds("spore:grinding");
@@ -133,7 +120,6 @@ public class MatriarchEventsReader {
             if (victim.getType().is(INFECTED)){
                 float ineffectiveness = 0.1f;
                 environment.punishMob(victim, ineffectiveness);
-                punishMobDecision(victim, ineffectiveness);
                 if (event.getAmount() > 10 && Math.random() < 0.2){
                     environment.setEffectIds("spore:rejuvenation");
                 }
@@ -158,21 +144,17 @@ public class MatriarchEventsReader {
                     Objects.equals(victim.getEncodeId(), environment.getEntityIds())){
 
                 environment.rewardMob(living, 1f);
-                rewardMobDecision(living, 1f);
 
                 if (Math.random() < 0.2){
                     environment.rewardUnusualMobs();
-                    rewardEnvironmentDecisions(environment.getUuid(), 0.9f);
                 }
                 environment.lowerSampleSize();
 
-                completeEnvironmentDecisions(environment.getUuid(), true, 1f);
             }
 
             if (victim.getType().is(INFECTED)){
                 float ineffectiveness = 0.5f;
                 environment.punishMob(victim, ineffectiveness);
-                punishMobDecision(victim, ineffectiveness);
             }
         }
     }
@@ -193,54 +175,7 @@ public class MatriarchEventsReader {
         return null;
     }
 
-    public static void rewardEnvironmentDecisions(UUID environmentId, float effectiveness) {
-        List<UUID> decisionIds = environmentDecisions.get(environmentId);
-        if (decisionIds != null) {
-            for (UUID decisionId : decisionIds) {
-                LowerNetworkManager.rewardDecision(decisionId, effectiveness);
-            }
-        }
-    }
 
-    public static void completeEnvironmentDecisions(UUID environmentId, boolean success, float effectiveness) {
-        List<UUID> decisionIds = environmentDecisions.remove(environmentId);
-        if (decisionIds != null) {
-            for (UUID decisionId : decisionIds) {
-                if (success) {
-                    LowerNetworkManager.rewardDecision(decisionId, effectiveness);
-                } else {
-                    LowerNetworkManager.punishDecision(decisionId, effectiveness);
-                }
-            }
-        }
-    }
-
-    public static void rewardMobDecision(LivingEntity mob, float effectiveness) {
-        if (mob == null) return;
-
-        // Find decision for this mob
-        UUID mobId = mob.getUUID();
-        for (Map.Entry<UUID, UUID> entry : entityDecisionMap.entrySet()) {
-            if (entry.getKey().equals(mobId)) {
-                LowerNetworkManager.rewardDecision(entry.getValue(), effectiveness);
-                entityDecisionMap.remove(entry.getKey());
-                break;
-            }
-        }
-    }
-
-    public static void punishMobDecision(LivingEntity mob, float ineffectiveness) {
-        if (mob == null) return;
-
-        UUID mobId = mob.getUUID();
-        for (Map.Entry<UUID, UUID> entry : entityDecisionMap.entrySet()) {
-            if (entry.getKey().equals(mobId)) {
-                LowerNetworkManager.punishDecision(entry.getValue(), ineffectiveness);
-                entityDecisionMap.remove(entry.getKey());
-                break;
-            }
-        }
-    }
     @SubscribeEvent
     public static void Command(RegisterCommandsEvent event){
         event.getDispatcher().register(Commands.literal(Spore.MODID+":read_matriarch")
@@ -318,7 +253,7 @@ public class MatriarchEventsReader {
                     );
 
                     if (matriarches.isEmpty()) {
-                        player.displayClientMessage(Component.literal("§cNo Matriarchs found within 32 blocks!"), false);
+                        player.displayClientMessage(Component.literal("§cNo Mobs found within 32 blocks!"), false);
                         return 1;
                     }
 
@@ -340,44 +275,18 @@ public class MatriarchEventsReader {
 
                         // Check if data exists for this entity
                         if (dataStorage.isDataForMobRecorded(entityId, null)) {
-                            // ✅ Process the entity through the lower network
-                            NetworkDecision decision = LowerNetworkManager.processEntity(
-                                    entityId,
-                                    LowerNeuralNetwork.NetworkType.MOB
-                            );
-
-                            if (decision == null) {
-                                player.displayClientMessage(Component.literal("§cDecision was NULL - no synapse found!"), false);
-                                continue;
+                            NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(entityId,null);
+                            if (synapse == null){
+                                return 1;
                             }
-
-                            // Get the synapse
-                            NeocortexSynapse synapse = MatriarchDataStorage.getSynapse(decision.getSynapseId());
-                            if (synapse == null) {
-                                player.displayClientMessage(Component.literal("§cSynapse not found!"), false);
-                                continue;
-                            }
-
-                            // ✅ Store the decision ID for later tracking
-                            UUID decisionId = decision.getDecisionId();
-                            player.displayClientMessage(Component.literal(
-                                    "§7Decision ID: §f" + decisionId.toString().substring(0, 8)
-                            ), false);
-
-                            // Get horde size
                             int hordeSize = synapse.getHordeSize();
                             player.displayClientMessage(Component.literal(
                                     "§7Horde Size: §f" + hordeSize
                             ), false);
 
-                            // ✅ Determine how many mobs to spawn (at least 1)
-                            int spawnCount = Math.max(1, player.getRandom().nextInt(hordeSize + 1));
-                            player.displayClientMessage(Component.literal(
-                                    "§7Spawning: §f" + spawnCount + " mobs"
-                            ), false);
 
                             // Get the selected mob data
-                            String[] mobs = decision.getSelectedData();
+                            String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
                             if (mobs == null || mobs.length < 2) {
                                 player.displayClientMessage(Component.literal("§cInvalid mob data from decision!"), false);
                                 continue;
@@ -392,7 +301,7 @@ public class MatriarchEventsReader {
                             // ✅ Track spawned entities for decision reward
                             List<UUID> spawnedEntityIds = new ArrayList<>();
 
-                            for (int e = 0; e < spawnCount; e++) {
+                            for (int e = 0; e < hordeSize; e++) {
                                 try {
                                     // Parse mob data
                                     String mobId = mobs[0];
@@ -404,7 +313,7 @@ public class MatriarchEventsReader {
                                     verwa.setStoredVar(variant);
 
                                     // ✅ Spread them around the Matriarch
-                                    double angle = 2 * Math.PI * e / spawnCount;
+                                    double angle = 2 * Math.PI * e / hordeSize;
                                     double radius = 2 + player.getRandom().nextDouble() * 4;
                                     int xOffset = (int) (Math.cos(angle) * radius);
                                     int zOffset = (int) (Math.sin(angle) * radius);

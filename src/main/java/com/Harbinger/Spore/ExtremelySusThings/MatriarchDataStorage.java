@@ -3,20 +3,20 @@ package com.Harbinger.Spore.ExtremelySusThings;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.LowerNetworkManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.*;
 
 public class MatriarchDataStorage extends SavedData {
+    public static final RandomSource random = RandomSource.create();
     public static final String NAME = "matriarch_world_data";
     public static final int NEURON_COUNT = 128;
     protected static final Map<UUID, NeocortexSynapse> synapses = new HashMap<>();
     protected static final Map<UUID, NeocortexNeuron> neurons = new HashMap<>();
     protected static final Map<UUID, MatriarchExperimentingEnvironment> experimentingEnvironmentMap = new HashMap<>();
-    private static LowerNetworkManager lowerNetworkManager = new LowerNetworkManager();
     public MatriarchDataStorage() {
         super();
     }
@@ -107,6 +107,47 @@ public class MatriarchDataStorage extends SavedData {
             synapses.remove(id);
         }
     }
+    public enum TYPE{
+        MOB,
+        ORGANOID,
+        ATTRIBUTES
+    }
+    public static NeocortexSynapse getDataForMob(String entityId, UUID uuid){
+        Collection<NeocortexNeuron> synapseCollection = getNeurologicRequests();
+        if (synapseCollection.isEmpty()){
+            return null;
+        }
+        for (NeocortexNeuron synapse : synapseCollection){
+            for (int i = 0;i<4;i++){
+                NeocortexSynapse neocortexSynapse = synapse.getSynapse(i);
+                if (neocortexSynapse != null){
+                    if (neocortexSynapse.getEntityId() != null && neocortexSynapse.getEntityId().equals(entityId)){
+                        return neocortexSynapse;
+                    }
+                    if (neocortexSynapse.getPlayerUUID() != null && neocortexSynapse.getPlayerUUID().equals(uuid)){
+                        return neocortexSynapse;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+    public static String[] chooseLists(NeocortexSynapse synapse,TYPE type){
+        if (type == TYPE.MOB){
+            return getValues(synapse.getEffectiveMobs()).split("\\|");
+        }
+        if (type == TYPE.ORGANOID){
+            return getValues(synapse.getEffectiveMobs()).split("\\|");
+        }
+        if (type == TYPE.ATTRIBUTES){
+            return new String[]{getValues(synapse.getEffectiveMobs())};
+        }
+        return null;
+    }
+    private static String getValues(List<String> values){
+        return values.get(random.nextInt(values.size()));
+    }
+
 
     public boolean isDataForMobRecorded(String entityId, UUID uuid){
         Collection<NeocortexSynapse> synapseCollection = getSynapticRequests();
@@ -307,12 +348,6 @@ public class MatriarchDataStorage extends SavedData {
                 experimentingEnvironmentMap.put(environment.getUuid(), environment);
             }
         }
-        if (tag.contains("LowerNetworks", 10)) {
-            CompoundTag networkTag = tag.getCompound("LowerNetworks");
-            lowerNetworkManager = LowerNetworkManager.deserializeNBT(networkTag);
-        } else {
-            lowerNetworkManager = new LowerNetworkManager();
-        }
         return data;
     }
 
@@ -335,10 +370,7 @@ public class MatriarchDataStorage extends SavedData {
             environmentList.add(environment.serializeNBT());
         }
         compoundTag.put("Environment", environmentList);
-        if (lowerNetworkManager != null) {
-            CompoundTag networkTag = lowerNetworkManager.serializeNBT();
-            compoundTag.put("LowerNetworks", networkTag);
-        }
+
 
         return compoundTag;
     }

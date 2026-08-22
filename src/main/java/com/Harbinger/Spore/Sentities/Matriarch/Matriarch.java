@@ -1,48 +1,25 @@
 package com.Harbinger.Spore.Sentities.Matriarch;
 
 import com.Harbinger.Spore.Core.SConfig;
-import com.Harbinger.Spore.Core.Sentities;
-import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
-import com.Harbinger.Spore.Sentities.AI.HurtTargetGoal;
-import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
-import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.LowerNetworkManager;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.LowerNeuralNetwork;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeuralNetworks.NetworkDecision;
-import com.Harbinger.Spore.Sentities.Organoids.Mound;
-import com.Harbinger.Spore.Sentities.Organoids.Verwa;
-import com.Harbinger.Spore.Sentities.Organoids.Vigil;
-import com.Harbinger.Spore.Sentities.VariantKeeper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.UUID;
 
 public class Matriarch extends UtilityEntity implements Enemy {
     private static final EntityDataAccessor<Float> ROTATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
@@ -205,92 +182,6 @@ public class Matriarch extends UtilityEntity implements Enemy {
             BlockPos pos1 = new BlockPos((int) vec3.x, (int) vec3.y, (int) vec3.z);
             setLookLocation(pos1);
         }
-        if (tickCount % 40 == 0 && entity != null && level() instanceof ServerLevel serverLevel){
-            MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
-            String id = entity.getEncodeId();
-            if (dataStorage.isDataForMobRecorded(id,null)){
-                NetworkDecision decision = LowerNetworkManager.processEntity(id, LowerNeuralNetwork.NetworkType.MOB);
-                if (decision == null){
-                    return;
-                }
-                NeocortexSynapse synapse = MatriarchDataStorage.getSynapse(decision.getSynapseId());
-                int amountOfMobs = synapse.getHordeSize();
-                for (int e = 0;e<random.nextInt(amountOfMobs);e++){
-                    String[] mobs = decision.getSelectedData();
-                    summonVerva(mobs,entity.getOnPos(),serverLevel);
-                }
-                NetworkDecision organ = LowerNetworkManager.processEntity(id, LowerNeuralNetwork.NetworkType.MOB);
-                if (organ == null){
-                    return;
-                }
-                NeocortexSynapse synapseorgan = MatriarchDataStorage.getSynapse(decision.getSynapseId());
-                int amountOfOrganodis = synapseorgan.getHordeSize();
-                for (int e = 0;e<random.nextInt(amountOfOrganodis);e++){
-                    String[] mobs = decision.getSelectedData();
-                    summonMob(mobs,entity.getOnPos(),serverLevel);
-                }
-            }else {
-                if (!dataStorage.isTestingAreaAround(id)){
-                    MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment(serverLevel.dimension(),entity.getOnPos(),id);
-                    dataStorage.addNewExperimentArea(environment);
-                }
-            }
-        }
-    }
-    private void summonMob(String[] val, BlockPos pos,ServerLevel serverLevel) {
-        if (pos.equals(BlockPos.ZERO)) {
-            return;
-        }
-        int i = Integer.parseInt(val[1]);
-        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(val[0]));
-        if (type == null){
-            return;
-        }
-
-        BlockPos blockPos = pos;
-        Entity summoned = type.create(serverLevel);
-        if (summoned == null){
-            return;
-        }
-        if (summoned instanceof Organoid organoid) {
-            blockPos = organoid.isCloseCombatant() ? pos : BlockPos.containing(Utilities.generatePositionAway(new Vec3(pos.getX(),pos.getY(),pos.getZ()),random.nextInt(8,16)));
-            organoid.tickEmerging();
-            organoid.finalizeSpawn(serverLevel,serverLevel.getCurrentDifficultyAt(pos),MobSpawnType.SPAWNER,null,null);
-        }
-        if (summoned instanceof VariantKeeper keeper){
-            keeper.setVariant(i);
-        }
-        if (summoned instanceof Mound organoid) {
-            organoid.setMaxAge(1);
-        }
-        if (summoned instanceof LivingEntity mob){
-            mob.randomTeleport(blockPos.getX(), blockPos.getY(), blockPos.getZ(),false);
-        }else {
-            summoned.teleportTo(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-        }
-        if (checkTheGround(pos,summoned.level()) && summoned.position().distanceToSqr(0,0,0) > 10){
-            level().addFreshEntity(summoned);
-        }
-    }
-    private void summonVerva(String[] val, BlockPos pos,ServerLevel serverLevel){
-        if (pos.equals(BlockPos.ZERO)) {
-            return;
-        }
-        int i = Integer.parseInt(val[1]);
-        Verwa verwa = new Verwa(Sentities.VERVA.get(), serverLevel);
-        verwa.setStoredMob(val[0]);
-        verwa.setStoredVar(i);
-        verwa.randomTeleport(pos.getX(), pos.getY(), pos.getZ(),false);
-        serverLevel.addFreshEntity(verwa);
-    }
-    private boolean checkTheGround(BlockPos pos,Level level){
-        for (int i = 0;i < 3;i++){
-            BlockState state = level.getBlockState(pos.below(i));
-            if (state.getDestroySpeed(level,pos.below(i)) > 4 || state.isAir()){
-                return false;
-            }
-        }
-        return true;
     }
     protected void handleSpin(BlockPos pos){
         double d1 = (pos.getX() + 0.5) - this.getX();
