@@ -181,6 +181,9 @@ public class Womb extends Organoid implements MenuProvider {
     public void addMutation(WombRecipe recipe){
         this.attributeIDs.add(recipe.getAttribute());
     }
+    public void addMutation(String recipe){
+        this.attributeIDs.add(recipe);
+    }
     private void AssimilateNearbyInfected(){
         if (!this.level().isClientSide) {
             List<Entity> entities = this.level().getEntities(this, this.getBoundingBox().inflate(0.1), EntitySelector.NO_CREATIVE_OR_SPECTATOR);

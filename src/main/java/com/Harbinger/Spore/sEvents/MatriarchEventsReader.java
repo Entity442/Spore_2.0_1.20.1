@@ -10,6 +10,7 @@ import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExper
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
+import com.Harbinger.Spore.Sentities.Organoids.Womb;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
 import com.Harbinger.Spore.Spore;
 import net.minecraft.commands.Commands;
@@ -343,7 +344,88 @@ public class MatriarchEventsReader {
                     return 1;
                 })
                 .requires(s -> s.hasPermission(1)));
+        event.getDispatcher().register(Commands.literal(Spore.MODID + ":learn")
+                .executes(arguments -> {
+                    Entity entity = arguments.getSource().getEntity();
+                    if (!(entity instanceof Player player)) {
+                        return 1;
+                    }
+
+                    Level level = entity.level();
+                    if (!(level instanceof ServerLevel serverLevel)) {
+                        return 1;
+                    }
+
+                    // Find nearby Matriarchs
+                    List<LivingEntity> matriarches = serverLevel.getEntitiesOfClass(
+                            LivingEntity.class,
+                            player.getBoundingBox().inflate(32)
+                    );
+
+                    if (matriarches.isEmpty()) {
+                        player.displayClientMessage(Component.literal("§cNo Mobs found within 32 blocks!"), false);
+                        return 1;
+                    }
+
+                    MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
+                    boolean foundMatriarch = false;
+
+                    for (LivingEntity living : matriarches) {
+                        if (!Utilities.TARGET_SELECTOR.Test(living)) {
+                            continue;
+                        }
+
+                        foundMatriarch = true;
+                        String entityId = living.getEncodeId();
+
+                        if (entityId == null || entityId.isEmpty()) {
+                            player.displayClientMessage(Component.literal("§cInvalid entity ID!"), false);
+                            continue;
+                        }
+                        if (dataStorage.isDataForMobRecorded(entityId, null)) {
+                            NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(entityId,null);
+                            if (synapse == null){
+                                return 1;
+                            }
+                            int hordeSize = synapse.getHordeSize();
+                            List<String> ids = new ArrayList<>();
+                            Womb womb = new Womb(Sentities.RECONSTRUCTOR.get(), serverLevel);
+                            for (int e = 0; e < hordeSize; e++) {
+                                String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.ATTRIBUTES);
+                                if (mobs == null || mobs.length < 1) {
+                                    player.displayClientMessage(Component.literal("§cInvalid mob data from decision!"), false);
+                                    continue;
+                                }
+                                womb.addMutation(mobs[0]);
+                                ids.add(mobs[0]);
+                            }
+                            womb.tickEmerging();
+                            womb.setPos(player.getX() + 0.5, player.getY(), player.getZ() + 0.5);
+
+                            serverLevel.addFreshEntity(womb);
+                            player.displayClientMessage(Component.literal(
+                                    "§7Selected Attributes: §f"
+                            ), false);
+                            for (String string : ids){
+                                player.displayClientMessage(Component.literal("§7"+ string +" §f"),false);
+                            }
+                            break;
+
+                        }
+                    }
+
+                    if (!foundMatriarch) {
+                        player.displayClientMessage(Component.literal(
+                                "§cNo valid Matriarchs found nearby!"
+                        ), false);
+                    }
+
+                    return 1;
+                })
+                .requires(s -> s.hasPermission(1)));
+
     }
+
     public static void summonVerva(String[] mobs,ServerLevel serverLevel,int e,int hordeSize,Player player,BlockPos basePos){
         String mobId = mobs[0];
         int variant = Integer.parseInt(mobs[1]);
