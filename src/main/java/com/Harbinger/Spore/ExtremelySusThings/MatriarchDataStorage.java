@@ -137,10 +137,10 @@ public class MatriarchDataStorage extends SavedData {
             return getValues(synapse.getEffectiveMobs()).split("\\|");
         }
         if (type == TYPE.ORGANOID){
-            return getValues(synapse.getEffectiveMobs()).split("\\|");
+            return getValues(synapse.getEffectiveOrganoids()).split("\\|");
         }
         if (type == TYPE.ATTRIBUTES){
-            return new String[]{getValues(synapse.getEffectiveMobs())};
+            return new String[]{getValues(synapse.getEffectiveAttributes())};
         }
         return null;
     }

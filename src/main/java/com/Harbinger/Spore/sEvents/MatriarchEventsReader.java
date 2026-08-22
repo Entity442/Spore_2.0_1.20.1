@@ -302,23 +302,15 @@ public class MatriarchEventsReader {
                                     player.displayClientMessage(Component.literal("§cInvalid mob data from decision!"), false);
                                     continue;
                                 }
-                                if (organoids == null || organoids.length < 2) {
-                                    player.displayClientMessage(Component.literal("§cNo organoids to spawn!"), false);
-                                    continue;
-                                }
-                                if (Math.random() < 0.5){
-                                    summonVerva(mobs,serverLevel,e,hordeSize,player,basePos);
+                                if (organoids != null && organoids.length > 1){
+                                    if (Math.random() < 0.5){
+                                        summonVerva(mobs,serverLevel,e,hordeSize,player,basePos);
+                                    }else {
+                                        summonOrganoid(organoids,serverLevel,e,hordeSize,player,basePos);
+                                    }
                                 }else {
-                                    summonOrganoid(organoids,serverLevel,e,hordeSize,player,basePos);
+                                    summonVerva(mobs,serverLevel,e,hordeSize,player,basePos);
                                 }
-
-
-                                player.displayClientMessage(Component.literal(
-                                        "§7Selected Mob: §f" + mobs[0] + " (Variant: " + mobs[1] + ")"
-                                ), false);
-                                player.displayClientMessage(Component.literal(
-                                        "§7Selected Mob: §f" + organoids[0] + " (Variant: " + organoids[1] + ")"
-                                ), false);
                             }
 
                             break;
@@ -374,6 +366,9 @@ public class MatriarchEventsReader {
 
         // Add to world
         serverLevel.addFreshEntity(verwa);
+        player.displayClientMessage(Component.literal(
+                "§7Selected Mob: §f" + mobs[0] + " (Variant: " + mobs[1] + ")"
+        ), false);
     }
     public static void summonOrganoid(String[] mobs,ServerLevel serverLevel,int e,int hordeSize,Player player,BlockPos basePos){
         String mobId = mobs[0];
@@ -401,5 +396,8 @@ public class MatriarchEventsReader {
         BlockPos spawnPos = basePos.offset(xOffset, 0, zOffset);
         entity.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
         serverLevel.addFreshEntity(entity);
+        player.displayClientMessage(Component.literal(
+                "§7Selected Mob: §f" + mobs[0] + " (Variant: " + mobs[1] + ")"
+        ), false);
     }
 }
