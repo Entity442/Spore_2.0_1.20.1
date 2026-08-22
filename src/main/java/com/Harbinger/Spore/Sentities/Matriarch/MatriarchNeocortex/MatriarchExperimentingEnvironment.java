@@ -259,10 +259,10 @@ public class MatriarchExperimentingEnvironment {
         }
 
         if (living.isInWater()){
-            return getRandomMobInBothCategories(category, waterMobs);
+            return getRandomMobInBothCategories(waterMobs, category);
         }
-        if (!living.onGround()){
-            return getRandomMobInBothCategories(category, flyingMobs);
+        if (!living.onGround() && !living.isInWater()){
+            return getRandomMobInBothCategories(flyingMobs, category);
         }
 
         if (threatLevel > 2 && Math.random() < 0.15 && unusualUsers.length > 0){
