@@ -41,6 +41,7 @@ public class MatriarchExperimentingEnvironment {
     private final String[][] fireUsers;
     private final String[][] unusualUsers;
     private final Map<String[],Float> rewardMap = new HashMap<>();
+    private final List<String[]> discardList = new ArrayList<>();
     private final List<String> effectIds = new ArrayList<>();
     private int totalExperiments = 0;
     private int mobsSummoned = 0;
@@ -139,6 +140,29 @@ public class MatriarchExperimentingEnvironment {
             }
         }
     }
+    public void despawnRemainingForces(){
+        if (discardList.isEmpty()){
+            return;
+        }
+        List<Entity> entities = getDimension().getEntities(null,aabb);
+        for (Entity entity : entities){
+            int var = -1;
+            String id = entity.getEncodeId();
+            if (entity instanceof VariantKeeper variantKeeper){
+                var = variantKeeper.getTypeVariant();
+            }
+            if (id == null){
+                continue;
+            }
+            for (String[] sampleSize : discardList){
+                int variant = Integer.parseInt(sampleSize[1]);
+                if (id.equals(sampleSize[0]) && var == variant){
+                    entity.remove(Entity.RemovalReason.DISCARDED);
+                }
+            }
+
+        }
+    }
     public boolean noInfected(LivingEntity living){
         AABB aabb1 = living.getBoundingBox().inflate(6,1,6);
         List<Entity> entities = getDimension().getEntities(living,aabb1,entity -> {return entity.getType().is(MatriarchEventsReader.INFECTED);});
@@ -211,6 +235,7 @@ public class MatriarchExperimentingEnvironment {
         neocortexSynapse.setEffectiveAttributes(effectIds);
         neocortexSynapse.setDangerLevel(threatLevel);
         MatriarchDataStorage.InstallSynapse(getDimension(),neocortexSynapse);
+        despawnRemainingForces();
     }
 
     public List<String[]> findMobsInBothCategories(String[][] category1, String[][] category2) {
@@ -324,6 +349,7 @@ public class MatriarchExperimentingEnvironment {
             serverLevel.addFreshEntity(mob);
             if (!rewardMap.containsKey(ids)){
                 rewardMap.put(ids, 0f);
+                discardList.add(new String[]{ids[0],ids[1]});
             }
         }
     }

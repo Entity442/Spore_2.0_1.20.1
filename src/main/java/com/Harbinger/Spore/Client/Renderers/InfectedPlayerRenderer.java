@@ -128,6 +128,8 @@ public class InfectedPlayerRenderer extends BaseInfectedRenderer<InfectedPlayer 
                 "textures/entity/player/hammbug.png"));
         put(Component.literal("DivnejFelix"), new ResourceLocation(Spore.MODID,
                 "textures/entity/player/penguin.png"));
+        put(Component.literal("Omnitae_Cyverian"), new ResourceLocation(Spore.MODID,
+                "textures/entity/player/omnitae_cyverian.png"));
     }};
 
     public InfectedPlayerRenderer(EntityRendererProvider.Context context) {
