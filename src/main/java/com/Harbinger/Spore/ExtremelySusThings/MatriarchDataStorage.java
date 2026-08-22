@@ -134,17 +134,32 @@ public class MatriarchDataStorage extends SavedData {
     }
     public static String[] chooseLists(NeocortexSynapse synapse,TYPE type){
         if (type == TYPE.MOB){
-            return getValues(synapse.getEffectiveMobs()).split("\\|");
+            String string = getValues(synapse.getEffectiveMobs());
+            if (string == null){
+                return null;
+            }
+            return string.split("\\|");
         }
         if (type == TYPE.ORGANOID){
-            return getValues(synapse.getEffectiveOrganoids()).split("\\|");
+            String string = getValues(synapse.getEffectiveOrganoids());
+            if (string == null){
+                return null;
+            }
+            return string.split("\\|");
         }
         if (type == TYPE.ATTRIBUTES){
-            return new String[]{getValues(synapse.getEffectiveAttributes())};
+            String string = getValues(synapse.getEffectiveAttributes());
+            if (string == null){
+                return null;
+            }
+            return string.split("\\|");
         }
         return null;
     }
     private static String getValues(List<String> values){
+        if (values.isEmpty()){
+            return null;
+        }
         return values.get(random.nextInt(values.size()));
     }
 

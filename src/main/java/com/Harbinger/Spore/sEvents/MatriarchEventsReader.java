@@ -297,20 +297,19 @@ public class MatriarchEventsReader {
 
                             for (int e = 0; e < hordeSize; e++) {
                                 String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
-                                String[] organoids = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.ORGANOID);
                                 if (mobs == null || mobs.length < 2) {
                                     player.displayClientMessage(Component.literal("§cInvalid mob data from decision!"), false);
                                     continue;
                                 }
-                                if (organoids != null && organoids.length > 1){
-                                    if (Math.random() < 0.5){
-                                        summonVerva(mobs,serverLevel,e,hordeSize,player,basePos);
-                                    }else {
-                                        summonOrganoid(organoids,serverLevel,e,hordeSize,player,basePos);
-                                    }
-                                }else {
-                                    summonVerva(mobs,serverLevel,e,hordeSize,player,basePos);
+                                summonVerva(mobs,serverLevel,e,hordeSize,player,basePos);
+                            }
+                            for (int e = 0; e < hordeSize/2; e++) {
+                                String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.ORGANOID);
+                                if (mobs == null || mobs.length < 2) {
+                                    player.displayClientMessage(Component.literal("§cInvalid organoid data from decision!"), false);
+                                    continue;
                                 }
+                                summonOrganoid(mobs,serverLevel,e,hordeSize,player,basePos);;
                             }
 
                             break;
