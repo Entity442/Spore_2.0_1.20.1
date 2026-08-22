@@ -285,12 +285,6 @@ public class MatriarchEventsReader {
                             ), false);
 
 
-                            // Get the selected mob data
-                            String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
-                            if (mobs == null || mobs.length < 2) {
-                                player.displayClientMessage(Component.literal("§cInvalid mob data from decision!"), false);
-                                continue;
-                            }
 
                             BlockPos basePos = living.blockPosition();
                             if (basePos.equals(BlockPos.ZERO)) {
@@ -302,6 +296,11 @@ public class MatriarchEventsReader {
                             List<UUID> spawnedEntityIds = new ArrayList<>();
 
                             for (int e = 0; e < hordeSize; e++) {
+                                String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
+                                if (mobs == null || mobs.length < 2) {
+                                    player.displayClientMessage(Component.literal("§cInvalid mob data from decision!"), false);
+                                    continue;
+                                }
                                 try {
                                     // Parse mob data
                                     String mobId = mobs[0];
@@ -334,16 +333,11 @@ public class MatriarchEventsReader {
                                             "§cError spawning mob: " + r.getMessage()
                                     ), false);
                                 }
+                                // Show decision summary
+                                player.displayClientMessage(Component.literal(
+                                        "§7Selected Mob: §f" + mobs[0] + " (Variant: " + mobs[1] + ")"
+                                ), false);
                             }
-
-                            player.displayClientMessage(Component.literal(
-                                    "§a✅ Spawned " + spawnedEntityIds.size() + " mobs for testing!"
-                            ), false);
-
-                            // Show decision summary
-                            player.displayClientMessage(Component.literal(
-                                    "§7Selected Mob: §f" + mobs[0] + " (Variant: " + mobs[1] + ")"
-                            ), false);
 
                             // ✅ Only process the first valid Matriarch
                             break;
