@@ -680,6 +680,10 @@ public class Sitems {
     public static final RegistryObject<Item> ROTTEN_GRASS = block(Sblocks.ROTTEN_GRASS);
     public static final RegistryObject<Item> ROTTEN_FERN = block(Sblocks.ROTTEN_FERN);
     public static final RegistryObject<Item> ROTTEN_CROPS = block(Sblocks.ROTTEN_CROPS);
+    public static final RegistryObject<Item> ROTTEN_PUMPKIN = block(Sblocks.ROTTEN_PUMPKIN);
+    public static final RegistryObject<Item> ROTTEN_MELON = block(Sblocks.ROTTEN_MELON);
+    public static final RegistryObject<Item> DEPLETED_ORE = block(Sblocks.DEPLETED_ORE);
+    public static final RegistryObject<Item> DEPLETED_DEEPSLATE_ORE = block(Sblocks.DEPLETED_DEEPSLATE_ORE);
     public static final RegistryObject<Item> ROOTED_BIOMASS = block(Sblocks.ROOTED_BIOMASS);
     public static final RegistryObject<Item> BIOMASS_BLOCK = block(Sblocks.BIOMASS_BLOCK);
     public static final RegistryObject<Item> CALCIFIED_BIOMASS_BLOCK = block(Sblocks.CALCIFIED_BIOMASS_BLOCK);

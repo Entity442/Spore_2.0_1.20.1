@@ -116,6 +116,10 @@
   "block.spore.broken_halogen_light": "Shattered Halogen Light",
   "block.spore.broken_halogen_light_on": "Shattered Halogen Light",
   "block.spore.fungal_clamp": "Fungal Clamp",
+  "block.spore.rotten_pumpkin": "Rotten Pumpkin",
+  "block.spore.rotten_melon": "Rotten Melon",
+  "block.spore.depleted_ore": "Depleted Ore",
+  "block.spore.depleted_deepslate_ore": "Depleted Deepslate Ore",
 
   "item.spore.fungal_bonemeal": "Fungal Bonemeal",
   "item.spore.acidic_gland": "Acidimetric Gland",

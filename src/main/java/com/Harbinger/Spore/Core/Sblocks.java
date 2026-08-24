@@ -116,6 +116,11 @@ public class Sblocks {
     public static final RegistryObject<Block> ROTTEN_GRASS = BLOCKS.register("rotten_grass", RottenBush::new);
     public static final RegistryObject<Block> ROTTEN_FERN = BLOCKS.register("rotten_fern", RottenBush::new);
     public static final RegistryObject<Block> ROTTEN_CROPS = BLOCKS.register("rotten_crops", FungalCrops::new);
+    public static final RegistryObject<Block> ROTTEN_PUMPKIN = BLOCKS.register("rotten_pumpkin", () -> new Block(BlockBehaviour.Properties.of().sound(SoundType.AZALEA).strength(1f, 1f)));
+    public static final RegistryObject<Block> ROTTEN_MELON = BLOCKS.register("rotten_melon", () -> new Block(BlockBehaviour.Properties.of().sound(SoundType.AZALEA).strength(1f, 1f)));
+    public static final RegistryObject<Block> DEPLETED_ORE = BLOCKS.register("depleted_ore", () -> new Block(BlockBehaviour.Properties.of().sound(SoundType.STONE).strength(3f, 3f)));
+    public static final RegistryObject<Block> DEPLETED_DEEPSLATE_ORE = BLOCKS.register("depleted_deepslate_ore", () -> new Block(BlockBehaviour.Properties.of().sound(SoundType.STONE).strength(3f, 5f)));
+
     public static final RegistryObject<Block> BIOMASS_LUMP = BLOCKS.register("biomass_lump", BiomassLump::new);
     public static final RegistryObject<Block> HIVE_SPAWN = BLOCKS.register("hive_spawn", HiveSpawn::new);
 
