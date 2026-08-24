@@ -9,6 +9,7 @@ import com.Harbinger.Spore.Spore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
@@ -32,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface FoliageSpread {
+    public static final TagKey<Block> ORE_TAG = TagKey.create(Registries.BLOCK,new ResourceLocation("forge:ores"));
     default void SpreadInfection(Level level, double range, BlockPos pos){
         if (!level.isClientSide)
             if (SConfig.SERVER.mound_foliage.get()){
@@ -107,6 +109,13 @@ public interface FoliageSpread {
     default void placeCropsFoliage(Level level,BlockPos blockpos,BlockState blockstate){
         if (blockstate.getBlock() instanceof CropBlock){
             level.setBlock(blockpos,Sblocks.ROTTEN_CROPS.get().defaultBlockState(),3);
+        }
+        if (blockstate.is(Blocks.PUMPKIN) || blockstate.is(Blocks.CARVED_PUMPKIN)){
+            level.setBlock(blockpos,Sblocks.ROTTEN_PUMPKIN.get().defaultBlockState(),3);
+        }
+        if (blockstate.is(ORE_TAG)){
+            Block block = blockpos.getY() <= 0 ? Sblocks.DEPLETED_DEEPSLATE_ORE.get() : Sblocks.DEPLETED_ORE.get();
+            level.setBlock(blockpos,block.defaultBlockState(),3);
         }
     }
     default void placeRottenBush(BlockState above,Level level,BlockPos blockpos,BlockState blockstate){

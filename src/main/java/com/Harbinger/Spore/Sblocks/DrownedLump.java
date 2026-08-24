@@ -19,7 +19,7 @@ public class DrownedLump extends GenericFoliageBlock{
     public DrownedLump() {
         super(Properties.of().sound(SoundType.CROP)
                 .strength(0f, 0f).noCollission().noOcclusion().sound(SoundType.SLIME_BLOCK).randomTicks());
-        this.registerDefaultState(this.stateDefinition.any().setValue(SHORT, Boolean.TRUE).setValue(SHORT, Boolean.TRUE));
+        this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, Boolean.TRUE).setValue(SHORT, Boolean.TRUE));
     }
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> stateBuilder) {
         stateBuilder.add(WATERLOGGED).add(SHORT);

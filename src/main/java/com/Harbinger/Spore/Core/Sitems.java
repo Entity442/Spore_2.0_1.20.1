@@ -734,6 +734,7 @@ public class Sitems {
     public static final RegistryObject<Item> LUNGS = block(Sblocks.LUNGS);
     public static final RegistryObject<Item> ACIDIC_SACK = block(Sblocks.ACIDIC_SACK);
     public static final RegistryObject<Item> GLOWSHROOM = block(Sblocks.GLOWSHROOM);
+    public static final RegistryObject<Item> DROWNED_LIGHT = block(Sblocks.DROWNED_LIGHT);
     public static final RegistryObject<Item> BILE_LUMP = block(Sblocks.BILE_LUMP);
 
 }
