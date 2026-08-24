@@ -121,6 +121,10 @@ public class MatriarchDataStorage extends SavedData {
             for (int i = 0;i<4;i++){
                 NeocortexSynapse neocortexSynapse = synapse.getSynapse(i);
                 if (neocortexSynapse != null){
+                    NeocortexNeuron neuron = neocortexSynapse.getPrimariParent();
+                    if (neuron == null || !neuron.equals(synapse)){
+                        continue;
+                    }
                     if (neocortexSynapse.getEntityId() != null && neocortexSynapse.getEntityId().equals(entityId)){
                         return neocortexSynapse;
                     }
