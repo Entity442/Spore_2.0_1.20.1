@@ -113,6 +113,9 @@ public interface FoliageSpread {
         if (blockstate.is(Blocks.PUMPKIN) || blockstate.is(Blocks.CARVED_PUMPKIN)){
             level.setBlock(blockpos,Sblocks.ROTTEN_PUMPKIN.get().defaultBlockState(),3);
         }
+        if (blockstate.is(Blocks.MELON)){
+            level.setBlock(blockpos,Sblocks.ROTTEN_MELON.get().defaultBlockState(),3);
+        }
         if (blockstate.is(ORE_TAG)){
             Block block = blockpos.getY() <= 0 ? Sblocks.DEPLETED_DEEPSLATE_ORE.get() : Sblocks.DEPLETED_ORE.get();
             level.setBlock(blockpos,block.defaultBlockState(),3);
