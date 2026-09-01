@@ -73,7 +73,7 @@ public class MatriarchEventsReader {
             if (!effect.isBeneficial() && Utilities.TARGET_SELECTOR.Test(event.getEntity())){
                 environment.rewardToxicMobs();
                 if (Math.random() < 0.2){
-                    if (effect.equals(Seffects.CORROSION.get()) && event.getEntity().getArmorValue() > 0 || SConfig.SERVER.corrosion.get().contains(event.getEntity().getEncodeId())){
+                    if (effect.equals(Seffects.CORROSION.get()) && (event.getEntity().getArmorValue() > 0 || SConfig.SERVER.corrosion.get().contains(event.getEntity().getEncodeId()))){
                         environment.setEffectIds("spore:corrosives");
                     }
                     if (effect.equals(Seffects.MARKER.get())){
