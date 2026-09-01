@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.sEvents;
 
+import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
@@ -37,6 +38,7 @@ import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -71,7 +73,7 @@ public class MatriarchEventsReader {
             if (!effect.isBeneficial() && Utilities.TARGET_SELECTOR.Test(event.getEntity())){
                 environment.rewardToxicMobs();
                 if (Math.random() < 0.2){
-                    if (effect.equals(Seffects.CORROSION.get())){
+                    if (effect.equals(Seffects.CORROSION.get()) && event.getEntity().getArmorValue() > 0 || SConfig.SERVER.corrosion.get().contains(event.getEntity().getEncodeId())){
                         environment.setEffectIds("spore:corrosives");
                     }
                     if (effect.equals(Seffects.MARKER.get())){
@@ -83,6 +85,10 @@ public class MatriarchEventsReader {
                 }
             }
         }
+    }
+    @SubscribeEvent
+    public static void eraseData(LevelEvent.Unload event){
+        MatriarchDataStorage.clearData();
     }
 
     @SubscribeEvent
