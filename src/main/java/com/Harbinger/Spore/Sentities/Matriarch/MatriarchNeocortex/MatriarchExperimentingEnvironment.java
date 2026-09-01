@@ -287,7 +287,7 @@ public class MatriarchExperimentingEnvironment {
             return getRandomMobInBothCategories(waterMobs, category);
         }
         if (!living.onGround() && !living.isInWater()){
-            return getRandomMobInBothCategories(flyingMobs, category);
+            return Math.random() < 0.5f ? getRandomMobInBothCategories(flyingMobs, category) : getRandomMobInBothCategories(rangedMobs, category);
         }
 
         if (threatLevel > 2 && Math.random() < 0.15 && unusualUsers.length > 0){
