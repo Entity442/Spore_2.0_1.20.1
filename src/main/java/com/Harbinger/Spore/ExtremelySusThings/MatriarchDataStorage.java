@@ -88,6 +88,9 @@ public class MatriarchDataStorage extends SavedData {
             if (neuron.shouldNeuronDie()) {
                 toRemove.add(neuron.getUuid());
             }
+            if (neuron.shouldNeuronHurt()){
+                neuron.ageNeuron();
+            }
         }
         for (UUID id : toRemove) {
             neurons.remove(id);
@@ -160,6 +163,7 @@ public class MatriarchDataStorage extends SavedData {
         }
         return null;
     }
+
     private static String getValues(List<String> values){
         if (values.isEmpty()){
             return null;

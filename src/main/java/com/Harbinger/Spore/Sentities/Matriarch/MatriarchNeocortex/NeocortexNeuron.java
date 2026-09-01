@@ -60,10 +60,9 @@ public class NeocortexNeuron {
         return MatriarchDataStorage.getSynapse(synapses[value]);
     }
     public boolean shouldNeuronDie(){
-        int e = MatriarchDataStorage.getNeurologicRequests().size();
-        if (e < 4){
-            return false;
-        }
+        return life <= 0;
+    }
+    public boolean shouldNeuronHurt(){
         boolean value = true;
         for (UUID uuid1 : synapses){
             if (uuid1 != null) {
@@ -71,7 +70,7 @@ public class NeocortexNeuron {
                 break;
             }
         }
-        return value || life <= 0;
+        return value;
     }
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
