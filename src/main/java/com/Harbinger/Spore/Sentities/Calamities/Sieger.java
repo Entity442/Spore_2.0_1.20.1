@@ -12,6 +12,7 @@ import com.Harbinger.Spore.Sentities.AI.CalamitiesAI.SummonScentInCombat;
 import com.Harbinger.Spore.Sentities.AI.FloatDiveGoal;
 import com.Harbinger.Spore.Sentities.BaseEntities.Calamity;
 import com.Harbinger.Spore.Sentities.BaseEntities.CalamityMultipart;
+import com.Harbinger.Spore.Sentities.BaseEntities.IkUtil.IkSiegerTail;
 import com.Harbinger.Spore.Sentities.FallenMultipart.SiegerTail;
 import com.Harbinger.Spore.Sentities.HitboxesForParts;
 import com.Harbinger.Spore.Sentities.Projectile.ThrownTumor;
@@ -128,8 +129,9 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
     }
 
 
-    boolean calculateHeight(){
-        return this.getTarget() != null && this.getTarget().getY() > this.getY() && Math.abs(Math.abs(this.getTarget().getY()) - Math.abs(this.getY())) > 5;
+    public boolean calculateHeight(){
+        LivingEntity living = getTarget();
+        return living != null && living.getY() > this.getY() && Math.abs(Math.abs(living.getY()) - Math.abs(this.getY())) > 5;
     }
 
     boolean calculateDistance(){
@@ -319,7 +321,7 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
     }
 
     public boolean hurt(CalamityMultipart calamityMultipart, DamageSource source, float value) {
-        if (calamityMultipart == this.tail || calamityMultipart == this.tail2){
+        if (this.getTailHp() > 0 && (calamityMultipart == this.tail || calamityMultipart == this.tail2)){
             this.hurt(source,this.isAdapted() ? value:value * 2);
             float lostHealth = getTailHp()-this.getDamageAfterArmorAbsorb(source,value);
             this.setTailHp(lostHealth > 0 ? lostHealth : getTailHp() != 0 ? SummonDetashedTail() : 0f);

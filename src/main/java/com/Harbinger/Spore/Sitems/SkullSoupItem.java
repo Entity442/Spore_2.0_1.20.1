@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.Block;
 
 public class SkullSoupItem extends BlockItemBase2{
     public SkullSoupItem(Block block) {
-        super(block, new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationMod(2F)
-                .effect(()-> new MobEffectInstance(Seffects.MYCELIUM.get(),200,0),0.4f)
+        super(block, new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationMod(1F)
+                .effect(()-> new MobEffectInstance(Seffects.MYCELIUM.get(),200,1),0.4f)
                 .effect(()-> new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,200,0),1f).meat().build()));
     }
 

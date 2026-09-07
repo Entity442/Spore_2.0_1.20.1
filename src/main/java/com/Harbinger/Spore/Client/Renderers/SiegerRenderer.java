@@ -36,4 +36,6 @@ public class SiegerRenderer<Type extends Sieger> extends CalamityRenderer<Type ,
     public ResourceLocation eyeLayerTexture() {
         return EYES_TEXTURE;
     }
+
+
 }

@@ -21,9 +21,9 @@ public class VoraciousMaw extends BaseSporeEnchantment {
     public void doPostAttack(LivingEntity livingEntity, Entity entity, int value) {
         super.doPostAttack(livingEntity, entity, value);
         if (livingEntity.getItemBySlot(EquipmentSlot.HEAD).getEnchantmentLevel(this) > 0 && entity instanceof Mob){
-            if (Math.random() < 0.1f && livingEntity instanceof Player player){
+            if (Math.random() < 0.5f && livingEntity instanceof Player player){
                 player.playNotifySound(SoundEvents.GENERIC_EAT, SoundSource.AMBIENT,1,1);
-                player.getFoodData().eat(6,0);
+                player.getFoodData().eat(3,0);
             }
         }
     }
