@@ -221,7 +221,7 @@ public class MatriarchEventsReader {
             findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(), (int) victim.getMaxHealth(),living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
         }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
-            findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),2,victim instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
+            findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),victim instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
         }
     }
     public static MatriarchExperimentingEnvironment isExperimentingArea(BlockPos pos){

@@ -56,7 +56,8 @@ public class Decision {
         NeocortexSynapse synapse1 = MatriarchDataStorage.getSynapse(synapse);
         NeocortexNeuron neuron = synapse1.getPrimariParent();
         if (neuron != null){
-            neuron.changeNeuron(getBiomassUse());
+            int val = Math.min(100,getBiomassUse());
+            neuron.changeNeuron(val);
         }
     }
     public CompoundTag serializeNBT() {
