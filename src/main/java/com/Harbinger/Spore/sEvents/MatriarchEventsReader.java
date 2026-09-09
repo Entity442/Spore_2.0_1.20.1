@@ -144,7 +144,8 @@ public class MatriarchEventsReader {
             if (decision.getTargetId().equals(victim)){
                 String[] val = new String[]{id, String.valueOf(variant)};
                 if (decision.getMobs().containsKey(val)){
-                    decision.removeBiomass(decision.getMobs().get(val));
+                    int e = Math.max(1,decision.getMobs().get(val));
+                    decision.removeBiomass(e);
                 }
             }
         }
@@ -180,7 +181,9 @@ public class MatriarchEventsReader {
             }
         }
         if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
-            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(),1,living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
+            float damageRatio = event.getAmount() / Math.max(1, victim.getMaxHealth());
+            int reward = Math.max(1, (int)(damageRatio * 10));
+            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(),reward,living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
         }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
             findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),2,victim instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
