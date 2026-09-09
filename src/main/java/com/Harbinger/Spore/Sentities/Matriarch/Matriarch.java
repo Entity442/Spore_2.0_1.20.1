@@ -195,6 +195,12 @@ public class Matriarch extends UtilityEntity implements Enemy {
             BlockPos pos1 = new BlockPos((int) vec3.x, (int) vec3.y, (int) vec3.z);
             setLookLocation(pos1);
         }
+        if (tickCount % 80 == 0){
+            LivingEntity living = getTarget();
+            if (living != null){
+                spawnAndLearnStuff(living);
+            }
+        }
     }
     protected void handleSpin(BlockPos pos){
         double d1 = (pos.getX() + 0.5) - this.getX();
