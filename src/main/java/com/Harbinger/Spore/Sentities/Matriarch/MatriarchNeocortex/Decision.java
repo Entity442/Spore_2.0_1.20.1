@@ -43,6 +43,11 @@ public class Decision {
     public void tick(){
         life--;
     }
+
+    public int getLife() {
+        return life;
+    }
+
     public boolean shouldEnd(){
         return life <= 0;
     }

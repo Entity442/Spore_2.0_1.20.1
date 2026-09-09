@@ -266,7 +266,7 @@ public class MatriarchEventsReader {
                             player.displayClientMessage(Component.literal(neuron.getUuid()+" Synapse with target "+ neuron.getEntityId() + " with counters "+ string),false);
                         }
                         for (Decision decision : MatriarchDataStorage.getDecisions()){
-                            player.displayClientMessage(Component.literal(decision.getUuid()+" decision with biomass that was used and received "+ decision.getBiomassUse()),false);
+                            player.displayClientMessage(Component.literal(decision.getTargetId()+" decision with biomass that was used and received "+ decision.getBiomassUse() + " and Hp "+decision.getLife()),false);
                         }
                     }
                     return 1;

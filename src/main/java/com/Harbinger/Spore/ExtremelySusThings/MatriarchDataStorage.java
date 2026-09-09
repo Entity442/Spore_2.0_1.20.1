@@ -112,7 +112,7 @@ public class MatriarchDataStorage extends SavedData {
         List<UUID> toRemove = new ArrayList<>();
         for (Map.Entry<UUID, Decision> entry : decisions.entrySet()) {
             Decision decision = entry.getValue();
-
+            decision.tick();
             if (decision.shouldEnd()) {
                 toRemove.add(decision.getUuid());
             }
