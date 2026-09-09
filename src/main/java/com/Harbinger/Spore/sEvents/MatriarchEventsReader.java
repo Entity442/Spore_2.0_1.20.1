@@ -181,8 +181,8 @@ public class MatriarchEventsReader {
             }
         }
         if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
-            float damageRatio = event.getAmount() / Math.max(1, victim.getMaxHealth());
-            int reward = Math.max(1, (int)(damageRatio * 10));
+            float damageRatio = event.getAmount() * 0.25f;
+            int reward = (int) Math.max(1, damageRatio);
             findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(),reward,living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
         }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
