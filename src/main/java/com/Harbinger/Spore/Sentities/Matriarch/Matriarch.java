@@ -11,6 +11,7 @@ import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExper
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
+import com.Harbinger.Spore.sEvents.MatriarchEventsReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -221,10 +223,17 @@ public class Matriarch extends UtilityEntity implements Enemy {
         }
         setRotation(rotation);
     }
-
+    public boolean noInfected(LivingEntity living){
+        AABB aabb1 = living.getBoundingBox().inflate(8,6,8);
+        List<Entity> entities = level().getEntities(living,aabb1,entity -> {return entity.getType().is(MatriarchEventsReader.INFECTED);});
+        return entities.isEmpty();
+    }
     protected void spawnAndLearnStuff(LivingEntity living){
         String entityId = living.getEncodeId();
         if (entityId == null || entityId.isEmpty()) {
+            return;
+        }
+        if (noInfected(living)){
             return;
         }
         if (!(level() instanceof ServerLevel serverLevel)){
