@@ -144,8 +144,8 @@ public class MatriarchEventsReader {
             if (decision.getTargetId().equals(victim)){
                 String[] val = new String[]{id, String.valueOf(variant)};
                 if (decision.getMobs().containsKey(val)){
-                    int e = Math.max(1,decision.getMobs().get(val));
-                    decision.removeBiomass(e);
+                    int e = Math.max(2,decision.getMobs().get(val));
+                    decision.removeBiomass(e/2);
                 }
             }
         }
