@@ -232,7 +232,15 @@ public class MatriarchExperimentingEnvironment {
                 getEntityIds());
         neocortexSynapse.setEffectiveOrganoids(EffectiveOrganoids);
         neocortexSynapse.setEffectiveMobs(EffectiveMobs);
-        neocortexSynapse.setEffectiveAttributes(effectIds);
+        List<String> attributes = new ArrayList<>();
+        for (int i = 0;i<threatLevel;i++){
+            if (effectIds.isEmpty()){
+                break;
+            }else {
+                attributes.add(effectIds.get(randomSource.nextInt(effectIds.size())));
+            }
+        }
+        neocortexSynapse.setEffectiveAttributes(attributes);
         neocortexSynapse.setDangerLevel(threatLevel);
         MatriarchDataStorage.InstallSynapse(getDimension(),neocortexSynapse);
         despawnRemainingForces();

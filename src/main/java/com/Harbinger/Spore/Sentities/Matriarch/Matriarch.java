@@ -1,21 +1,34 @@
 package com.Harbinger.Spore.Sentities.Matriarch;
 
 import com.Harbinger.Spore.Core.SConfig;
+import com.Harbinger.Spore.Core.Sentities;
+import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.Decision;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
+import com.Harbinger.Spore.Sentities.Organoids.Verwa;
+import com.Harbinger.Spore.Sentities.VariantKeeper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -194,5 +207,110 @@ public class Matriarch extends UtilityEntity implements Enemy {
             rotation =rotation+0.5f;
         }
         setRotation(rotation);
+    }
+
+    protected void spawnAndLearnStuff(LivingEntity living){
+        String entityId = living.getEncodeId();
+        if (entityId == null || entityId.isEmpty()) {
+            return;
+        }
+        if (!(level() instanceof ServerLevel serverLevel)){
+            return;
+        }
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
+        if (dataStorage.isDataForMobRecorded(entityId, null)) {
+            NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(entityId,null);
+            if (synapse == null){
+                return;
+            }
+            int hordeSize = synapse.getHordeSize();
+
+            BlockPos basePos = living.blockPosition();
+            if (basePos.equals(BlockPos.ZERO)) {
+                return;
+            }
+            Decision decision = new Decision(synapse.getUuid(),entityId);
+            for (int e = 0; e < hordeSize; e++) {
+                String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
+                if (mobs == null || mobs.length < 2) {
+                    return;
+                }
+                String mobId = mobs[0];
+                int variant = Integer.parseInt(mobs[1]);
+                int cost = Integer.parseInt(mobs[2]);
+                summonVerva(mobId,variant,serverLevel,e,hordeSize,basePos);
+                decision.addMobs(mobId,variant,cost);
+                decision.removeBiomass(cost);
+            }
+            for (int e = 0; e < hordeSize/2; e++) {
+                String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.ORGANOID);
+                if (mobs == null || mobs.length < 2) {
+                    return;
+                }
+                String mobId = mobs[0];
+                int variant = Integer.parseInt(mobs[1]);
+                int cost = Integer.parseInt(mobs[2]);
+                summonOrganoid(mobId,variant,serverLevel,e,hordeSize,basePos);
+                decision.addMobs(mobId,variant,cost);
+                decision.removeBiomass(cost);
+            }
+            dataStorage.addDecision(decision);
+
+        } else {
+            if (dataStorage.isTestingAreaAround(entityId)) {
+                return;
+            } else {
+                MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment(
+                        serverLevel.dimension(),
+                        living.blockPosition(),
+                        entityId
+                );
+                dataStorage.addNewExperimentArea(environment);
+            }
+        }
+    }
+
+    public void summonVerva(String mobId, int variant, ServerLevel serverLevel, int e, int hordeSize, BlockPos basePos){
+
+
+        Verwa verwa = new Verwa(Sentities.VERVA.get(), serverLevel);
+        verwa.setStoredMob(mobId);
+        verwa.setStoredVar(variant);
+        verwa.tickEmerging();
+
+        double angle = 2 * Math.PI * e / hordeSize;
+        double radius = 2 + this.getRandom().nextDouble() * 8;
+        int xOffset = (int) (Math.cos(angle) * radius);
+        int zOffset = (int) (Math.sin(angle) * radius);
+
+        BlockPos spawnPos = basePos.offset(xOffset, 0, zOffset);
+        verwa.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+
+        serverLevel.addFreshEntity(verwa);
+    }
+    public void summonOrganoid(String mobId,int variant,ServerLevel serverLevel,int e,int hordeSize,BlockPos basePos){
+        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(mobId));
+        if (type == null){
+            return;
+        }
+        Entity entity = type.create(serverLevel);
+        if (entity == null){
+            return;
+        }
+        if (entity instanceof Organoid organoid){
+            organoid.tickEmerging();
+        }
+        if (entity instanceof VariantKeeper keeper){
+            keeper.setVariant(variant);
+        }
+
+        double angle = 2 * Math.PI * e / hordeSize;
+        double radius = 2 + this.getRandom().nextDouble() * 4;
+        int xOffset = (int) (Math.cos(angle) * radius);
+        int zOffset = (int) (Math.sin(angle) * radius);
+
+        BlockPos spawnPos = basePos.offset(xOffset, 0, zOffset);
+        entity.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+        serverLevel.addFreshEntity(entity);
     }
 }
