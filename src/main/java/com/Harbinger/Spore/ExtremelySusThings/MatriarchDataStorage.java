@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.ExtremelySusThings;
 
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.Decision;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
@@ -17,6 +18,7 @@ public class MatriarchDataStorage extends SavedData {
     protected static final Map<UUID, NeocortexSynapse> synapses = new HashMap<>();
     protected static final Map<UUID, NeocortexNeuron> neurons = new HashMap<>();
     protected static final Map<UUID, MatriarchExperimentingEnvironment> experimentingEnvironmentMap = new HashMap<>();
+    protected static final Map<UUID, Decision> decisions = new HashMap<>();
     private static final Object neuronCreationLock = new Object();
     public MatriarchDataStorage() {
         super();
@@ -33,6 +35,11 @@ public class MatriarchDataStorage extends SavedData {
         synapses.clear();
         neurons.clear();
         experimentingEnvironmentMap.clear();
+        decisions.clear();
+    }
+
+    public static Collection<Decision> getDecisions() {
+        return decisions.values();
     }
 
     public static Collection<MatriarchExperimentingEnvironment> getExperimentingEnvironmentMap() {
@@ -53,6 +60,10 @@ public class MatriarchDataStorage extends SavedData {
 
     public static NeocortexNeuron getNeuron(UUID uuid){
         return neurons.get(uuid);
+    }
+    public void addDecision(Decision request) {
+        decisions.put(request.getUuid(), request);
+        setDirty();
     }
 
     public void addSynapse(NeocortexSynapse request) {
@@ -95,6 +106,20 @@ public class MatriarchDataStorage extends SavedData {
         }
         for (UUID id : toRemove) {
             neurons.remove(id);
+        }
+    }
+    public static void tickDecision() {
+        List<UUID> toRemove = new ArrayList<>();
+        for (Map.Entry<UUID, Decision> entry : decisions.entrySet()) {
+            Decision decision = entry.getValue();
+
+            if (decision.shouldEnd()) {
+                toRemove.add(decision.getUuid());
+            }
+        }
+        for (UUID id : toRemove) {
+            decisions.get(id).changeNeuron();
+            decisions.remove(id);
         }
     }
 
@@ -250,7 +275,6 @@ public class MatriarchDataStorage extends SavedData {
 
     private NeocortexNeuron findOptimalPrimaryNeuron(Collection<NeocortexNeuron> neurons) {
         NeocortexNeuron bestNeuron = null;
-        int highestPriority = -1;
         int lowestOccupancy = 5;
 
         for (NeocortexNeuron neuron : neurons) {
@@ -262,9 +286,7 @@ public class MatriarchDataStorage extends SavedData {
             }
 
             if (occupiedSlots < 4) {
-                int priority = neuron.getPriority();
-                if (priority > highestPriority || (priority == highestPriority && occupiedSlots < lowestOccupancy)) {
-                    highestPriority = priority;
+                if (occupiedSlots < lowestOccupancy) {
                     lowestOccupancy = occupiedSlots;
                     bestNeuron = neuron;
                 }
@@ -278,7 +300,6 @@ public class MatriarchDataStorage extends SavedData {
         if (primaryNeuron == null) return null;
 
         NeocortexNeuron bestNeuron = null;
-        int highestPriority = -1;
         int lowestOccupancy = 5;
 
         for (NeocortexNeuron neuron : neurons) {
@@ -292,9 +313,7 @@ public class MatriarchDataStorage extends SavedData {
             }
 
             if (occupiedSlots < 4) {
-                int priority = neuron.getPriority();
-                if (priority > highestPriority || (priority == highestPriority && occupiedSlots < lowestOccupancy)) {
-                    highestPriority = priority;
+                if (occupiedSlots < lowestOccupancy) {
                     lowestOccupancy = occupiedSlots;
                     bestNeuron = neuron;
                 }
@@ -362,6 +381,14 @@ public class MatriarchDataStorage extends SavedData {
                 experimentingEnvironmentMap.put(environment.getUuid(), environment);
             }
         }
+        if (tag.contains("Decisions", 9)) {
+            var list = tag.getList("Decisions", 10);
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag entry = list.getCompound(i);
+                Decision synapse = Decision.deserializeNBT(entry);
+                decisions.put(synapse.getUuid(), synapse);
+            }
+        }
         return data;
     }
 
@@ -385,6 +412,11 @@ public class MatriarchDataStorage extends SavedData {
         }
         compoundTag.put("Environment", environmentList);
 
+        var decision = new net.minecraft.nbt.ListTag();
+        for (Decision decision1 : decisions.values()) {
+            decision.add(decision1.serializeNBT());
+        }
+        compoundTag.put("Decisions", decision);
 
         return compoundTag;
     }

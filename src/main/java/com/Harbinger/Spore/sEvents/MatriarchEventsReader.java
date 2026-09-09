@@ -7,6 +7,7 @@ import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.Decision;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
@@ -58,6 +59,7 @@ public class MatriarchEventsReader {
             if (tick % 40 == 0){
                 MatriarchDataStorage.tickNeurons();
                 MatriarchDataStorage.tickSynapses();
+                MatriarchDataStorage.tickDecision();
             }
         }
     }
@@ -105,13 +107,55 @@ public class MatriarchEventsReader {
             }
         }
     }
+    public static void findAndRewardDecision(String victim,String id, int value,int variant){
+        Collection<Decision> decisions = MatriarchDataStorage.getDecisions();
+        if (decisions.isEmpty()){
+            return;
+        }
+        for (Decision decision : decisions){
+            if (decision.getTargetId().equals(victim)){
+                String[] val = new String[]{id, String.valueOf(variant)};
+                if (decision.getMobs().containsKey(val)){
+                    decision.addBiomass(value);
+                }
+            }
+        }
+    }
+    public static void findAndPunishDecision(String victim,String id, int value,int variant){
+        Collection<Decision> decisions = MatriarchDataStorage.getDecisions();
+        if (decisions.isEmpty()){
+            return;
+        }
+        for (Decision decision : decisions){
+            if (decision.getTargetId().equals(victim)){
+                String[] val = new String[]{id, String.valueOf(variant)};
+                if (decision.getMobs().containsKey(val)){
+                    decision.removeBiomass(value);
+                }
+            }
+        }
+    }
+    public static void findAndPunishDecision(String victim,String id,int variant){
+        Collection<Decision> decisions = MatriarchDataStorage.getDecisions();
+        if (decisions.isEmpty()){
+            return;
+        }
+        for (Decision decision : decisions){
+            if (decision.getTargetId().equals(victim)){
+                String[] val = new String[]{id, String.valueOf(variant)};
+                if (decision.getMobs().containsKey(val)){
+                    decision.removeBiomass(decision.getMobs().get(val));
+                }
+            }
+        }
+    }
 
     @SubscribeEvent
     public static void DamageReader(LivingDamageEvent event) {
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
+        Entity attacker = event.getSource().getEntity();
+        LivingEntity victim = event.getEntity();
         if (environment != null){
-            Entity attacker = event.getSource().getEntity();
-            LivingEntity victim = event.getEntity();
 
             if (event.getSource().is(DamageTypes.ON_FIRE) && Utilities.TARGET_SELECTOR.Test(victim)){
                 environment.rewardFireMobs();
@@ -135,6 +179,12 @@ public class MatriarchEventsReader {
                 }
             }
         }
+        if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
+            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(),1,living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
+        }
+        if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
+            findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),2,victim instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
+        }
     }
     public static boolean wearsArmor(LivingEntity living){
         for (ItemStack slot : living.getArmorSlots()){
@@ -148,8 +198,8 @@ public class MatriarchEventsReader {
     public static void DeathReader(LivingDeathEvent event) {
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
         LivingEntity victim = event.getEntity();
+        Entity attacker = event.getSource().getEntity();
         if (environment != null){
-            Entity attacker = event.getSource().getEntity();
             if (attacker instanceof LivingEntity living && living.getType().is(INFECTED) &&
                     Objects.equals(victim.getEncodeId(), environment.getEntityIds())){
 
@@ -166,6 +216,12 @@ public class MatriarchEventsReader {
                 float ineffectiveness = 0.5f;
                 environment.punishMob(victim, ineffectiveness);
             }
+        }
+        if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
+            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(), (int) victim.getMaxHealth(),living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
+        }
+        if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
+            findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),2,victim instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
         }
     }
     public static MatriarchExperimentingEnvironment isExperimentingArea(BlockPos pos){
@@ -192,35 +248,10 @@ public class MatriarchEventsReader {
                 .executes(arguments -> {
                     Entity entity = arguments.getSource().getEntity();
                     if (entity instanceof Player player){
-                        for(NeocortexNeuron neuron : MatriarchDataStorage.getNeurologicRequests()){
-                            player.displayClientMessage(Component.literal("U"),false);
-                            player.displayClientMessage(Component.literal(neuron.getUuid().toString()),false);
-                            player.displayClientMessage(Component.literal(neuron.getPriority()+" Priority"),false);
-                            player.displayClientMessage(Component.literal(neuron.getLife()+" Life"),false);
-                        }
-                        for(NeocortexSynapse neuron : MatriarchDataStorage.getSynapticRequests()){
-                            player.displayClientMessage(Component.literal("00000000000000000000000000000"),false);
-                            player.displayClientMessage(Component.literal(neuron.getUuid().toString()),false);
-                            player.displayClientMessage(Component.literal("Horde size "+neuron.getHordeSize()),false);
-                            player.displayClientMessage(Component.literal("entity Id "+neuron.getEntityId()),false);
-                            player.displayClientMessage(Component.literal("Main Parent "+neuron.getPrimariParent()),false);
-                            player.displayClientMessage(Component.literal("Second Parent "+neuron.getSecondaryParent()),false);
-                            for(String s : neuron.getEffectiveMobs()){
-                                player.displayClientMessage(Component.literal(s),false);
-                            }
-                            player.displayClientMessage(Component.literal("____________"),false);
-                            for(String s : neuron.getEffectiveOrganoids()){
-                                player.displayClientMessage(Component.literal(s),false);
-                            }
-                            player.displayClientMessage(Component.literal("____________"),false);
-                            for(String s : neuron.getEffectiveAttributes()){
-                                player.displayClientMessage(Component.literal(s),false);
-                            }
-                        }
                         player.displayClientMessage(Component.literal("........................................"),false);
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getNeurologicRequests().size()+" Neurons"),false);
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getSynapticRequests().size()+" Synapses"),false);
-
+                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getDecisions().size()+" Synapses"),false);
                     }
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
@@ -301,14 +332,19 @@ public class MatriarchEventsReader {
                                 player.displayClientMessage(Component.literal("§cMatriarch position is ZERO!"), false);
                                 continue;
                             }
-
+                            Decision decision = new Decision(synapse.getUuid(),entityId);
                             for (int e = 0; e < hordeSize; e++) {
                                 String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
                                 if (mobs == null || mobs.length < 2) {
                                     player.displayClientMessage(Component.literal("§cInvalid mob data from decision!"), false);
                                     continue;
                                 }
-                                summonVerva(mobs,serverLevel,e,hordeSize,player,basePos);
+                                String mobId = mobs[0];
+                                int variant = Integer.parseInt(mobs[1]);
+                                int cost = Integer.parseInt(mobs[2]);
+                                summonVerva(mobId,variant,serverLevel,e,hordeSize,player,basePos);
+                                decision.addMobs(mobId,variant,cost);
+                                decision.removeBiomass(cost);
                             }
                             for (int e = 0; e < hordeSize/2; e++) {
                                 String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.ORGANOID);
@@ -316,9 +352,15 @@ public class MatriarchEventsReader {
                                     player.displayClientMessage(Component.literal("§cInvalid organoid data from decision!"), false);
                                     continue;
                                 }
-                                summonOrganoid(mobs,serverLevel,e,hordeSize,player,basePos);;
+                                String mobId = mobs[0];
+                                int variant = Integer.parseInt(mobs[1]);
+                                int cost = Integer.parseInt(mobs[2]);
+                                summonOrganoid(mobId,variant,serverLevel,e,hordeSize,player,basePos);
+                                decision.addMobs(mobId,variant,cost);
+                                decision.removeBiomass(cost);
                             }
-
+                            player.displayClientMessage(Component.literal("§cCreating Decision for neuron balancing!"), false);
+                            dataStorage.addDecision(decision);
                             break;
 
                         } else {
@@ -432,9 +474,7 @@ public class MatriarchEventsReader {
 
     }
 
-    public static void summonVerva(String[] mobs,ServerLevel serverLevel,int e,int hordeSize,Player player,BlockPos basePos){
-        String mobId = mobs[0];
-        int variant = Integer.parseInt(mobs[1]);
+    public static void summonVerva(String mobId,int variant,ServerLevel serverLevel,int e,int hordeSize,Player player,BlockPos basePos){
 
         // Create the entity
         Verwa verwa = new Verwa(Sentities.VERVA.get(), serverLevel);
@@ -454,12 +494,10 @@ public class MatriarchEventsReader {
         // Add to world
         serverLevel.addFreshEntity(verwa);
         player.displayClientMessage(Component.literal(
-                "§7Selected Mob: §f" + mobs[0] + " (Variant: " + mobs[1] + ")"
+                "§7Selected Mob: §f" + mobId + " (Variant: " + variant + ")"
         ), false);
     }
-    public static void summonOrganoid(String[] mobs,ServerLevel serverLevel,int e,int hordeSize,Player player,BlockPos basePos){
-        String mobId = mobs[0];
-        int variant = Integer.parseInt(mobs[1]);
+    public static void summonOrganoid(String mobId,int variant,ServerLevel serverLevel,int e,int hordeSize,Player player,BlockPos basePos){
         EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(mobId));
         if (type == null){
             return;
@@ -484,7 +522,7 @@ public class MatriarchEventsReader {
         entity.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
         serverLevel.addFreshEntity(entity);
         player.displayClientMessage(Component.literal(
-                "§7Selected Mob: §f" + mobs[0] + " (Variant: " + mobs[1] + ")"
+                "§7Selected Mob: §f" + mobId + " (Variant: " + variant + ")"
         ), false);
     }
 }

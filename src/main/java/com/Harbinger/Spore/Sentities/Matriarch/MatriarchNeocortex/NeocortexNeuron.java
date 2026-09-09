@@ -3,27 +3,22 @@ package com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
 public class NeocortexNeuron {
-    private static final RandomSource randomSource = RandomSource.create();
     private final UUID uuid;
     private int life;
-    private int priority;
     private final UUID[] synapses = new UUID[4];
 
-    public NeocortexNeuron(UUID uuid, int life, int priority) {
+    public NeocortexNeuron(UUID uuid, int life) {
         this.uuid = uuid;
         this.life = life;
-        this.priority = priority;
     }
     public NeocortexNeuron() {
         this.uuid = UUID.randomUUID();
         this.life = 100;
-        this.priority = randomSource.nextInt(1,101);
     }
 
     public void setSynapses(UUID uuid, int val){
@@ -35,18 +30,12 @@ public class NeocortexNeuron {
     public UUID getUuid(){
         return uuid;
     }
-    public void rewardNeuron(){
-        this.life = 100;
-        this.priority++;
-    }
+
     public void ageNeuron(){
         this.life--;
     }
-    public void hurtNeuron(){
-        this.priority--;
-    }
-    public int getPriority() {
-        return priority;
+    public void changeNeuron(int e){
+        this.life = life+e;
     }
     public int getLife() {
         return life;
@@ -76,7 +65,6 @@ public class NeocortexNeuron {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("NeuronId", uuid);
         tag.putInt("Life", life);
-        tag.putInt("Priority", priority);
         ListTag synapseIds = new ListTag();
         for (UUID uuid1 : synapses) {
             CompoundTag synapse = new CompoundTag();
@@ -95,8 +83,7 @@ public class NeocortexNeuron {
     public static NeocortexNeuron deserializeNBT(CompoundTag tag) {
         UUID uuid1 = tag.getUUID("NeuronId");
         int i = tag.getInt("Life");
-        int o = tag.getInt("Priority");
-        NeocortexNeuron neuron = new NeocortexNeuron(uuid1, i, o);
+        NeocortexNeuron neuron = new NeocortexNeuron(uuid1, i);
 
         ListTag synapseList = tag.getList("synapseIds", 10);
         for (int e = 0; e < synapseList.size() && e < 4; e++) {
