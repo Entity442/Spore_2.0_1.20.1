@@ -224,6 +224,13 @@ public class MatriarchDataStorage extends SavedData {
     public static void InstallSynapse(ServerLevel serverLevel, NeocortexSynapse synapse) {
         synchronized (neuronCreationLock) {
             Collection<NeocortexNeuron> neuronCollection = getNeurologicRequests();
+            if (neuronCollection.size() < 4){
+                for (int i = 0;i<4;i++){
+                    NeocortexNeuron neuron = new NeocortexNeuron();
+                    neurons.put(neuron.getUuid(),neuron);
+                }
+                neuronCollection = getNeurologicRequests();
+            }
             MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
             if (neuronCollection.size() < NEURON_COUNT && dataStorage.shouldCreateNewNeuron(neuronCollection)) {
                 NeocortexNeuron newNeuron = dataStorage.createAndConnectNeuron(synapse, neuronCollection);
