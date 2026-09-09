@@ -12,7 +12,6 @@ import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynap
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -25,7 +24,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -138,6 +136,10 @@ public class Matriarch extends UtilityEntity implements Enemy {
     }
 
 
+    @Override
+    public boolean removeWhenFarAway(double p_21542_) {
+        return false;
+    }
 
     @Override
     protected void registerGoals() {
@@ -156,6 +158,11 @@ public class Matriarch extends UtilityEntity implements Enemy {
 
     @Override
     public boolean shouldRender(double p_20296_, double p_20297_, double p_20298_) {
+        return true;
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double p_19883_) {
         return true;
     }
 
@@ -195,7 +202,7 @@ public class Matriarch extends UtilityEntity implements Enemy {
             BlockPos pos1 = new BlockPos((int) vec3.x, (int) vec3.y, (int) vec3.z);
             setLookLocation(pos1);
         }
-        if (tickCount % 80 == 0){
+        if (tickCount % 200 == 0){
             LivingEntity living = getTarget();
             if (living != null){
                 spawnAndLearnStuff(living);

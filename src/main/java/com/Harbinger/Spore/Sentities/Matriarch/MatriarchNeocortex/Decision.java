@@ -10,7 +10,7 @@ public class Decision {
     protected final UUID uuid;
     protected final UUID synapse;
     protected final String targetId;
-    protected final Map<String[],Integer> mobs = new HashMap<>();
+    protected final Map<String,Integer> mobs = new HashMap<>();
     protected int biomassUse = 0;
     protected int life = 30;
 
@@ -52,9 +52,9 @@ public class Decision {
         return life <= 0;
     }
     public void addMobs(String id,int var,int cost){
-        mobs.put(new String[]{id, String.valueOf(var)},cost);
+        mobs.put(id+"|"+ var,cost);
     }
-    public Map<String[],Integer> getMobs(){
+    public Map<String,Integer> getMobs(){
         return mobs;
     }
     public void changeNeuron(){
@@ -76,15 +76,12 @@ public class Decision {
         tag.putInt("Biomass", biomassUse);
         tag.putInt("Life", life);
         ListTag rewardList = new ListTag();
-        for (Map.Entry<String[], Integer> entry : mobs.entrySet()) {
-            String[] key = entry.getKey();
-            if (key.length >= 2) {
-                CompoundTag entryTag = new CompoundTag();
-                entryTag.putString("MobId", key[0]);
-                entryTag.putInt("Variant", Integer.parseInt(key[1]));
-                entryTag.putInt("Reward", entry.getValue());
-                rewardList.add(entryTag);
-            }
+        for (Map.Entry<String, Integer> entry : mobs.entrySet()) {
+            String key = entry.getKey();
+            CompoundTag entryTag = new CompoundTag();
+            entryTag.putString("MobId", key);
+            entryTag.putInt("Reward", entry.getValue());
+            rewardList.add(entryTag);
         }
         tag.put("Mobs", rewardList);
         return tag;
@@ -103,9 +100,8 @@ public class Decision {
         for (int i = 0; i < rewardList.size(); i++) {
             CompoundTag entryTag = rewardList.getCompound(i);
             String mobId = entryTag.getString("MobId");
-            int variant = entryTag.getInt("Variant");
             int reward = entryTag.getInt("Reward");
-            decision.mobs.put(new String[]{mobId, String.valueOf(variant)}, reward);
+            decision.mobs.put(mobId, reward);
         }
         return decision;
     }

@@ -114,8 +114,8 @@ public class MatriarchEventsReader {
         }
         for (Decision decision : decisions){
             if (decision.getTargetId().equals(victim)){
-                String[] val = new String[]{id, String.valueOf(variant)};
-                if (decision.getMobs().containsKey(val)){
+                String key = id + "|" + variant;
+                if (decision.getMobs().containsKey(key)){
                     decision.addBiomass(value);
                 }
             }
@@ -128,8 +128,8 @@ public class MatriarchEventsReader {
         }
         for (Decision decision : decisions){
             if (decision.getTargetId().equals(victim)){
-                String[] val = new String[]{id, String.valueOf(variant)};
-                if (decision.getMobs().containsKey(val)){
+                String key = id + "|" + variant;
+                if (decision.getMobs().containsKey(key)){
                     decision.removeBiomass(value);
                 }
             }
@@ -142,9 +142,9 @@ public class MatriarchEventsReader {
         }
         for (Decision decision : decisions){
             if (decision.getTargetId().equals(victim)){
-                String[] val = new String[]{id, String.valueOf(variant)};
-                if (decision.getMobs().containsKey(val)){
-                    int e = Math.max(2,decision.getMobs().get(val));
+                String key = id + "|" + variant;
+                if (decision.getMobs().containsKey(key)){
+                    int e = Math.max(2,decision.getMobs().get(key));
                     decision.removeBiomass(e/2);
                 }
             }
@@ -181,8 +181,8 @@ public class MatriarchEventsReader {
             }
         }
         if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
-            float damageRatio = event.getAmount() * 0.25f;
-            int reward = (int) Math.max(1, damageRatio);
+            float damageRatio = event.getAmount();
+            int reward = (int) Math.min(10, damageRatio);
             findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(),reward,living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
         }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
@@ -258,6 +258,7 @@ public class MatriarchEventsReader {
                         for (NeocortexNeuron neuron : MatriarchDataStorage.getNeurologicRequests()){
                             player.displayClientMessage(Component.literal(neuron.getUuid()+" neuron with health "+ neuron.getLife()),false);
                         }
+                        player.displayClientMessage(Component.literal("============================="),false);
                         for (NeocortexSynapse neuron : MatriarchDataStorage.getSynapticRequests()){
                             StringBuilder string = new StringBuilder();
                             for (String s : neuron.getEffectiveMobs()){
@@ -268,8 +269,15 @@ public class MatriarchEventsReader {
                             }
                             player.displayClientMessage(Component.literal(neuron.getUuid()+" Synapse with target "+ neuron.getEntityId() + " with counters "+ string),false);
                         }
+                        player.displayClientMessage(Component.literal("============================="),false);
                         for (Decision decision : MatriarchDataStorage.getDecisions()){
+                            StringBuilder string = new StringBuilder();
+                            for (Map.Entry<String, Integer> entry : decision.getMobs().entrySet()){
+                                String values = entry.getKey();
+                                string.append(values).append(" ");
+                            }
                             player.displayClientMessage(Component.literal(decision.getTargetId()+" decision with biomass that was used and received "+ decision.getBiomassUse() + " and Hp "+decision.getLife()),false);
+                            player.displayClientMessage(Component.literal("values "+string),false);
                         }
                     }
                     return 1;
