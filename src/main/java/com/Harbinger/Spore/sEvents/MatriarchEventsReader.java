@@ -283,7 +283,7 @@ public class MatriarchEventsReader {
             }
         }
         if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
-            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(), (int) victim.getMaxHealth(),living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
+            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(), (int) victim.getMaxHealth()/2,living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
         }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
             findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),victim instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
@@ -341,6 +341,7 @@ public class MatriarchEventsReader {
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getNeurologicRequests().size()+" Neurons"),false);
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getSynapticRequests().size()+" Synapses"),false);
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getDecisions().size()+" Decisions"),false);
+                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getPlayer().size()+" Players"),false);
                         for (NeocortexNeuron neuron : MatriarchDataStorage.getNeurologicRequests()){
                             player.displayClientMessage(Component.literal(neuron.getUuid()+" neuron with health "+ neuron.getLife()),false);
                         }
