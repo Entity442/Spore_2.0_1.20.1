@@ -77,6 +77,12 @@ public class NeocortexSynapse {
     public NeocortexNeuron getSecondaryParent(){
         return MatriarchDataStorage.getNeuron(SecondaryParent);
     }
+    public UUID getPrimariParentUUID(){
+        return PrimaryParent;
+    }
+    public UUID getSecondaryParentUUID(){
+        return SecondaryParent;
+    }
     public int getHordeSize(){
         return hordeSize;
     }

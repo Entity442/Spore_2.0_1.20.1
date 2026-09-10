@@ -5,12 +5,12 @@ import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.Sentities.BaseEntities.Calamity;
+import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.Decision;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.*;
+import com.Harbinger.Spore.Sentities.Organoids.Proto;
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.Sentities.Organoids.Womb;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
@@ -21,6 +21,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
@@ -60,6 +61,7 @@ public class MatriarchEventsReader {
                 MatriarchDataStorage.tickNeurons();
                 MatriarchDataStorage.tickSynapses();
                 MatriarchDataStorage.tickDecision();
+                MatriarchDataStorage.tickPlayerTracker();
             }
         }
     }
@@ -87,7 +89,26 @@ public class MatriarchEventsReader {
                 }
             }
         }
+        if (event.getEntity() instanceof ServerPlayer player){
+            PlayerTracker playerTracker = tracker(player);
+            if (playerTracker != null){
+                playerTracker.rewardToxicMobs();
+            }
+        }
     }
+    public static PlayerTracker tracker(ServerPlayer player){
+        ServerLevel serverLevel = player.serverLevel();
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
+        Collection<PlayerTracker> playerTrackers = MatriarchDataStorage.getPlayer();
+        for(PlayerTracker tracker : playerTrackers){
+            if (tracker.getUuid().equals(player.getUUID())){
+                return tracker;
+            }
+        }
+        dataStorage.addPlayerTracker(new PlayerTracker(player.getUUID(),serverLevel.dimension()));
+        return null;
+    }
+
     @SubscribeEvent
     public static void eraseData(LevelEvent.Unload event){
         MatriarchDataStorage.clearData();
@@ -104,6 +125,12 @@ public class MatriarchEventsReader {
             environment.rewardRangedMobs();
             if (Math.random() < 0.5){
                 environment.setEffectIds("spore:ballistic");
+            }
+        }
+        if (event.getEntity() instanceof ServerPlayer player){
+            PlayerTracker playerTracker = tracker(player);
+            if (playerTracker != null){
+                playerTracker.rewardRangedMobs();
             }
         }
     }
@@ -185,9 +212,44 @@ public class MatriarchEventsReader {
             int reward = (int) Math.min(10, damageRatio);
             findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(),reward,living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
         }
+        if (victim instanceof ServerPlayer player){
+            PlayerTracker playerTracker = tracker(player);
+            if (playerTracker != null){
+                if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
+                    playerTracker.rewardMob(living,0.1f);
+                    if (living.isInWater()){
+                        playerTracker.rewardWaterMobs();
+                    }
+                    if (!living.isInWater() && !living.onGround()){
+                        playerTracker.rewardFlyingMobs();
+                    }
+                }
+                if (player.isOnFire()){
+                    playerTracker.rewardFireMobs();
+                }
+            }
+        }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
             findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),2,victim instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
+            if (attacker instanceof ServerPlayer player && victimBuffed(victim)){
+                PlayerTracker playerTracker = tracker(player);
+                if (playerTracker != null){
+                    playerTracker.rewardSupportMobs();
+                }
+            }
         }
+    }
+    public static boolean victimBuffed(LivingEntity living){
+        Collection<MobEffectInstance> instances = living.getActiveEffects();
+        if (instances.isEmpty()){
+            return false;
+        }
+        for (MobEffectInstance instance : instances){
+            if (instance.getEffect().isBeneficial()){
+                return true;
+            }
+        }
+        return false;
     }
     public static boolean wearsArmor(LivingEntity living){
         for (ItemStack slot : living.getArmorSlots()){
@@ -226,6 +288,30 @@ public class MatriarchEventsReader {
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
             findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),victim instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
         }
+
+        if (victim instanceof ServerPlayer player && attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
+            PlayerTracker playerTracker = tracker(player);
+            if (playerTracker != null){
+                playerTracker.rewardMob(victim,2);
+                playerTracker.removeHordeSize();
+            }
+        }
+        if (attacker instanceof ServerPlayer player && victim.getType().is(INFECTED)){
+            PlayerTracker playerTracker = tracker(player);
+            if (playerTracker != null){
+                playerTracker.punishMob(victim);
+                if (victim instanceof Hyper){
+                    playerTracker.addHordeSize();
+                }
+                if (victim instanceof Calamity){
+                    playerTracker.addHordeSize();
+                }
+                if (victim instanceof Proto){
+                    playerTracker.maxHorde();
+                }
+            }
+        }
+
     }
     public static MatriarchExperimentingEnvironment isExperimentingArea(BlockPos pos){
         Collection<MatriarchExperimentingEnvironment> environments = MatriarchDataStorage.getExperimentingEnvironmentMap();

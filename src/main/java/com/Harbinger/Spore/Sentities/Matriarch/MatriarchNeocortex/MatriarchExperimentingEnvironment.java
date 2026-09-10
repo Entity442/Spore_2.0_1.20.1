@@ -298,7 +298,7 @@ public class MatriarchExperimentingEnvironment {
             return Math.random() < 0.5f ? getRandomMobInBothCategories(flyingMobs, category) : getRandomMobInBothCategories(rangedMobs, category);
         }
 
-        if (threatLevel > 2 && Math.random() < 0.15 && unusualUsers.length > 0){
+        if (threatLevel > 2 && Math.random() < 0.3 && unusualUsers.length > 0){
             return unusualUsers[randomSource.nextInt(unusualUsers.length)];
         }
 

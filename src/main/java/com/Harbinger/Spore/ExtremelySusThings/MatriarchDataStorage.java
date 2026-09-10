@@ -1,9 +1,6 @@
 package com.Harbinger.Spore.ExtremelySusThings;
 
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.Decision;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -19,6 +16,7 @@ public class MatriarchDataStorage extends SavedData {
     protected static final Map<UUID, NeocortexNeuron> neurons = new HashMap<>();
     protected static final Map<UUID, MatriarchExperimentingEnvironment> experimentingEnvironmentMap = new HashMap<>();
     protected static final Map<UUID, Decision> decisions = new HashMap<>();
+    protected static final Map<UUID, PlayerTracker> playerTracker = new HashMap<>();
     private static final Object neuronCreationLock = new Object();
     public MatriarchDataStorage() {
         super();
@@ -36,10 +34,15 @@ public class MatriarchDataStorage extends SavedData {
         neurons.clear();
         experimentingEnvironmentMap.clear();
         decisions.clear();
+        playerTracker.clear();
     }
 
     public static Collection<Decision> getDecisions() {
         return decisions.values();
+    }
+
+    public static Collection<PlayerTracker> getPlayer() {
+        return playerTracker.values();
     }
 
     public static Collection<MatriarchExperimentingEnvironment> getExperimentingEnvironmentMap() {
@@ -65,6 +68,10 @@ public class MatriarchDataStorage extends SavedData {
         decisions.put(request.getUuid(), request);
         setDirty();
     }
+    public void addPlayerTracker(PlayerTracker request) {
+        playerTracker.put(request.getUuid(), request);
+        setDirty();
+    }
 
     public void addSynapse(NeocortexSynapse request) {
         synapses.put(request.getUuid(), request);
@@ -74,6 +81,12 @@ public class MatriarchDataStorage extends SavedData {
     public void addNewExperimentArea(MatriarchExperimentingEnvironment area){
         experimentingEnvironmentMap.put(area.getUuid(), area);
         setDirty();
+    }
+    public static void tickPlayerTracker() {
+        for (Map.Entry<UUID, PlayerTracker> entry : playerTracker.entrySet()) {
+            PlayerTracker environment = entry.getValue();
+            environment.tick();
+        }
     }
 
     public static void tickTesting() {
@@ -210,6 +223,23 @@ public class MatriarchDataStorage extends SavedData {
             }
         }
         return false;
+    }
+    public void modifyExistingSynapse(UUID uuid,int size,List<String> mobList,List<String> organoidList){
+        Collection<NeocortexSynapse> synapseCollection = getSynapticRequests();
+        if (synapseCollection.isEmpty()){
+            return;
+        }
+        for (NeocortexSynapse synapse : synapseCollection){
+            UUID playerUUID = synapse.getPlayerUUID();
+            if (playerUUID != null && playerUUID.equals(uuid)){
+                NeocortexSynapse neocortexSynapse = new NeocortexSynapse(size,uuid,null,synapse.getPrimariParentUUID(),synapse.getSecondaryParentUUID(),synapse.getUuid());
+                neocortexSynapse.setEffectiveMobs(mobList);
+                neocortexSynapse.setEffectiveOrganoids(organoidList);
+                synapses.put(synapse.getUuid(),neocortexSynapse);
+                setDirty();
+                break;
+            }
+        }
     }
     public boolean isTestingAreaAround(String val){
         Collection<MatriarchExperimentingEnvironment> environments = getExperimentingEnvironmentMap();
@@ -396,6 +426,14 @@ public class MatriarchDataStorage extends SavedData {
                 decisions.put(synapse.getUuid(), synapse);
             }
         }
+        if (tag.contains("PlayerTracker", 9)) {
+            var list = tag.getList("PlayerTracker", 10);
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag entry = list.getCompound(i);
+                PlayerTracker synapse = PlayerTracker.deserializeNBT(entry);
+                playerTracker.put(synapse.getUuid(), synapse);
+            }
+        }
         return data;
     }
 
@@ -425,6 +463,11 @@ public class MatriarchDataStorage extends SavedData {
         }
         compoundTag.put("Decisions", decision);
 
+        var tracker = new net.minecraft.nbt.ListTag();
+        for (PlayerTracker tracker1 : playerTracker.values()) {
+            tracker.add(tracker1.serializeNBT());
+        }
+        compoundTag.put("PlayerTracker", tracker);
         return compoundTag;
     }
 }

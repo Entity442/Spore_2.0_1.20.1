@@ -59,13 +59,13 @@ public class Decision {
     }
     public void changeNeuron(){
         NeocortexSynapse synapse1 = MatriarchDataStorage.getSynapse(synapse);
+        if (synapse1 == null){
+            return;
+        }
         NeocortexNeuron neuron = synapse1.getPrimariParent();
         if (neuron != null){
             int val = Math.min(100,getBiomassUse());
             neuron.changeNeuron(val);
-            System.out.print("Changed neuron by " + val);
-        }else {
-            System.out.print("Failed to find neuron");
         }
     }
     public CompoundTag serializeNBT() {
