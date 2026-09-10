@@ -321,7 +321,7 @@ public class MatriarchExperimentingEnvironment {
         return Math.random() < 0.1 * threatLevel ? extremeMobs : evolvedMobs;
     }
 
-    protected void summonMob(String[] ids, Vec3 pos){
+    protected void summonMob(String[] ids, Vec3 pos) {
         if (ids == null || ids.length < 2) {
             return;
         }
@@ -332,7 +332,7 @@ public class MatriarchExperimentingEnvironment {
         int var;
         try {
             var = Integer.parseInt(ids[1]);
-        }catch (NumberFormatException e) {
+        } catch (NumberFormatException e) {
             var = -1;
         }
         ServerLevel serverLevel = getDimension();
@@ -342,24 +342,150 @@ public class MatriarchExperimentingEnvironment {
         }
 
         EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(location);
-        if (type != null){
-            Entity summoned = type.create(serverLevel);
-            if (!(summoned instanceof Mob mob)){
-                return;
+        if (type == null) {
+            return;
+        }
+
+        // Find a valid spawn position using ray tracing
+        Vec3 spawnPos = findValidSpawnPosition(serverLevel, pos);
+        if (spawnPos == null) {
+            return; // No valid position found
+        }
+
+        Entity summoned = type.create(serverLevel);
+        if (!(summoned instanceof Mob mob)) {
+            return;
+        }
+
+        mob.moveTo(spawnPos.x, spawnPos.y, spawnPos.z,
+                serverLevel.random.nextFloat() * 360f, 0f);
+
+        mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()),
+                MobSpawnType.REINFORCEMENT, null, null);
+
+        if (var != -1 && mob instanceof VariantKeeper keeper) {
+            keeper.setVariant(var);
+        }
+
+        serverLevel.addFreshEntity(mob);
+
+        if (!rewardMap.containsKey(ids)) {
+            rewardMap.put(ids, 0f);
+            discardList.add(new String[]{ids[0], ids[1]});
+        }
+    }
+
+    private Vec3 findValidSpawnPosition(ServerLevel level, Vec3 targetPos) {
+        // Configuration
+        final int MAX_ATTEMPTS = 20;
+        final double MIN_DISTANCE = 3.0;
+        final double MAX_DISTANCE = 12.0;
+        final double RAY_STEP = 0.5;
+
+        for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+            // Pick a random position in a ring around the target
+            double angle = level.random.nextDouble() * Math.PI * 2;
+            double distance = MIN_DISTANCE + level.random.nextDouble() * (MAX_DISTANCE - MIN_DISTANCE);
+
+            double x = targetPos.x + Math.cos(angle) * distance;
+            double z = targetPos.z + Math.sin(angle) * distance;
+
+            // Find the ground level at this position
+            BlockPos checkPos = new BlockPos((int) x, (int) targetPos.y + 3, (int) z);
+            Vec3 candidatePos = findGroundPosition(level, checkPos);
+
+            if (candidatePos == null) {
+                continue;
             }
-            mob.moveTo(blockPos.getX(), blockPos.getY()+1, blockPos.getZ());
-            mob.randomTeleport(pos.x, pos.y+2, pos.z,false);
-            mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()),
-                    MobSpawnType.REINFORCEMENT, null, null);
-            if (var != -1 && mob instanceof VariantKeeper keeper){
-                keeper.setVariant(var);
-            }
-            serverLevel.addFreshEntity(mob);
-            if (!rewardMap.containsKey(ids)){
-                rewardMap.put(ids, 0f);
-                discardList.add(new String[]{ids[0],ids[1]});
+
+            // Check if the mob can path to the target from here
+            if (hasPathToTarget(level, candidatePos, targetPos)) {
+                return candidatePos;
             }
         }
+
+        // Fallback: try to spawn as close as possible with clear line of sight
+        return findFallbackPosition(level, targetPos);
+    }
+
+    private Vec3 findGroundPosition(ServerLevel level, BlockPos start) {
+        BlockPos.MutableBlockPos mutable = start.mutable();
+
+        // Scan down for solid ground
+        for (int y = 0; y < 8; y++) {
+            mutable.setY(start.getY() - y);
+
+            if (!level.isEmptyBlock(mutable) && level.getBlockState(mutable).isSolid()) {
+                // Found ground, spawn one block above
+                BlockPos above = mutable.above();
+                if (level.isEmptyBlock(above) && level.isEmptyBlock(above.above())) {
+                    return new Vec3(
+                            mutable.getX() + 0.5,
+                            above.getY(),
+                            mutable.getZ() + 0.5
+                    );
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private boolean hasPathToTarget(ServerLevel level, Vec3 start, Vec3 target) {
+        // First, ray trace to check for solid obstructions
+        Vec3 direction = target.subtract(start).normalize();
+        double totalDistance = start.distanceTo(target);
+        double step = 0.5;
+
+        int solidBlocksHit = 0;
+
+        for (double d = step; d < totalDistance - step; d += step) {
+            Vec3 checkPoint = start.add(direction.scale(d));
+            BlockPos blockPos = new BlockPos(
+                    (int) Math.floor(checkPoint.x),
+                    (int) Math.floor(checkPoint.y),
+                    (int) Math.floor(checkPoint.z)
+            );
+
+            if (!level.isEmptyBlock(blockPos) && level.getBlockState(blockPos).isSolid()) {
+                solidBlocksHit++;
+                // Allow small obstructions (mobs can step up 1 block)
+                if (solidBlocksHit > 2) {
+                    return false;
+                }
+            } else {
+                // Reset counter on open air (allows stairs/slopes)
+                solidBlocksHit = 0;
+            }
+        }
+
+        return true;
+    }
+
+    private Vec3 findFallbackPosition(ServerLevel level, Vec3 targetPos) {
+        int[][] offsets = {
+                {1, 0}, {-1, 0}, {0, 1}, {0, -1},
+                {1, 1}, {1, -1}, {-1, 1}, {-1, -1}
+        };
+
+        List<int[]> shuffled = new ArrayList<>(Arrays.asList(offsets));
+        Collections.shuffle(shuffled, new Random(level.random.nextLong()));
+
+        for (int[] offset : shuffled) {
+            for (int dist = 2; dist <= 6; dist++) {
+                double x = targetPos.x + offset[0] * dist;
+                double z = targetPos.z + offset[1] * dist;
+
+                BlockPos checkPos = new BlockPos((int) x, (int) targetPos.y + 2, (int) z);
+                Vec3 groundPos = findGroundPosition(level, checkPos);
+
+                if (groundPos != null && hasPathToTarget(level, groundPos, targetPos)) {
+                    return groundPos;
+                }
+            }
+        }
+
+        return null;
     }
 
     public Collection<String[]> getStoredMobs(){
