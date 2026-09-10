@@ -261,7 +261,7 @@ public class PlayerTracker {
         return hordeSize;
     }
 
-    public void punishMob(LivingEntity entity) {
+    public void punishMob(LivingEntity entity,float val) {
         if (entity == null) return;
         String key = compareMobToData(entity);
         if (key == null) {
@@ -275,7 +275,7 @@ public class PlayerTracker {
             return;
         }
         float currentReward = rewardMap.getOrDefault(key, 0.5f);
-        float newReward = Math.max(0f, currentReward - 0.25f); // floor at 0
+        float newReward = Math.max(0f, currentReward - val); // floor at 0
         rewardMap.put(key, newReward);
         changes = true;
     }

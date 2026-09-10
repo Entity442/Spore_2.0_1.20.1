@@ -6,6 +6,7 @@ import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.BaseEntities.Calamity;
+import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
@@ -229,6 +230,12 @@ public class MatriarchEventsReader {
                 }
             }
         }
+        if (attacker instanceof ServerPlayer player && victim.getType().is(INFECTED)){
+            PlayerTracker playerTracker = tracker(player);
+            if (playerTracker != null){
+                playerTracker.punishMob(victim,0.15f);
+            }
+        }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
             findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),2,victim instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
             if (attacker instanceof ServerPlayer player && victimBuffed(victim)){
@@ -300,8 +307,11 @@ public class MatriarchEventsReader {
         if (attacker instanceof ServerPlayer player && victim.getType().is(INFECTED)){
             PlayerTracker playerTracker = tracker(player);
             if (playerTracker != null){
-                playerTracker.punishMob(victim);
-                if (victim instanceof Hyper){
+                playerTracker.punishMob(victim,0.5f);
+                if (victim instanceof EvolvedInfected && Math.random() < 0.1){
+                    playerTracker.addHordeSize();
+                }
+                if (victim instanceof Hyper && Math.random() < 0.5){
                     playerTracker.addHordeSize();
                 }
                 if (victim instanceof Calamity){
