@@ -292,8 +292,9 @@ public class MatriarchEventsReader {
         if (victim instanceof ServerPlayer player && attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
             PlayerTracker playerTracker = tracker(player);
             if (playerTracker != null){
-                playerTracker.rewardMob(victim,2);
+                playerTracker.rewardMob(living,2);
                 playerTracker.removeHordeSize();
+                playerTracker.rewardUnusualMobs();
             }
         }
         if (attacker instanceof ServerPlayer player && victim.getType().is(INFECTED)){

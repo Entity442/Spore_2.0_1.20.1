@@ -17,7 +17,7 @@ import java.util.*;
 
 public class PlayerTracker {
     private final UUID uuid;
-    private final net.minecraft.resources.ResourceKey<Level> dimension;
+    private final ResourceKey<Level> dimension;
     private final String[][] basicMobs;
     private final String[][] evolvedMobs;
     private final String[][] extremeMobs;
@@ -29,11 +29,15 @@ public class PlayerTracker {
     private final String[][] debuffMobs;
     private final String[][] fireUsers;
     private final String[][] unusualUsers;
-    private final Map<String[],Float> rewardMap = new HashMap<>();
-    private int hordeSize = 1;
+
+    private final Map<String, Float> rewardMap = new HashMap<>();
+
+    private final Map<String, String> costLookup = new HashMap<>();
+
+    private int hordeSize = 2;
     private boolean changes = false;
 
-    public PlayerTracker(UUID uuid, net.minecraft.resources.ResourceKey<Level> dimension) {
+    public PlayerTracker(UUID uuid, ResourceKey<Level> dimension) {
         this.uuid = uuid;
         this.dimension = dimension;
         basicMobs = unpackData(MatriarchConfig.SERVER.basic.get());
@@ -47,9 +51,37 @@ public class PlayerTracker {
         debuffMobs = unpackData(MatriarchConfig.SERVER.support_debuffs.get());
         fireUsers = unpackData(MatriarchConfig.SERVER.fire_users.get());
         unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
+
+        buildCostLookup();
     }
-    protected String[][] unpackData(List<? extends String> rawData){
-        if (rawData == null || rawData.isEmpty()){
+
+    private void buildCostLookup() {
+        String[][][] allLists = {
+                basicMobs, evolvedMobs, extremeMobs, organoidsMobs,
+                flyingMobs, waterMobs, rangedMobs, supportMobs,
+                debuffMobs, fireUsers, unusualUsers
+        };
+        for (String[][] list : allLists) {
+            for (String[] entry : list) {
+                if (entry.length >= 3) {
+                    costLookup.put(makeKey(entry[0], Integer.parseInt(entry[1])), entry[2]);
+                }
+            }
+        }
+    }
+
+    private static String makeKey(String id, int variant) {
+        return id + "|" + variant;
+    }
+
+    private static String[] parseKey(String key) {
+        int idx = key.lastIndexOf('|');
+        if (idx <= 0) return null;
+        return new String[]{key.substring(0, idx), key.substring(idx + 1)};
+    }
+
+    protected String[][] unpackData(List<? extends String> rawData) {
+        if (rawData == null || rawData.isEmpty()) {
             return new String[0][0];
         }
 
@@ -67,204 +99,245 @@ public class PlayerTracker {
         }
         return tempList.toArray(new String[0][0]);
     }
-    public boolean containsMob(LivingEntity living){
+
+    public boolean containsMob(LivingEntity living) {
         String id = living.getEncodeId();
         int e = living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1;
-        if (id == null){
+        if (id == null) {
             return false;
         }
-        if (readList(basicMobs,id,e)){
-            return true;
-        }else if (readList(evolvedMobs,id,e)){
-            return true;
-        }else if (readList(extremeMobs,id,e)){
-            return true;
-        }else if (readList(organoidsMobs,id,e)){
-            return true;
-        }else return readList(unusualUsers, id, e);
+        return readList(basicMobs, id, e)
+                || readList(evolvedMobs, id, e)
+                || readList(extremeMobs, id, e)
+                || readList(organoidsMobs, id, e)
+                || readList(unusualUsers, id, e)
+                || readList(flyingMobs, id, e)
+                || readList(waterMobs, id, e)
+                || readList(rangedMobs, id, e)
+                || readList(supportMobs, id, e)
+                || readList(debuffMobs, id, e)
+                || readList(fireUsers, id, e);
     }
 
-    protected boolean readList(String[][] values ,String id,int var){
-        for (String[] parts : values){
-            if (parts.length >= 3 && parts[0].equals(id) && Integer.parseInt(parts[1]) == var){
+    protected boolean readList(String[][] values, String id, int var) {
+        for (String[] parts : values) {
+            if (parts.length >= 3 && parts[0].equals(id) && Integer.parseInt(parts[1]) == var) {
                 return true;
             }
         }
         return false;
     }
-    public UUID getUuid(){
+
+    public UUID getUuid() {
         return uuid;
     }
+
     public ServerLevel getDimension() {
         return ServerLifecycleHooks.getCurrentServer().getLevel(dimension);
     }
 
-    public void tick(){
-        if (changes){
+    public void tick() {
+        if (changes) {
             uploadDataToMemory();
         }
     }
-    public void uploadDataToMemory(){
-        List<String> EffectiveMobs = new ArrayList<>();
-        List<String> EffectiveOrganoids = new ArrayList<>();
+
+    public void uploadDataToMemory() {
+        List<String> effectiveMobs = new ArrayList<>();
+        List<String> effectiveOrganoids = new ArrayList<>();
         MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(getDimension());
         List<String[]> values = getBestMobs();
-        for (String[] strings : values){
-            if (strings.length < 3){
-                return;
+
+        for (String[] strings : values) {
+            if (strings.length < 2) {
+                continue;
             }
             boolean regular = true;
-            for (String[] organoid : organoidsMobs){
-                if (organoid.length >= 2 && strings[0].equals(organoid[0]) && strings[1].equals(organoid[1])){
-                    EffectiveOrganoids.add(strings[0]+"|"+strings[1]+"|"+ strings[2]);
+            for (String[] organoid : organoidsMobs) {
+                if (organoid.length >= 2
+                        && strings[0].equals(organoid[0])
+                        && strings[1].equals(organoid[1])) {
+                    String cost = strings.length >= 3 ? strings[2] : "1";
+                    effectiveOrganoids.add(strings[0] + "|" + strings[1] + "|" + cost);
                     regular = false;
                     break;
                 }
             }
-            if (regular){
-                EffectiveMobs.add(strings[0]+"|"+strings[1]+"|"+ strings[2]);
+            if (regular) {
+                String cost = strings.length >= 3 ? strings[2] : "1";
+                effectiveMobs.add(strings[0] + "|" + strings[1] + "|" + cost);
             }
         }
-        if (dataStorage.isDataForMobRecorded(null,getUuid())){
-            dataStorage.modifyExistingSynapse(uuid,hordeSize,EffectiveMobs,EffectiveOrganoids);
-        }else {
-            NeocortexSynapse neocortexSynapse = new NeocortexSynapse(hordeSize,uuid,null);
-            neocortexSynapse.setEffectiveMobs(EffectiveMobs);
-            neocortexSynapse.setEffectiveOrganoids(EffectiveOrganoids);
-            MatriarchDataStorage.InstallSynapse(getDimension(),neocortexSynapse);
+
+        if (dataStorage.isDataForMobRecorded(null, getUuid())) {
+            dataStorage.modifyExistingSynapse(uuid, hordeSize, effectiveMobs, effectiveOrganoids);
+        } else {
+            NeocortexSynapse neocortexSynapse = new NeocortexSynapse(hordeSize, uuid, null);
+            neocortexSynapse.setEffectiveMobs(effectiveMobs);
+            neocortexSynapse.setEffectiveOrganoids(effectiveOrganoids);
+            MatriarchDataStorage.InstallSynapse(getDimension(), neocortexSynapse);
         }
         changes = false;
     }
-    public void rewardFlyingMobs(){
+
+    public void rewardFlyingMobs() {
         rewardMechanicsMobs(flyingMobs);
     }
-    public void rewardWaterMobs(){
+
+    public void rewardWaterMobs() {
         rewardMechanicsMobs(waterMobs);
     }
-    public void rewardSupportMobs(){
+
+    public void rewardSupportMobs() {
         rewardMechanicsMobs(supportMobs);
     }
-    public void rewardToxicMobs(){
+
+    public void rewardToxicMobs() {
         rewardMechanicsMobs(debuffMobs);
     }
-    public void rewardFireMobs(){
+
+    public void rewardFireMobs() {
         rewardMechanicsMobs(fireUsers);
     }
-    public void rewardRangedMobs(){
+
+    public void rewardRangedMobs() {
         rewardMechanicsMobs(rangedMobs);
     }
-    public void rewardUnusualMobs(){
+
+    public void rewardUnusualMobs() {
         rewardMechanicsMobs(unusualUsers);
     }
-    public Collection<String[]> getStoredMobs(){
-        return rewardMap.keySet();
+
+    public Collection<String[]> getStoredMobs() {
+        List<String[]> list = new ArrayList<>();
+        for (String key : rewardMap.keySet()) {
+            String[] parts = parseKey(key);
+            if (parts != null) {
+                list.add(parts);
+            }
+        }
+        return list;
     }
-    protected void rewardMechanicsMobs(String[][] values){
-        Collection<String[]> collection = getStoredMobs();
-        for (String[] strings : values){
-            if (collection.contains(strings)){
-                float currentReward = rewardMap.getOrDefault(strings, 0.5f);
-                float newReward = currentReward + 0.1f;
-                rewardMap.put(strings, newReward);
+
+    protected void rewardMechanicsMobs(String[][] values) {
+        for (String[] strings : values) {
+            if (strings.length < 2) continue;
+            int variant;
+            try {
+                variant = Integer.parseInt(strings[1]);
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            String key = makeKey(strings[0], variant);
+            if (rewardMap.containsKey(key)) {
+                float currentReward = rewardMap.getOrDefault(key, 0.5f);
+                float newReward = Math.min(10f, currentReward + 0.1f); // cap to prevent runaway
+                rewardMap.put(key, newReward);
             }
         }
         changes = true;
     }
-    public void addHordeSize(){
-        if (hordeSize < 10){
+
+    public void addHordeSize() {
+        if (hordeSize < 10) {
             hordeSize++;
         }
         changes = true;
     }
-    public void maxHorde(){
+
+    public void maxHorde() {
         hordeSize = 10;
         changes = true;
     }
-    public void removeHordeSize(){
-        if (hordeSize > 2){
+
+    public void removeHordeSize() {
+        if (hordeSize > 2) {
             hordeSize--;
         }
         changes = true;
     }
-    public int getHordeSize(){
+
+    public int getHordeSize() {
         return hordeSize;
     }
+
     public void punishMob(LivingEntity entity) {
         if (entity == null) return;
-        String[] key = compareMobToData(entity);
-        if (key == null){
-            String id = entity.getEncodeId();
-            int i = entity instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1;
-            if (id == null){
-                return;
+        String key = compareMobToData(entity);
+        if (key == null) {
+            if (containsMob(entity)) {
+                String id = entity.getEncodeId();
+                if (id == null) return;
+                int i = entity instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1;
+                rewardMap.put(makeKey(id, i), 0.5f);
+                changes = true;
             }
-            rewardMap.put(new String[]{id,String.valueOf(i)},0.5f);
             return;
         }
         float currentReward = rewardMap.getOrDefault(key, 0.5f);
-        float newReward = currentReward - 0.25f;
+        float newReward = Math.max(0f, currentReward - 0.25f); // floor at 0
         rewardMap.put(key, newReward);
         changes = true;
     }
+
     public void rewardMob(LivingEntity entity, float effectiveness) {
         if (entity == null) return;
-        String[] key = compareMobToData(entity);
-        if (key == null){
-            String id = entity.getEncodeId();
-            int i = entity instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1;
-            if (id == null){
-                return;
+        String key = compareMobToData(entity);
+        if (key == null) {
+            if (containsMob(entity)) {
+                String id = entity.getEncodeId();
+                if (id == null) return;
+                int i = entity instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1;
+                rewardMap.put(makeKey(id, i), 0.5f);
+                changes = true;
             }
-            rewardMap.put(new String[]{id,String.valueOf(i)},0.5f);
             return;
         }
         float currentReward = rewardMap.getOrDefault(key, 0.5f);
-        float newReward = currentReward + effectiveness;
+        float newReward = Math.min(10f, currentReward + effectiveness); // cap
         rewardMap.put(key, newReward);
         changes = true;
     }
-    public String[] compareMobToData(LivingEntity entity){
-        Collection<String[]> collection = getStoredMobs();
-        int var = -1;
-        if (entity instanceof VariantKeeper keeper){
-            var = keeper.getTypeVariant();
-        }
+
+    public String compareMobToData(LivingEntity entity) {
+        int var = entity instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1;
         String id = entity.getEncodeId();
-        if (id == null){
-            return null;
-        }
-        for (String[] strings : collection){
-            if (strings.length < 2) continue;
-            int variant = Integer.parseInt(strings[1]);
-            if (strings[0].equals(id) && var == variant){
-                return strings;
-            }
-        }
-        return null;
+        if (id == null) return null;
+        String key = makeKey(id, var);
+        return rewardMap.containsKey(key) ? key : null;
     }
+
+
     public List<String[]> getBestMobs() {
-        return rewardMap.entrySet().stream()
+        List<String[]> result = new ArrayList<>();
+        rewardMap.entrySet().stream()
                 .sorted((a, b) -> Float.compare(b.getValue(), a.getValue()))
                 .limit(hordeSize)
-                .map(Map.Entry::getKey)
-                .collect(ArrayList::new, ArrayList::add, ArrayList::addAll);
+                .forEach(entry -> {
+                    String[] parts = parseKey(entry.getKey());
+                    if (parts == null) return;
+                    String cost = costLookup.getOrDefault(entry.getKey(), "1");
+                    result.add(new String[]{parts[0], parts[1], cost});
+                });
+        return result;
     }
+
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("EnvironmentId", uuid);
         tag.putString("Dimension", dimension.location().toString());
-        tag.putInt("Horde",hordeSize);
-        tag.putBoolean("Changes",changes);
+        tag.putInt("Horde", hordeSize);
+        tag.putBoolean("Changes", changes);
+
         ListTag rewardList = new ListTag();
-        for (Map.Entry<String[], Float> entry : rewardMap.entrySet()) {
-            String[] key = entry.getKey();
-            if (key.length >= 2) {
-                CompoundTag entryTag = new CompoundTag();
-                entryTag.putString("MobId", key[0]);
-                entryTag.putInt("Variant", Integer.parseInt(key[1]));
-                entryTag.putFloat("Reward", entry.getValue());
-                rewardList.add(entryTag);
-            }
+        for (Map.Entry<String, Float> entry : rewardMap.entrySet()) {
+            String[] key = parseKey(entry.getKey());
+            if (key == null) continue;
+            CompoundTag entryTag = new CompoundTag();
+            entryTag.putString("MobId", key[0]);
+            entryTag.putInt("Variant", Integer.parseInt(key[1]));
+            entryTag.putFloat("Reward", entry.getValue());
+            rewardList.add(entryTag);
         }
         tag.put("RewardMap", rewardList);
         return tag;
@@ -278,16 +351,18 @@ public class PlayerTracker {
         );
         int e = tag.getInt("Horde");
         boolean changes = tag.getBoolean("Changes");
-        PlayerTracker environment = new PlayerTracker(uuid,dimKey);
+
+        PlayerTracker environment = new PlayerTracker(uuid, dimKey);
         environment.hordeSize = e;
         environment.changes = changes;
+
         ListTag rewardList = tag.getList("RewardMap", 10);
         for (int i = 0; i < rewardList.size(); i++) {
             CompoundTag entryTag = rewardList.getCompound(i);
             String mobId = entryTag.getString("MobId");
             int variant = entryTag.getInt("Variant");
             float reward = entryTag.getFloat("Reward");
-            environment.rewardMap.put(new String[]{mobId, String.valueOf(variant)}, reward);
+            environment.rewardMap.put(makeKey(mobId, variant), reward);
         }
         return environment;
     }
