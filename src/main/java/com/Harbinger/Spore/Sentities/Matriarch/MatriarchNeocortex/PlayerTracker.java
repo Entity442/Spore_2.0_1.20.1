@@ -33,6 +33,7 @@ public class PlayerTracker {
     private final Map<String, Float> rewardMap = new HashMap<>();
 
     private final Map<String, String> costLookup = new HashMap<>();
+    private final List<String> attributes = new ArrayList<>();
 
     private int hordeSize = 2;
     private boolean changes = false;
@@ -68,6 +69,12 @@ public class PlayerTracker {
                 }
             }
         }
+    }
+    public void addAttribute(String string){
+        if (attributes.size() >= hordeSize) {
+            attributes.remove(0);
+        }
+        attributes.add(string);
     }
 
     private static String makeKey(String id, int variant) {
@@ -170,11 +177,12 @@ public class PlayerTracker {
         }
 
         if (dataStorage.isDataForMobRecorded(null, getUuid())) {
-            dataStorage.modifyExistingSynapse(uuid, hordeSize, effectiveMobs, effectiveOrganoids);
+            dataStorage.modifyExistingSynapse(uuid, hordeSize, effectiveMobs, effectiveOrganoids,attributes);
         } else {
             NeocortexSynapse neocortexSynapse = new NeocortexSynapse(hordeSize, uuid, null);
             neocortexSynapse.setEffectiveMobs(effectiveMobs);
             neocortexSynapse.setEffectiveOrganoids(effectiveOrganoids);
+            neocortexSynapse.setEffectiveAttributes(attributes);
             MatriarchDataStorage.InstallSynapse(getDimension(), neocortexSynapse);
         }
         changes = false;
@@ -340,6 +348,13 @@ public class PlayerTracker {
             rewardList.add(entryTag);
         }
         tag.put("RewardMap", rewardList);
+        ListTag attributeList = new ListTag();
+        for (String string : attributes){
+            CompoundTag entryTag = new CompoundTag();
+            entryTag.putString("AttributeId", string);
+            attributeList.add(entryTag);
+        }
+        tag.put("AttributeList", attributeList);
         return tag;
     }
 
@@ -363,6 +378,11 @@ public class PlayerTracker {
             int variant = entryTag.getInt("Variant");
             float reward = entryTag.getFloat("Reward");
             environment.rewardMap.put(makeKey(mobId, variant), reward);
+        }
+        ListTag attributeList = tag.getList("AttributeList", 10);
+        for (int i = 0; i < attributeList.size(); i++) {
+            CompoundTag entryTag = attributeList.getCompound(i);
+            environment.attributes.add(entryTag.getString("AttributeId"));
         }
         return environment;
     }

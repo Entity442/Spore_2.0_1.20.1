@@ -224,7 +224,7 @@ public class MatriarchDataStorage extends SavedData {
         }
         return false;
     }
-    public void modifyExistingSynapse(UUID uuid,int size,List<String> mobList,List<String> organoidList){
+    public void modifyExistingSynapse(UUID uuid,int size,List<String> mobList,List<String> organoidList,List<String> attributes){
         Collection<NeocortexSynapse> synapseCollection = getSynapticRequests();
         if (synapseCollection.isEmpty()){
             return;
@@ -235,6 +235,7 @@ public class MatriarchDataStorage extends SavedData {
                 NeocortexSynapse neocortexSynapse = new NeocortexSynapse(size,uuid,null,synapse.getPrimariParentUUID(),synapse.getSecondaryParentUUID(),synapse.getUuid());
                 neocortexSynapse.setEffectiveMobs(mobList);
                 neocortexSynapse.setEffectiveOrganoids(organoidList);
+                neocortexSynapse.setEffectiveAttributes(attributes);
                 synapses.put(synapse.getUuid(),neocortexSynapse);
                 setDirty();
                 break;

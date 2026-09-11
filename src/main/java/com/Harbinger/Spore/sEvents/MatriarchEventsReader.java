@@ -70,8 +70,8 @@ public class MatriarchEventsReader {
     public static void EffectReader(MobEffectEvent.Applicable event){
         MobEffectInstance instance = event.getEffectInstance();
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
+        MobEffect effect = instance.getEffect();
         if (environment != null){
-            MobEffect effect = instance.getEffect();
             if (effect.isBeneficial() && event.getEntity().getType().is(INFECTED)){
                 environment.rewardSupportMobs();
             }
@@ -94,6 +94,15 @@ public class MatriarchEventsReader {
             PlayerTracker playerTracker = tracker(player);
             if (playerTracker != null){
                 playerTracker.rewardToxicMobs();
+                if (effect.equals(Seffects.CORROSION.get()) && event.getEntity().getArmorValue() > 0){
+                    playerTracker.addAttribute("spore:corrosives");
+                }
+                if (effect.equals(Seffects.MARKER.get())){
+                    playerTracker.addAttribute("spore:localization");
+                }
+                if (effect.equals(MobEffects.POISON)){
+                    playerTracker.addAttribute("spore:toxicity");
+                }
             }
         }
     }
@@ -132,6 +141,7 @@ public class MatriarchEventsReader {
             PlayerTracker playerTracker = tracker(player);
             if (playerTracker != null){
                 playerTracker.rewardRangedMobs();
+                playerTracker.addAttribute("spore:ballistic");
             }
         }
     }
@@ -224,6 +234,11 @@ public class MatriarchEventsReader {
                     if (!living.isInWater() && !living.onGround()){
                         playerTracker.rewardFlyingMobs();
                     }
+                    if (wearsArmor(victim)){
+                        playerTracker.addAttribute("spore:grinding");
+                    } else if (victim.getArmorValue() > 10){
+                        playerTracker.addAttribute("spore:laceration");
+                    }
                 }
                 if (player.isOnFire()){
                     playerTracker.rewardFireMobs();
@@ -234,6 +249,9 @@ public class MatriarchEventsReader {
             PlayerTracker playerTracker = tracker(player);
             if (playerTracker != null){
                 playerTracker.punishMob(victim,0.15f);
+                if (event.getAmount() > 10 && Math.random() < 0.2){
+                    playerTracker.addAttribute("spore:rejuvenation");
+                }
             }
         }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
@@ -421,7 +439,36 @@ public class MatriarchEventsReader {
                     );
 
                     if (matriarches.isEmpty()) {
-                        player.displayClientMessage(Component.literal("§cNo Mobs found within 32 blocks!"), false);
+                        NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(null,player.getUUID());
+                        if (synapse != null){
+                            player.displayClientMessage(Component.literal("§cSummoning mobs on Player from memory!"), false);
+                            int hordeSize = synapse.getHordeSize();
+                            player.displayClientMessage(Component.literal(
+                                    "§7Horde Size: §f" + hordeSize
+                            ), false);
+                            for (int e = 0; e < hordeSize; e++) {
+                                String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
+                                if (mobs == null || mobs.length < 2) {
+                                    player.displayClientMessage(Component.literal("§cInvalid mob data from decision!"), false);
+                                    continue;
+                                }
+                                String mobId = mobs[0];
+                                int variant = Integer.parseInt(mobs[1]);
+                                summonVerva(mobId,variant,serverLevel,e,hordeSize,player,player.blockPosition());
+                            }
+                            for (int e = 0; e < hordeSize/2; e++) {
+                                String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.ORGANOID);
+                                if (mobs == null || mobs.length < 2) {
+                                    player.displayClientMessage(Component.literal("§cInvalid organoid data from decision!"), false);
+                                    continue;
+                                }
+                                String mobId = mobs[0];
+                                int variant = Integer.parseInt(mobs[1]);
+                                summonOrganoid(mobId,variant,serverLevel,e,hordeSize,player,player.blockPosition());
+                            }
+                        }else {
+                            player.displayClientMessage(Component.literal("§cNo player data recorded!"), false);
+                        }
                         return 1;
                     }
 
@@ -530,7 +577,7 @@ public class MatriarchEventsReader {
                     if (!(level instanceof ServerLevel serverLevel)) {
                         return 1;
                     }
-
+                    MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
                     // Find nearby Matriarchs
                     List<LivingEntity> matriarches = serverLevel.getEntitiesOfClass(
                             LivingEntity.class,
@@ -538,11 +585,38 @@ public class MatriarchEventsReader {
                     );
 
                     if (matriarches.isEmpty()) {
-                        player.displayClientMessage(Component.literal("§cNo Mobs found within 32 blocks!"), false);
+                        NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(null,player.getUUID());
+                        if (synapse != null){
+                            int hordeSize = synapse.getHordeSize();
+                            List<String> ids = new ArrayList<>();
+                            Womb womb = new Womb(Sentities.RECONSTRUCTOR.get(), serverLevel);
+                            for (int e = 0; e < hordeSize; e++) {
+                                String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.ATTRIBUTES);
+                                if (mobs == null || mobs.length < 1) {
+                                    player.displayClientMessage(Component.literal("§cInvalid mob data from decision!"), false);
+                                    continue;
+                                }
+                                womb.addMutation(mobs[0]);
+                                ids.add(mobs[0]);
+                            }
+                            womb.tickEmerging();
+                            womb.setPos(player.getX() + 0.5, player.getY(), player.getZ() + 0.5);
+
+                            serverLevel.addFreshEntity(womb);
+                            player.displayClientMessage(Component.literal(
+                                    "§7Selected Attributes: §f"
+                            ), false);
+                            for (String string : ids){
+                                player.displayClientMessage(Component.literal("§7"+ string +" §f"),false);
+                            }
+                            player.displayClientMessage(Component.literal("§cCreating Womb using Player data!"), false);
+                        }else {
+                            player.displayClientMessage(Component.literal("§cNo Player Data!"), false);
+                        }
+
                         return 1;
                     }
 
-                    MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
                     boolean foundMatriarch = false;
 
                     for (LivingEntity living : matriarches) {
