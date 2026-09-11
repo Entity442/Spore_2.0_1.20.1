@@ -349,10 +349,6 @@ public class MatriarchEventsReader {
                     Entity entity = arguments.getSource().getEntity();
                     if (entity instanceof Player player){
                         player.displayClientMessage(Component.literal("........................................"),false);
-                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getNeurologicRequests().size()+" Neurons"),false);
-                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getSynapticRequests().size()+" Synapses"),false);
-                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getDecisions().size()+" Decisions"),false);
-                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getPlayer().size()+" Players"),false);
                         for (NeocortexNeuron neuron : MatriarchDataStorage.getNeurologicRequests()){
                             player.displayClientMessage(Component.literal(neuron.getUuid()+" neuron with health "+ neuron.getLife()),false);
                         }
@@ -377,6 +373,12 @@ public class MatriarchEventsReader {
                             player.displayClientMessage(Component.literal(decision.getTargetId()+" decision with biomass that was used and received "+ decision.getBiomassUse() + " and Hp "+decision.getLife()),false);
                             player.displayClientMessage(Component.literal("values "+string),false);
                         }
+                        player.displayClientMessage(Component.literal("........................................"),false);
+                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getNeurologicRequests().size()+" Neurons"),false);
+                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getSynapticRequests().size()+" Synapses"),false);
+                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getDecisions().size()+" Decisions"),false);
+                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getPlayer().size()+" Players"),false);
+
                     }
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
