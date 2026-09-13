@@ -37,6 +37,7 @@ public class PlayerTracker {
 
     private int hordeSize = 2;
     private boolean changes = false;
+    private int tick = 0;
 
     public PlayerTracker(UUID uuid, ResourceKey<Level> dimension) {
         this.uuid = uuid;
@@ -144,8 +145,12 @@ public class PlayerTracker {
     }
 
     public void tick() {
+        tick++;
         if (changes) {
             uploadDataToMemory();
+        }
+        if (tick >= 450){
+            removeHordeSize();
         }
     }
 
@@ -336,7 +341,7 @@ public class PlayerTracker {
         tag.putString("Dimension", dimension.location().toString());
         tag.putInt("Horde", hordeSize);
         tag.putBoolean("Changes", changes);
-
+        tag.putInt("Tick",tick);
         ListTag rewardList = new ListTag();
         for (Map.Entry<String, Float> entry : rewardMap.entrySet()) {
             String[] key = parseKey(entry.getKey());
@@ -366,10 +371,11 @@ public class PlayerTracker {
         );
         int e = tag.getInt("Horde");
         boolean changes = tag.getBoolean("Changes");
-
+        int tick = tag.getInt("Tick");
         PlayerTracker environment = new PlayerTracker(uuid, dimKey);
         environment.hordeSize = e;
         environment.changes = changes;
+        environment.tick = tick;
 
         ListTag rewardList = tag.getList("RewardMap", 10);
         for (int i = 0; i < rewardList.size(); i++) {
