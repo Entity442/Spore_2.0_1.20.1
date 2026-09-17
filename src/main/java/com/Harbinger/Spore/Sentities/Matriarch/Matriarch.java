@@ -231,7 +231,7 @@ public class Matriarch extends UtilityEntity implements Enemy {
     public boolean noInfected(LivingEntity living){
         AABB aabb1 = living.getBoundingBox().inflate(8,6,8);
         List<Entity> entities = level().getEntities(living,aabb1,entity -> {return entity.getType().is(MatriarchEventsReader.INFECTED);});
-        return entities.size() < 3;
+        return entities.size() > 3;
     }
     protected void spawnAndLearnStuff(LivingEntity living){
         String entityId = living.getEncodeId();
