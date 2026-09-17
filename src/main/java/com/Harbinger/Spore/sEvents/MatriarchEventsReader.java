@@ -379,7 +379,16 @@ public class MatriarchEventsReader {
                             for (String s : neuron.getEffectiveOrganoids()){
                                 string.append(s).append(" ");
                             }
-                            player.displayClientMessage(Component.literal(neuron.getUuid()+" Synapse with target "+ neuron.getEntityId() + " with counters "+ string),false);
+                            String id = "Unknown";
+                            if (neuron.getPlayerUUID() == null){
+                                id = neuron.getEntityId();
+                            }else {
+                                Player player1 = player.level().getPlayerByUUID(neuron.getPlayerUUID());
+                                if (player1 != null){
+                                    id = player1.getName().getString();
+                                }
+                            }
+                            player.displayClientMessage(Component.literal(neuron.getUuid()+" Synapse with target "+ id + " with counters "+ string),false);
                         }
                         player.displayClientMessage(Component.literal("============================="),false);
                         for (Decision decision : MatriarchDataStorage.getDecisions()){
