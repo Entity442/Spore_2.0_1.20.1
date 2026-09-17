@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.Sentities.Matriarch;
 
+import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
@@ -300,6 +301,10 @@ public class Matriarch extends UtilityEntity implements Enemy {
         if (noInfected(living)){
             return;
         }
+        BlockPos basePos = living.blockPosition();
+        if (basePos.equals(BlockPos.ZERO)) {
+            return;
+        }
         if (!(level() instanceof ServerLevel serverLevel)){
             return;
         }
@@ -310,11 +315,6 @@ public class Matriarch extends UtilityEntity implements Enemy {
                 return;
             }
             int hordeSize = synapse.getHordeSize();
-
-            BlockPos basePos = living.blockPosition();
-            if (basePos.equals(BlockPos.ZERO)) {
-                return;
-            }
             for (int e = 0; e < hordeSize; e++) {
                 String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
                 if (mobs == null || mobs.length < 2) {
@@ -332,6 +332,34 @@ public class Matriarch extends UtilityEntity implements Enemy {
                 String mobId = mobs[0];
                 int variant = Integer.parseInt(mobs[1]);
                 summonOrganoid(mobId,variant,serverLevel,e,hordeSize,basePos);
+            }
+        }else {
+            if (Math.random() < 0.5f){
+                List<? extends String> val = MatriarchConfig.SERVER.advanced.get();
+                if (val.isEmpty()){
+                    return;
+                }
+                String string = val.get(random.nextInt(val.size()));
+                String[] mutate = string.split("\\|");
+                if (mutate.length < 2){
+                    return;
+                }
+                String mobId = mutate[0];
+                int variant = Integer.parseInt(mutate[1]);
+                summonVerva(mobId,variant,serverLevel,1,1,basePos);
+            }else {
+                List<? extends String> val = MatriarchConfig.SERVER.organoids.get();
+                if (val.isEmpty()){
+                    return;
+                }
+                String string = val.get(random.nextInt(val.size()));
+                String[] mutate = string.split("\\|");
+                if (mutate.length < 2){
+                    return;
+                }
+                String mobId = mutate[0];
+                int variant = Integer.parseInt(mutate[1]);
+                summonOrganoid(mobId,variant,serverLevel,1,1,basePos);
             }
         }
     }
