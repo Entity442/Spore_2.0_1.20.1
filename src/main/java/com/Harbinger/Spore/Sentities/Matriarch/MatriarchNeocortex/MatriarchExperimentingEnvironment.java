@@ -290,6 +290,22 @@ public class MatriarchExperimentingEnvironment {
         if (category == null || category.length == 0) {
             return null;
         }
+        if (Math.random() < 0.2f){
+            NeocortexSynapse synapse = MatriarchDataStorage.getRandomSynapse();
+            if (synapse != null){
+                List<String> mobs = synapse.getEffectiveMobs();
+                List<String> organ = synapse.getEffectiveOrganoids();
+                if (!mobs.isEmpty() && Math.random() < 0.75){
+                    String mob = mobs.get(randomSource.nextInt(mobs.size()));
+                    return mob.split("\\|");
+                }else {
+                    if (!organ.isEmpty()){
+                        String mob = organ.get(randomSource.nextInt(organ.size()));
+                        return mob.split("\\|");
+                    }
+                }
+            }
+        }
 
         if (living.isInWater()){
             return getRandomMobInBothCategories(waterMobs, category);

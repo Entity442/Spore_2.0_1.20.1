@@ -56,6 +56,14 @@ public class MatriarchDataStorage extends SavedData {
     public static Collection<NeocortexNeuron> getNeurologicRequests() {
         return neurons.values();
     }
+    public static NeocortexSynapse getRandomSynapse(){
+        if (synapses.isEmpty()){
+            return null;
+        }
+        List<Map.Entry<UUID, NeocortexSynapse>> entries = new ArrayList<>(synapses.entrySet());
+        Map.Entry<UUID, NeocortexSynapse> randomEntry = entries.get(random.nextInt(entries.size()));
+        return randomEntry.getValue();
+    }
 
     public static NeocortexSynapse getSynapse(UUID uuid){
         return synapses.get(uuid);

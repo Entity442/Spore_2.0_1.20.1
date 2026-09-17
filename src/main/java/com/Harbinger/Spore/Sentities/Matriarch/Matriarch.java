@@ -19,6 +19,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -207,7 +208,11 @@ public class Matriarch extends UtilityEntity implements Enemy {
         if (tickCount % 200 == 0){
             LivingEntity living = getTarget();
             if (living != null){
-                spawnAndLearnStuff(living);
+                if (living instanceof ServerPlayer serverPlayer){
+                    spawnAndLearnStuff(serverPlayer);
+                }else {
+                    spawnAndLearnStuff(living);
+                }
             }
         }
     }
@@ -226,7 +231,7 @@ public class Matriarch extends UtilityEntity implements Enemy {
     public boolean noInfected(LivingEntity living){
         AABB aabb1 = living.getBoundingBox().inflate(8,6,8);
         List<Entity> entities = level().getEntities(living,aabb1,entity -> {return entity.getType().is(MatriarchEventsReader.INFECTED);});
-        return entities.isEmpty();
+        return entities.size() < 3;
     }
     protected void spawnAndLearnStuff(LivingEntity living){
         String entityId = living.getEncodeId();
@@ -245,13 +250,13 @@ public class Matriarch extends UtilityEntity implements Enemy {
             if (synapse == null){
                 return;
             }
+            Decision decision = new Decision(synapse.getUuid(),entityId);
             int hordeSize = synapse.getHordeSize();
 
             BlockPos basePos = living.blockPosition();
             if (basePos.equals(BlockPos.ZERO)) {
                 return;
             }
-            Decision decision = new Decision(synapse.getUuid(),entityId);
             for (int e = 0; e < hordeSize; e++) {
                 String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
                 if (mobs == null || mobs.length < 2) {
@@ -288,6 +293,45 @@ public class Matriarch extends UtilityEntity implements Enemy {
                         entityId
                 );
                 dataStorage.addNewExperimentArea(environment);
+            }
+        }
+    }
+    protected void spawnAndLearnStuff(ServerPlayer living){
+        if (noInfected(living)){
+            return;
+        }
+        if (!(level() instanceof ServerLevel serverLevel)){
+            return;
+        }
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
+        if (dataStorage.isDataForMobRecorded(null, living.getUUID())) {
+            NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(null,living.getUUID());
+            if (synapse == null){
+                return;
+            }
+            int hordeSize = synapse.getHordeSize();
+
+            BlockPos basePos = living.blockPosition();
+            if (basePos.equals(BlockPos.ZERO)) {
+                return;
+            }
+            for (int e = 0; e < hordeSize; e++) {
+                String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
+                if (mobs == null || mobs.length < 2) {
+                    return;
+                }
+                String mobId = mobs[0];
+                int variant = Integer.parseInt(mobs[1]);
+                summonVerva(mobId,variant,serverLevel,e,hordeSize,basePos);
+            }
+            for (int e = 0; e < hordeSize/2; e++) {
+                String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.ORGANOID);
+                if (mobs == null || mobs.length < 2) {
+                    return;
+                }
+                String mobId = mobs[0];
+                int variant = Integer.parseInt(mobs[1]);
+                summonOrganoid(mobId,variant,serverLevel,e,hordeSize,basePos);
             }
         }
     }
