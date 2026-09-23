@@ -49,6 +49,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -68,6 +69,7 @@ public class Verfalldrachen extends Calamity implements TrueCalamity, RangedAtta
     private final IkDragonHead ikLightningHead;
     private final IkDragonTail tail;
     protected List<AmbientSparks> sparks = new ArrayList<>();
+    public static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Verfalldrachen.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> CHARGE = SynchedEntityData.defineId(Verfalldrachen.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SONIC_CHARGE = SynchedEntityData.defineId(Verfalldrachen.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> TAR_CHARGE = SynchedEntityData.defineId(Verfalldrachen.class, EntityDataSerializers.FLOAT);
@@ -128,6 +130,7 @@ public class Verfalldrachen extends Calamity implements TrueCalamity, RangedAtta
         float wingsMaxHp = (float) (SConfig.SERVER.verfa_hp.get() * SConfig.SERVER.global_health.get() * 0.25);
         float headsMaxHp = (float) (SConfig.SERVER.verfa_hp.get() * SConfig.SERVER.global_health.get() * 0.35);
         entityData.define(CHARGE,0f);
+        entityData.define(TARGET,-1);
         entityData.define(SONIC_CHARGE,0f);
         entityData.define(TAR_CHARGE,0f);
         entityData.define(CHARGE_DATA_ID,-1);
@@ -253,6 +256,12 @@ public class Verfalldrachen extends Calamity implements TrueCalamity, RangedAtta
         }else {
             super.handleEntityEvent(value);
         }
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity living) {
+        super.setTarget(living);
+        entityData.set(TARGET,living == null ? -1 : living.getId());
     }
 
     @Override
@@ -724,6 +733,9 @@ public class Verfalldrachen extends Calamity implements TrueCalamity, RangedAtta
                         !(entity instanceof Player player && (player.getAbilities().instabuild || player.isSpectator())) &&
                         TARGET_SELECTOR.test(entity) && this.hasLineOfSight(entity)
         );
+        if (level().getEntity(entityData.get(TARGET)) instanceof LivingEntity living){
+            validTargets.add(living);
+        }
 
 
         validTargets.sort(Comparator.comparingDouble(this::distanceToSqr));
