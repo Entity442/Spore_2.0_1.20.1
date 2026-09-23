@@ -40,6 +40,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +48,7 @@ import java.util.List;
 public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
     public static final EntityDataAccessor<Float> TAIL_HP = SynchedEntityData.defineId(Sieger.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Integer> ADAPTATION = SynchedEntityData.defineId(Sieger.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Sieger.class, EntityDataSerializers.INT);
     private final CalamityMultipart[] subEntities;
     public final CalamityMultipart lowerbody;
     public final CalamityMultipart head;
@@ -126,13 +128,16 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
 
 
     public boolean calculateHeight(){
-        LivingEntity living = getTarget();
+        Entity living = getEntity();
         return living != null && living.getY() > this.getY() && Math.abs(Math.abs(living.getY()) - Math.abs(this.getY())) > 5;
     }
 
     public boolean calculateDistance(){
-        LivingEntity living = getTarget();
+        Entity living = getEntity();
         return living != null && this.distanceToSqr(living) > 400.0D;
+    }
+    public Entity getEntity(){
+        return level().getEntity(entityData.get(TARGET));
     }
 
     @Override
@@ -294,6 +299,7 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
         super.defineSynchedData();
         this.entityData.define(TAIL_HP, this.getMaxTailHp());
         this.entityData.define(ADAPTATION, 0);
+        this.entityData.define(TARGET, -1);
     }
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -314,15 +320,25 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
         entityData.set(TAIL_HP,i);
     }
 
+    @Override
+    public void setTarget(@Nullable LivingEntity living) {
+        super.setTarget(living);
+        entityData.set(TARGET,living == null ? -1 : living.getId());
+    }
+
     public float getMaxTailHp(){
         return (float) (SConfig.SERVER.sieger_hp.get()/4.0f);
     }
 
     public boolean hurt(CalamityMultipart calamityMultipart, DamageSource source, float value) {
-        if (this.getTailHp() > 0 && tail.contains(calamityMultipart)){
-            float lostHealth = getTailHp()-this.getDamageAfterArmorAbsorb(source,value);
-            this.setTailHp(lostHealth > 0 ? lostHealth : getTailHp() != 0 ? SummonDetashedTail() : 0f);
-            this.hurt(source,value * 2);
+        if (tail.contains(calamityMultipart)){
+            if (this.getTailHp() > 0){
+                float lostHealth = getTailHp()-this.getDamageAfterArmorAbsorb(source,value);
+                this.setTailHp(lostHealth > 0 ? lostHealth : getTailHp() != 0 ? SummonDetashedTail() : 0f);
+                this.hurt(source,value * 2);
+            }else {
+                return false;
+            }
         }if (calamityMultipart == this.head){
             this.hurt(source,value * 0.75f);
         }else{
