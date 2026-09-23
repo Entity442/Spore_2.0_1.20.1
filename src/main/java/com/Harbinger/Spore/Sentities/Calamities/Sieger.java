@@ -50,15 +50,17 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
     private final CalamityMultipart[] subEntities;
     public final CalamityMultipart lowerbody;
     public final CalamityMultipart head;
-    public final CalamityMultipart tail;
-    public final CalamityMultipart tail2;
+    public final IkSiegerTail siegerTail;
+    public final List<CalamityMultipart> parts = new ArrayList<>();
+    public final List<CalamityMultipart> tail = new ArrayList<>();
     public Sieger(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        siegerTail = new IkSiegerTail(this,8,new Vec3(-2.5,1.1,0),new Vec3(0,5,0));
         this.lowerbody = new CalamityMultipart(this, "lowerbody", 3.0F, 3.0F);
-        this.tail = new CalamityMultipart(this, "tail", 1.5F, 1.5F);
-        this.tail2 = new CalamityMultipart(this, "tail", 1.5F, 1.5F);
         this.head = new CalamityMultipart(this, "head", 1.4F, 1.4F);
-        this.subEntities = new CalamityMultipart[]{ this.lowerbody, this.tail, this.tail2,this.head};
+        parts.add(lowerbody);
+        parts.add(head);
+        this.subEntities = parts.toArray(new CalamityMultipart[0]);
         this.setMaxUpStep(1.5F);
         this.setId(ENTITY_COUNTER.getAndAdd(this.subEntities.length + 1) + 1);
     }
@@ -79,9 +81,13 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
         return 1.0;
     }
 
+    public IkSiegerTail getSiegerTail(){
+        return siegerTail;
+    }
     @Override
     public void tick() {
         super.tick();
+        siegerTail.applyIK();
         if (this.getHealth() >= this.getMaxHealth() && this.getTailHp() < this.getMaxTailHp()){
             if (this.tickCount % 40 == 0){
                 this.setTailHp(this.getTailHp() +1);
@@ -101,16 +107,6 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
         Vec3[] avec3 = new Vec3[this.subEntities.length];
         for(int j = 0; j < this.subEntities.length; ++j) {
             avec3[j] = new Vec3(this.subEntities[j].getX(), this.subEntities[j].getY(), this.subEntities[j].getZ());
-        }
-        if (this.getTailHp() > 0){
-            this.tickPart(this.tail, new Vec3(-1.5D,7.0D,0D));
-        }else{
-            this.tickPart(this.tail, (double)(f2 * 2.0F), 1.0D, (double)(-f15 * 2.0F));
-        }
-        if (this.getTailHp() > 0){
-            this.tickPart(this.tail2, new Vec3(-3D,4.0D,0D));
-        }else{
-            this.tickPart(this.tail2, (double)(f2 * 2.0F), 1.0D, (double)(-f15 * 2.0F));
         }
         this.tickPart(this.head, (double)(f2 * -2.5F), 1.4D, (double)(-f15 * -2.5F));
         this.tickPart(this.lowerbody, (double)(f2 * 3.0F), 0.0D, (double)(-f15 * 3.0F));
@@ -134,8 +130,9 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
         return living != null && living.getY() > this.getY() && Math.abs(Math.abs(living.getY()) - Math.abs(this.getY())) > 5;
     }
 
-    boolean calculateDistance(){
-        return this.getTarget() != null && this.distanceToSqr(this.getTarget()) > 400.0D;
+    public boolean calculateDistance(){
+        LivingEntity living = getTarget();
+        return living != null && this.distanceToSqr(living) > 400.0D;
     }
 
     @Override
@@ -272,7 +269,8 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
                 }
             }
             tumor.setExplode(Level.ExplosionInteraction.MOB);
-            tumor.moveTo(this.getX(),this.getY()+8.2,this.getZ());
+            Vec3 vec3 = siegerTail.getEntities()[siegerTail.getEntities().length-1];
+            tumor.moveTo(vec3);
             tumor.shoot(dx, dy - tumor.getY() + Math.hypot(dx, dz) * 0.05F, dz, 1f * 2, 12.0F);
             level().addFreshEntity(tumor);
         }
@@ -321,10 +319,10 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
     }
 
     public boolean hurt(CalamityMultipart calamityMultipart, DamageSource source, float value) {
-        if (this.getTailHp() > 0 && (calamityMultipart == this.tail || calamityMultipart == this.tail2)){
-            this.hurt(source,this.isAdapted() ? value:value * 2);
+        if (this.getTailHp() > 0 && tail.contains(calamityMultipart)){
             float lostHealth = getTailHp()-this.getDamageAfterArmorAbsorb(source,value);
             this.setTailHp(lostHealth > 0 ? lostHealth : getTailHp() != 0 ? SummonDetashedTail() : 0f);
+            this.hurt(source,value * 2);
         }if (calamityMultipart == this.head){
             this.hurt(source,value * 0.75f);
         }else{

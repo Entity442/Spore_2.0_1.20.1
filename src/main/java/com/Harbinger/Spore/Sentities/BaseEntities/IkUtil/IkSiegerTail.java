@@ -2,16 +2,15 @@ package com.Harbinger.Spore.Sentities.BaseEntities.IkUtil;
 
 import com.Harbinger.Spore.Sentities.BaseEntities.CalamityMultipart;
 import com.Harbinger.Spore.Sentities.Calamities.Sieger;
-import com.Harbinger.Spore.Sentities.Calamities.Verfalldrachen;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Arrays;
+
 public class IkSiegerTail {
     protected final RandomSource randomSource = RandomSource.create();
     protected final Sieger owner;
-    protected final CalamityMultipart multipart;
-    protected final CalamityMultipart tip;
     protected final Vec3[] entities;
     protected final Vec3 defaultBodyOffset;
     protected final Vec3 defaultLimbOffset;
@@ -22,19 +21,18 @@ public class IkSiegerTail {
     protected final Vec3[] segmentVelocities;
     protected final float[] targetYaws; // Store target yaw for each segment
     protected final float[] currentYaws; // Store current yaw for smooth rotation
+    protected final CalamityMultipart[] hitboxes;
     protected Vec3 sitPosition = null;
     protected Vec3 lastSitPosition = null;
     protected Vec3 lastOwnerPosition = Vec3.ZERO;
     protected Vec3 ownerMovementDelta = Vec3.ZERO;
     protected float lastYaw = 0;
     protected float yawDelta = 0;
-    protected final static float size = 2f;
+    protected final static float size = 1f;
 
-    public IkSiegerTail(Sieger owner, CalamityMultipart multipart, CalamityMultipart tip, int amount, Vec3 defaultBodyOffset,
+    public IkSiegerTail(Sieger owner, int amount, Vec3 defaultBodyOffset,
                         Vec3 defaultLimbOffset) {
         this.owner = owner;
-        this.multipart = multipart;
-        this.tip = tip;
         this.entities = new Vec3[amount];
         this.wiggleTimers = new float[amount];
         this.wiggleSpeeds = new float[amount];
@@ -43,7 +41,7 @@ public class IkSiegerTail {
         this.segmentVelocities = new Vec3[amount];
         this.targetYaws = new float[amount];
         this.currentYaws = new float[amount];
-
+        this.hitboxes = new CalamityMultipart[amount];
         for(int i = 0; i < amount; i++){
             entities[i] = new Vec3(0,0,0);
             wiggleSpeeds[i] = 0.5f + randomSource.nextFloat() * getWiggleSpeed();
@@ -51,9 +49,13 @@ public class IkSiegerTail {
             wiggleOffsets[i] = randomSource.nextFloat() * (float)Math.PI * 2;
             wiggleTimers[i] = randomSource.nextFloat() * 100;
             segmentVelocities[i] = new Vec3(0, 0, 0);
+            float size = 0.3f + (i * 0.1f);
+            hitboxes[i] = new CalamityMultipart(owner,"tail" + i,size,size);
             targetYaws[i] = 0;
             currentYaws[i] = 0;
         }
+        owner.parts.addAll(Arrays.asList(hitboxes));
+        owner.tail.addAll(Arrays.asList(hitboxes));
         this.defaultBodyOffset = defaultBodyOffset;
         this.defaultLimbOffset = defaultLimbOffset;
     }
@@ -264,7 +266,7 @@ public class IkSiegerTail {
         // Apply body spin with progressive lag FIRST
         applyBodySpin();
 
-        if (!isOwnerMoving()){
+        if (!isOwnerMoving() || owner.calculateHeight() || owner.calculateDistance()){
             moveTipTowards(defaultTipPos);
         }else {
             moveTipTowards(entities[entities.length - 1].add(0,-0.01,0));
@@ -307,26 +309,24 @@ public class IkSiegerTail {
 
         applyIdleWiggle();
         updateWiggleTimers();
-        if (entities.length > 4){
-            setupPositionHitbox(tip,entities[entities.length-2]);
-            setupPositionHitbox(multipart,entities[entities.length-4]);
+
+        for (int i = 0;i<entities.length;i++){
+            CalamityMultipart multipart = hitboxes[i];
+            Vec3 vec3 = entities[i];
+            setupPositionHitbox(multipart,vec3);
         }
     }
-
-    public void setupPositionHitbox(CalamityMultipart multipart,Vec3 endSeg) {
-
+    public void setupPositionHitbox(CalamityMultipart multipart,Vec3 vec3) {
         Vec3 prev = new Vec3(
                 multipart.getX(),
                 multipart.getY(),
                 multipart.getZ()
         );
-
         multipart.setPos(
-                endSeg.x,
-                endSeg.y - 0.45,
-                endSeg.z
+                vec3.x,
+                vec3.y - 0.45,
+                vec3.z
         );
-
         multipart.xo = prev.x;
         multipart.yo = prev.y;
         multipart.zo = prev.z;

@@ -44,7 +44,7 @@ public class MatriarchConfig {
                             ,"spore:slasher|0|3","spore:slasher|1|5","spore:slasher|2|4","spore:slasher|3|4","spore:slasher|4|5"
                             ,"spore:spitter|0|3","spore:spitter|1|3","spore:spitter|2|4","spore:spitter|3|5","spore:spitter|4|5"
                             ,"spore:thorn|0|4","spore:thorn|1|6","spore:thorn|2|5","spore:thorn|3|4","spore:thorn|4|4","spore:mephitic|-1|4"
-                            ,"spore:jagd|-1|3","spore:scavenger|-1|4","spore:bloater|-1|4","spore:nuclea|-1|6","spore:scamper|-1|5"
+                            ,"spore:jagd|-1|3","spore:scavenger|-1|4","spore:bloater|-1|4","spore:nuclea|-1|6","spore:scamper|0|5"
                             ,"spore:plagued|-1|7","spore:lacerator|-1|7","spore:biobloob|-1|8","spore:gorgon|-1|5","spore:volatile|-1|8"
                             ,"spore:howler|0|6","spore:howler|1|7","spore:howler|2|7","spore:howler|3|5","spore:howler|4|6","spore:brute|-1|4"
                             ,"spore:busser|0|7","spore:busser|1|8","spore:busser|2|6","spore:busser|3|7","spore:busser|4|7","spore:chemist|0|6"
