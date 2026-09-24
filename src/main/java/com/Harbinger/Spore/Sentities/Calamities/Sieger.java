@@ -50,15 +50,15 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
     public static final EntityDataAccessor<Float> TAIL_HP = SynchedEntityData.defineId(Sieger.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Integer> ADAPTATION = SynchedEntityData.defineId(Sieger.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Sieger.class, EntityDataSerializers.INT);
+    public final IkSiegerTail siegerTail;
     private final CalamityMultipart[] subEntities;
     public final CalamityMultipart lowerbody;
     public final CalamityMultipart head;
-    public final IkSiegerTail siegerTail;
     public final List<CalamityMultipart> parts = new ArrayList<>();
     public final List<CalamityMultipart> tail = new ArrayList<>();
     public Sieger(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
-        siegerTail = new IkSiegerTail(this,8,new Vec3(-2.5,1.1,0),new Vec3(0,5,0));
+        siegerTail = new IkSiegerTail(this,8,new Vec3(-2.5,1.1,0),new Vec3(1,5,0));
         this.lowerbody = new CalamityMultipart(this, "lowerbody", 3.0F, 3.0F);
         this.head = new CalamityMultipart(this, "head", 1.4F, 1.4F);
         parts.add(lowerbody);
@@ -90,7 +90,6 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
     @Override
     public void tick() {
         super.tick();
-        siegerTail.applyIK();
         if (this.getHealth() >= this.getMaxHealth() && this.getTailHp() < this.getMaxTailHp()){
             if (this.tickCount % 40 == 0){
                 this.setTailHp(this.getTailHp() +1);
@@ -104,6 +103,7 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
 
     @Override
     public void aiStep() {
+        siegerTail.applyIK();
         float f14 = this.getYRot() * ((float)Math.PI / 180F);
         float f2 = Mth.sin(f14);
         float f15 = Mth.cos(f14);
