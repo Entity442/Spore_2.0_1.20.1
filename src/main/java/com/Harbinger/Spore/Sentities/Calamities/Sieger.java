@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.*;
@@ -129,12 +130,7 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
 
     public boolean calculateHeight(){
         Entity living = getEntity();
-        return living != null && living.getY() > this.getY() && Math.abs(Math.abs(living.getY()) - Math.abs(this.getY())) > 5;
-    }
-
-    public boolean calculateDistance(){
-        Entity living = getEntity();
-        return living != null && this.distanceToSqr(living) > 400.0D;
+        return living != null && ((living.getY() > this.getY() && Math.abs(Math.abs(living.getY()) - Math.abs(this.getY())) > 5) || this.distanceToSqr(living) > 200.0D);
     }
     public Entity getEntity(){
         return level().getEntity(entityData.get(TARGET));
@@ -142,12 +138,12 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
 
     @Override
     public boolean hasLineOfSight(Entity entity) {
-        if (calculateDistance() || calculateHeight()){
+        if (calculateHeight()){
             return true;
         }
         return super.hasLineOfSight(entity);
     }
-    private int[] ammoAmount(){
+    public int[] ammoAmount(){
         int[] values = new int[2];
         if (this.isAdapted()){
             values[0] = 5;
@@ -162,13 +158,52 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
     @Override
     public void registerGoals() {
 
-        this.goalSelector.addGoal(3, new ScatterShotRangedGoal(this,1.5,80,48,ammoAmount()[0],ammoAmount()[1]){
+        this.goalSelector.addGoal(3, new ScatterShotRangedGoal(this,1.5,80,48,1,3){
             @Override
             public boolean canUse() {
                 if (Sieger.this.getTailHp() <= 0){
                     return false;
                 }
-                return super.canUse() && (calculateHeight() || calculateDistance());
+                return super.canUse() && calculateHeight();
+            }
+
+            @Override
+            public void tick() {
+                if (target == null){
+                    return;
+                }
+                double d0 = this.mob.distanceToSqr(this.target.getX(), this.target.getY(), this.target.getZ());
+                boolean flag = this.mob.getSensing().hasLineOfSight(this.target);
+                if (flag) {
+                    ++this.seeTime;
+                } else {
+                    this.seeTime = 0;
+                }
+
+                if (!(d0 > (double)this.attackRadiusSqr) && this.seeTime >= 5) {
+                    this.mob.getNavigation().stop();
+                } else {
+                    this.mob.getNavigation().moveTo(this.target, this.speedModifier);
+                }
+
+                this.mob.getLookControl().setLookAt(this.target, 30.0F, 30.0F);
+                if (--this.attackTime == 0) {
+                    if (!flag) {
+                        return;
+                    }
+                    RandomSource randomSource = RandomSource.create();
+                    int shot = randomSource.nextInt(Sieger.this.ammoAmount()[0],Sieger.this.ammoAmount()[1] + getExtraShots());
+
+                    float f = (float)Math.sqrt(d0) / this.attackRadius;
+                    float f1 = Mth.clamp(f, 0.1F, 1.0F);
+                    for (int i = 0; i<shot;++i){
+                        this.rangedAttackMob.performRangedAttack(this.target, f1);
+                    }
+                    this.attackTime = Mth.floor(f * (float)(attackInterval) + (float)this.attackInterval);
+                } else if (this.attackTime < 0) {
+                    this.attackTime = Mth.floor(Mth.lerp(Math.sqrt(d0) / (double)this.attackRadius, (double)this.attackInterval, (double)this.attackInterval));
+                }
+
             }
         });
         this.goalSelector.addGoal(4, new LeapAtTargetGoal(this,0.4F));

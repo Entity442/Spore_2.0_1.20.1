@@ -266,7 +266,7 @@ public class IkSiegerTail {
         // Apply body spin with progressive lag FIRST
         applyBodySpin();
 
-        if (!isOwnerMoving() || owner.calculateHeight() || owner.calculateDistance()){
+        if (!isOwnerMoving() || owner.calculateHeight()){
             moveTipTowards(defaultTipPos);
         }else {
             moveTipTowards(entities[entities.length - 1].add(0,-0.01,0));
