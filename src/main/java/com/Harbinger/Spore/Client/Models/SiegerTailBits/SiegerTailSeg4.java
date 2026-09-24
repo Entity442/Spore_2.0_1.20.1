@@ -1,6 +1,7 @@
 package com.Harbinger.Spore.Client.Models.SiegerTailBits;// Made with Blockbench 5.1.6
 // Exported for Minecraft version 1.17 or later with Mojang mappings
 // Paste this class into your mod and generate all required imports
+import com.Harbinger.Spore.Client.Models.TentacledModel;
 import com.Harbinger.Spore.Sentities.Calamities.Sieger;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -8,8 +9,9 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
-public class SiegerTailSeg4<T extends Sieger> extends EntityModel<T> {
+public class SiegerTailSeg4<T extends Sieger> extends EntityModel<T>  implements TentacledModel {
 	private final ModelPart tail3;
 	private final ModelPart TumorBase3;
 	private final ModelPart flower28;
@@ -56,7 +58,7 @@ public class SiegerTailSeg4<T extends Sieger> extends EntityModel<T> {
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
+		animateTumor(TumorBase3, Mth.sin(ageInTicks/7)/6);
 	}
 
 	@Override
