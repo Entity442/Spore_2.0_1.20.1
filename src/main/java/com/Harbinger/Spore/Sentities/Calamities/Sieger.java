@@ -366,7 +366,7 @@ public class Sieger extends Calamity implements RangedAttackMob, TrueCalamity {
     }
 
     public boolean hurt(CalamityMultipart calamityMultipart, DamageSource source, float value) {
-        if (tail.contains(calamityMultipart)){
+        if (calamityMultipart == lowerbody || tail.contains(calamityMultipart)){
             if (this.getTailHp() > 0){
                 float lostHealth = getTailHp()-this.getDamageAfterArmorAbsorb(source,value);
                 this.setTailHp(lostHealth > 0 ? lostHealth : getTailHp() != 0 ? SummonDetashedTail() : 0f);
