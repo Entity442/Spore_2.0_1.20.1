@@ -1,7 +1,6 @@
 package com.Harbinger.Spore.Sentities.Calamities;
 
 import com.Harbinger.Spore.Core.*;
-import com.Harbinger.Spore.Sblocks.BileLiquidBlock;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.CalamitiesAI.*;
 import com.Harbinger.Spore.Sentities.BaseEntities.Calamity;
@@ -436,7 +435,7 @@ public class Gazenbrecher extends Calamity implements WaterInfected , RangedAtta
 
         @Override
         public boolean canContinueToUse() {
-            return gazenbrecher.getBile() > 0 && gazenbrecher.getTarget() != null && gazenbrecher.onGround();
+            return gazenbrecher.getBile() > 0 && gazenbrecher.getTarget() != null;
         }
 
         @Override
@@ -457,7 +456,8 @@ public class Gazenbrecher extends Calamity implements WaterInfected , RangedAtta
                     BlockPos pos = origin.offset(x, 1, z);
                     BlockState existing = level.getBlockState(pos);
                     if (existing.isAir() || existing.canBeReplaced()) {
-                        level.setBlock(pos, state.setValue(BileLiquidBlock.LIT,true), 3);
+                        level.setBlock(pos, state,3);
+                        level.scheduleTick(pos, Sblocks.BILE.get(), 40);
                         gazenbrecher.setBile(gazenbrecher.getBile() - 1);
                     }
                 }
