@@ -27,10 +27,4 @@ public class BileLiquidBlock extends LiquidBlock {
     public boolean isRandomlyTicking(BlockState state) {
         return true;
     }
-
-    @Override
-    public void tick(BlockState p_222945_, ServerLevel serverLevel, BlockPos blockPos, RandomSource p_222948_) {
-        super.tick(p_222945_, serverLevel, blockPos, p_222948_);
-        serverLevel.removeBlock(blockPos,false);
-    }
 }

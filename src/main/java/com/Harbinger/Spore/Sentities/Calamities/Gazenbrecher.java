@@ -28,6 +28,8 @@ import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -421,6 +423,7 @@ public class Gazenbrecher extends Calamity implements WaterInfected , RangedAtta
 
     public static class SpewBile extends Goal {
         private final Gazenbrecher gazenbrecher;
+        private int tickCheck = 0;
 
         public SpewBile(Gazenbrecher gazenbrecher) {
             this.gazenbrecher = gazenbrecher;
@@ -435,30 +438,37 @@ public class Gazenbrecher extends Calamity implements WaterInfected , RangedAtta
 
         @Override
         public boolean canContinueToUse() {
-            return gazenbrecher.getBile() > 0 && gazenbrecher.getTarget() != null;
+            return gazenbrecher.getBile() > 0 && !(tickCheck == 40 && gazenbrecher.getTarget() == null);
         }
 
         @Override
         public void tick() {
             super.tick();
-            if (gazenbrecher.tickCount % 30 != 0) return;
+            if (tickCheck <= 40){
+                tickCheck++;
+            }else {
+                tickCheck = 0;
+            }
+            if (gazenbrecher.tickCount % 20 != 0) return;
 
-            Level level = gazenbrecher.level();
-            if (level.isClientSide) return;
+            if (gazenbrecher.onGround()){
+                Level level = gazenbrecher.level();
+                if (level.isClientSide) return;
 
-            Vec3 look = gazenbrecher.getLookAngle();
-            Vec3 frontCenter = gazenbrecher.position().add(look.x * 5, 0, look.z * 5);
-            BlockPos origin = BlockPos.containing(frontCenter);
+                Vec3 look = gazenbrecher.getLookAngle();
+                Vec3 frontCenter = gazenbrecher.position().add(look.x * 5, 0, look.z * 5);
+                BlockPos origin = BlockPos.containing(frontCenter);
 
-            BlockState state = Sblocks.BILE.get().defaultBlockState();
-            for (int x = -1; x <= 0; x++) {
-                for (int z = -1; z <= 0; z++) {
-                    BlockPos pos = origin.offset(x, 1, z);
-                    BlockState existing = level.getBlockState(pos);
-                    if (existing.isAir() || existing.canBeReplaced()) {
-                        level.setBlock(pos, state,3);
-                        level.scheduleTick(pos, Sblocks.BILE.get(), 40);
-                        gazenbrecher.setBile(gazenbrecher.getBile() - 1);
+                Block block = Sblocks.BILE.get();
+                for (int x = -1; x <= 0; x++) {
+                    for (int z = -1; z <= 0; z++) {
+                        BlockPos pos = origin.offset(x, 1, z);
+                        BlockState existing = level.getBlockState(pos);
+                        if (existing.isAir()) {
+                            level.setBlock(pos, block.defaultBlockState().setValue(LiquidBlock.LEVEL,8),3);
+                            level.updateNeighborsAt(pos, block);
+                            gazenbrecher.setBile(gazenbrecher.getBile() - 1);
+                        }
                     }
                 }
             }
