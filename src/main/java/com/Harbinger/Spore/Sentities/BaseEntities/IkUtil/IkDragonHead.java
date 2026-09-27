@@ -365,7 +365,7 @@ public class IkDragonHead {
         boolean range = Math.abs(Math.abs(owner.getY())-Math.abs(entity.getY())) < 4;
         boolean below = owner.getY() > entity.getY();
         double y =  below ? -6 : 2;
-        return new Vec3(vec3.x,range ? entity.getY()+1 : vec3.y + y,vec3.z);
+        return new Vec3(vec3.x,range ? entity.getY()+2 : vec3.y + y,vec3.z);
     }
     public void applyIK() {
         if (entities.length == 0) {
