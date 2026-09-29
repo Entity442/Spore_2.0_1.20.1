@@ -568,9 +568,7 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
 
             if (this.mob.getBoundingBox().inflate(1.5D).intersects(target.getBoundingBox())) {
                 performRamImpact(target);
-                this.ramming = false;
-                this.ramCooldown = 100;
-                this.targetAirborneTicks = 0;
+                this.ramCooldown = 80;
             }
 
             if (target.onGround() || target.isInWater()) {
