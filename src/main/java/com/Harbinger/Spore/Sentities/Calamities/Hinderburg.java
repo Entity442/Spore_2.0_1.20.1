@@ -722,7 +722,7 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
                 this.collateralCooldown = 2;
             }
 
-            if (this.bombTimer >= BOMB_RELEASE_TICKS) {
+            if (this.bombTimer == BOMB_RELEASE_TICKS) {
                 releaseNuke();
             }
         }
@@ -769,7 +769,6 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
         private void releaseNuke() {
             if (this.mob.level().isClientSide) return;
             this.mob.SummonNuke();
-            this.savedTargetPos = null;
         }
     }
 
