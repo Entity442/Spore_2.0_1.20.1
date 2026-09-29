@@ -28,6 +28,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.LookControl;
@@ -114,6 +115,9 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
     public void tick() {
         super.tick();
         if (tickCount % 20 == 0){
+            if (isAdapted() && getHealth() < getMaxHealth()){
+                this.heal(1f);
+            }
             if (this.getKills() >= 50 && this.getDroppedBombs() >= 5 && !this.isAdapted()){
                 this.entityData.set(ADAPTATION,true);
             }
@@ -426,7 +430,7 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
             tumor.moveTo(this.getX() +vec3.x(),this.getY()+vec3.y(),this.getZ() + vec3.z());
             tumor.shoot(dx, dy - tumor.getY() + Math.hypot(dx, dz) * 0.05F, dz, 1f * 2, 12.0F);
             level().addFreshEntity(tumor);
-            this.setDeltaMovement(this.getDeltaMovement().add(new Vec3(dx, dy, dz).normalize().scale(0.2D)));
+            this.setDeltaMovement(this.getDeltaMovement().add(new Vec3(dx, dy, dz).normalize().scale(-0.2D)));
         }
     }
 
@@ -601,6 +605,13 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
             this.mob.playSound(Ssounds.SIEGER_BITE.get(), 2.0F, 0.8F);
         }
 
+        public int extraShots(){
+            AttributeInstance instance = mob.getAttribute(SAttributes.BALLISTIC.get());
+            if (instance != null){
+                return (int) instance.getValue();
+            }
+            return 0;
+        }
         private void tickOrbitAndBomb(LivingEntity target) {
             double dy = this.mob.getY() - target.getY();
 
@@ -619,7 +630,8 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
 
             double distSqr = this.mob.distanceToSqr(target);
             if (distSqr <= this.attackRadiusSqr && this.mob.hasLineOfSight(target) && clusterCooldown <= 0){
-                for (int i = 0;i<random.nextInt(6,15);i++){
+                int extra = extraShots();
+                for (int i = 0;i<random.nextInt(6,13+extra);i++){
                     this.mob.performRangedAttack(target, 1.0F);
                 }
                 this.clusterCooldown = mob.isAdapted() ? 20 : 40;
@@ -631,17 +643,14 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
 
 
     public class HindenNukeGoal extends Goal {
-
         private final Hinderburg mob;
-
+        private static final double OVERSHOOT_DISTANCE = 25.0D;
         private Vec3 savedTargetPos = null;
-        private Vec3 escapeDirection = null;
         private int bombTimer = 0;
         private int collateralCooldown = 0;
 
-        private static final int BOMB_RELEASE_TICKS = 80;
+        private static final int BOMB_RELEASE_TICKS = 40;
         private static final double SAFE_ALTITUDE = 8.0D;
-        private static final double ESCAPE_DISTANCE = 24.0D;
 
         public HindenNukeGoal(Hinderburg mob) {
             this.mob = mob;
@@ -658,7 +667,7 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
 
         @Override
         public boolean canContinueToUse() {
-            return this.savedTargetPos != null && this.bombTimer < BOMB_RELEASE_TICKS;
+            return this.savedTargetPos != null && this.bombTimer < BOMB_RELEASE_TICKS * 2;
         }
 
         @Override
@@ -667,12 +676,8 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
             if (target == null) return;
 
             this.savedTargetPos = target.position();
-
-            Vec3 away = this.mob.position().subtract(this.savedTargetPos);
-            if (away.lengthSqr() < 0.01D) {
-                away = new Vec3(this.mob.getRandom().nextDouble() - 0.5D, 0, this.mob.getRandom().nextDouble() - 0.5D);
-            }
-            this.escapeDirection = new Vec3(away.x, 0, away.z).normalize();
+            Vec3 direction = savedTargetPos.subtract(mob.position()).multiply(1,0,1).normalize();
+            this.savedTargetPos = savedTargetPos.add(direction.scale(OVERSHOOT_DISTANCE));
 
             this.bombTimer = 0;
             this.collateralCooldown = 0;
@@ -682,11 +687,16 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
         @Override
         public void stop() {
             this.savedTargetPos = null;
-            this.escapeDirection = null;
             this.bombTimer = 0;
             this.collateralCooldown = 0;
         }
-
+        public int extraShots(){
+            AttributeInstance instance = mob.getAttribute(SAttributes.BALLISTIC.get());
+            if (instance != null){
+                return (int) instance.getValue();
+            }
+            return 0;
+        }
         @Override
         public void tick() {
             if (this.savedTargetPos == null) return;
@@ -695,23 +705,20 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
 
             double desiredY = this.savedTargetPos.y + SAFE_ALTITUDE;
 
-            double horizontalProgress = Math.min(this.bombTimer / (double) BOMB_RELEASE_TICKS, 1.0D) * ESCAPE_DISTANCE;
-            double moveX = this.savedTargetPos.x + this.escapeDirection.x * horizontalProgress;
-            double moveZ = this.savedTargetPos.z + this.escapeDirection.z * horizontalProgress;
+            double moveX = this.savedTargetPos.x;
+            double moveZ = this.savedTargetPos.z;
+            Vec3 vec3 = new Vec3(moveX, desiredY, moveZ);
 
-            this.mob.getMoveControl().setWantedPosition(moveX, desiredY, moveZ, 1.0D);
+            this.mob.getMoveControl().setWantedPosition(vec3.x,vec3.y,vec3.z, 1.0D);
 
-            Vec3 lookTarget = new Vec3(
-                    this.mob.getX() + this.escapeDirection.x,
-                    this.mob.getY(),
-                    this.mob.getZ() + this.escapeDirection.z
-            );
-            this.mob.getLookControl().setLookAt(lookTarget.x, lookTarget.y, lookTarget.z, 30.0F, 30.0F);
+            this.mob.getLookControl().setLookAt(vec3.x,vec3.y,vec3.z, 30.0F, 30.0F);
 
             if (this.collateralCooldown > 0) {
                 this.collateralCooldown--;
             } else if (this.bombTimer % 4 == 0) {
-                fireCollateralTumor();
+                for (int e  = 0; e<random.nextInt(3,8+extraShots());e++){
+                    fireCollateralTumor();
+                }
                 this.collateralCooldown = 2;
             }
 
@@ -732,7 +739,7 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
             double rz = (this.mob.getRandom().nextDouble() - 0.5D) * 2.0D;
             Vec3 dir = new Vec3(rx, ry, rz).normalize();
 
-            double sideOffset = useRightCannon ? 2.0D : -2.0D;
+            double sideOffset = useRightCannon ? 4.0D : -4.0D;
             double cosYaw = Math.cos(-this.mob.getYRot() * ((float) Math.PI / 180F) - ((float) Math.PI / 2F));
             double sinYaw = Math.sin(-this.mob.getYRot() * ((float) Math.PI / 180F) - ((float) Math.PI / 2F));
 
