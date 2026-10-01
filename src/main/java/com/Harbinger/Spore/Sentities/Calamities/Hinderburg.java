@@ -419,12 +419,10 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
 
             if (SConfig.SERVER.hinden_explosive_effects != null){
                 List<? extends String> ev = SConfig.SERVER.hinden_explosive_effects.get();
-                for (int i = 0; i < 1; ++i) {
-                    int randomIndex = random.nextInt(ev.size());
-                    ResourceLocation randomElement1 = new ResourceLocation(ev.get(randomIndex));
-                    MobEffect randomElement = ForgeRegistries.MOB_EFFECTS.getValue(randomElement1);
-                    tumor.setMobEffect(randomElement);
-                }
+                int randomIndex = random.nextInt(ev.size());
+                ResourceLocation randomElement1 = new ResourceLocation(ev.get(randomIndex));
+                MobEffect randomElement = ForgeRegistries.MOB_EFFECTS.getValue(randomElement1);
+                tumor.setMobEffect(randomElement);
             }
             tumor.setExplode(Level.ExplosionInteraction.MOB);
             tumor.moveTo(this.getX() +vec3.x(),this.getY()+vec3.y(),this.getZ() + vec3.z());
@@ -747,12 +745,10 @@ public class Hinderburg extends Calamity implements FlyingInfected , TrueCalamit
             ThrownTumor tumor = new ThrownTumor(level, this.mob);
             if (SConfig.SERVER.hinden_explosive_effects != null){
                 List<? extends String> ev = SConfig.SERVER.hinden_explosive_effects.get();
-                for (int i = 0; i < 1; ++i) {
-                    int randomIndex = random.nextInt(ev.size());
-                    ResourceLocation randomElement1 = new ResourceLocation(ev.get(randomIndex));
-                    MobEffect randomElement = ForgeRegistries.MOB_EFFECTS.getValue(randomElement1);
-                    tumor.setMobEffect(randomElement);
-                }
+                int randomIndex = random.nextInt(ev.size());
+                ResourceLocation randomElement1 = new ResourceLocation(ev.get(randomIndex));
+                MobEffect randomElement = ForgeRegistries.MOB_EFFECTS.getValue(randomElement1);
+                tumor.setMobEffect(randomElement);
             }
             tumor.moveTo(spawnX, spawnY, spawnZ);
             tumor.setExplode(Level.ExplosionInteraction.MOB);
