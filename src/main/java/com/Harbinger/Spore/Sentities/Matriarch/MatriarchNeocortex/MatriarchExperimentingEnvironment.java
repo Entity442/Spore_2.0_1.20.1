@@ -29,17 +29,17 @@ public class MatriarchExperimentingEnvironment {
     private final UUID uuid;
     private final AABB aabb;
     private final net.minecraft.resources.ResourceKey<Level> dimension;
-    private final String[][] basicMobs;
-    private final String[][] evolvedMobs;
-    private final String[][] extremeMobs;
-    private final String[][] organoidsMobs;
-    private final String[][] flyingMobs;
-    private final String[][] waterMobs;
-    private final String[][] rangedMobs;
-    private final String[][] supportMobs;
-    private final String[][] debuffMobs;
-    private final String[][] fireUsers;
-    private final String[][] unusualUsers;
+    private static final String[][] basicMobs = unpackData(MatriarchConfig.SERVER.basic.get());
+    private static final String[][] evolvedMobs = unpackData(MatriarchConfig.SERVER.advanced.get());;
+    private static final String[][] extremeMobs = unpackData(MatriarchConfig.SERVER.extreme.get());
+    private static final String[][] organoidsMobs = unpackData(MatriarchConfig.SERVER.organoids.get());
+    private static final String[][] flyingMobs = unpackData(MatriarchConfig.SERVER.flying.get());
+    private static final String[][] waterMobs = unpackData(MatriarchConfig.SERVER.water_users.get());
+    private static final String[][] rangedMobs = unpackData(MatriarchConfig.SERVER.ranged_users.get());
+    private static final String[][] supportMobs = unpackData(MatriarchConfig.SERVER.support_buffs.get());
+    private static final String[][] debuffMobs = unpackData(MatriarchConfig.SERVER.support_debuffs.get());
+    private static final String[][] fireUsers = unpackData(MatriarchConfig.SERVER.fire_users.get());
+    private static final String[][] unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
     private final Map<String[],Float> rewardMap = new HashMap<>();
     private final List<String[]> discardList = new ArrayList<>();
     private final List<String> effectIds = new ArrayList<>();
@@ -57,17 +57,6 @@ public class MatriarchExperimentingEnvironment {
         this.uuid = uuid;
         this.dimension = dimension;
         this.aabb = new AABB(blockPos.getX()-48,-64,blockPos.getZ()-48,blockPos.getX()+48,384,blockPos.getZ()+48);
-        basicMobs = unpackData(MatriarchConfig.SERVER.basic.get());
-        evolvedMobs = unpackData(MatriarchConfig.SERVER.advanced.get());
-        extremeMobs = unpackData(MatriarchConfig.SERVER.extreme.get());
-        organoidsMobs = unpackData(MatriarchConfig.SERVER.organoids.get());
-        flyingMobs = unpackData(MatriarchConfig.SERVER.flying.get());
-        waterMobs = unpackData(MatriarchConfig.SERVER.water_users.get());
-        rangedMobs = unpackData(MatriarchConfig.SERVER.ranged_users.get());
-        supportMobs = unpackData(MatriarchConfig.SERVER.support_buffs.get());
-        debuffMobs = unpackData(MatriarchConfig.SERVER.support_debuffs.get());
-        fireUsers = unpackData(MatriarchConfig.SERVER.fire_users.get());
-        unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
     }
 
     public MatriarchExperimentingEnvironment(net.minecraft.resources.ResourceKey<Level> dimension,
@@ -77,17 +66,6 @@ public class MatriarchExperimentingEnvironment {
         this.aabb = new AABB(blockPos.getX()-48,-64,blockPos.getZ()-48,blockPos.getX()+48,384,blockPos.getZ()+48);
         this.uuid = UUID.randomUUID();
         this.dimension = dimension;
-        basicMobs = unpackData(MatriarchConfig.SERVER.basic.get());
-        evolvedMobs = unpackData(MatriarchConfig.SERVER.advanced.get());
-        extremeMobs = unpackData(MatriarchConfig.SERVER.extreme.get());
-        organoidsMobs = unpackData(MatriarchConfig.SERVER.organoids.get());
-        flyingMobs = unpackData(MatriarchConfig.SERVER.flying.get());
-        waterMobs = unpackData(MatriarchConfig.SERVER.water_users.get());
-        rangedMobs = unpackData(MatriarchConfig.SERVER.ranged_users.get());
-        supportMobs = unpackData(MatriarchConfig.SERVER.support_buffs.get());
-        debuffMobs = unpackData(MatriarchConfig.SERVER.support_debuffs.get());
-        fireUsers = unpackData(MatriarchConfig.SERVER.fire_users.get());
-        unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
         sampleSize = getEntitiesInAABB().size();
     }
 
@@ -588,7 +566,7 @@ public class MatriarchExperimentingEnvironment {
     }
 
     // ✅ FIXED: Properly unpack data
-    protected String[][] unpackData(List<? extends String> rawData){
+    protected static String[][] unpackData(List<? extends String> rawData){
         if (rawData == null || rawData.isEmpty()){
             return new String[0][0];
         }

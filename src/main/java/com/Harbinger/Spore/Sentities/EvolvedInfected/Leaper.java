@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.Sentities.EvolvedInfected;
 
+import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.Core.Ssounds;
@@ -58,9 +59,7 @@ public class Leaper extends EvolvedInfected implements Carrier, EvolvingInfected
             public boolean canContinueToUse() {
                 return (onGround());}
         });
-        this.goalSelector.addGoal(3, new TransportInfected<>(this,Mob.class, 0.8 ,
-                entity -> SConfig.SERVER.ranged.get().contains(entity.getEncodeId()) || SConfig.SERVER.support.get().contains(entity.getEncodeId())
-                        && !(entity instanceof Carrier)));
+        this.goalSelector.addGoal(3, new TransportInfected<>(this,Mob.class, 0.8 ,List.of(MatriarchConfig.SERVER.ranged_users.get(),MatriarchConfig.SERVER.advanced.get())));
         this.goalSelector.addGoal(4, new RandomStrollGoal(this, 0.8));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
 

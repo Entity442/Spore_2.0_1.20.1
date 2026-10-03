@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.Sentities.EvolvedInfected;
 
+import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.Core.Ssounds;
@@ -98,8 +99,7 @@ public class Busser extends EvolvedInfected implements Carrier, FlyingInfected, 
                 return getTypeVariant() == 0 && super.canUse();
             }
         });
-        this.goalSelector.addGoal(6, new TransportInfected<>(this, Mob.class, 0.8 ,
-                e -> { return SConfig.SERVER.can_be_carried.get().contains(e.getEncodeId()) || SConfig.SERVER.ranged.get().contains(e.getEncodeId());}){
+        this.goalSelector.addGoal(6, new TransportInfected<>(this, Mob.class, 0.8 , List.of(MatriarchConfig.SERVER.basic.get(),MatriarchConfig.SERVER.advanced.get(),MatriarchConfig.SERVER.ranged_users.get())){
             @Override
             public boolean canUse() {
                 return getTypeVariant() == 0 && super.canUse();
