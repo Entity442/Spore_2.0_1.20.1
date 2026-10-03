@@ -10,12 +10,15 @@ import com.mojang.math.Axis;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, MatriarchBaseModel<T>> {
     private final MatriarchSegment<T> testBit = new MatriarchSegment<>();
@@ -39,10 +42,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
 
     @Override
     public void render(T type, float yaw, float partial, PoseStack stack, MultiBufferSource bufferSource, int light) {
-        stack.pushPose();
-        stack.scale(1.2f,1.2f,1.2f);
         super.render(type, yaw, partial, stack, bufferSource, light);
-        stack.popPose();
         Vec3 entityPos = type.getPosition(partial);
         stack.pushPose();
         {
@@ -58,6 +58,11 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         }
     }
 
+
+    @Override
+    public boolean shouldRender(T e, Frustum camera, double p_115470_, double p_115471_, double p_115472_) {
+        return true;
+    }
 
     private void renderTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, Vec3[] segments, float partial) {
         if (segments == null || segments.length < 2) return;
