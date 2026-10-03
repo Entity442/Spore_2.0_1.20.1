@@ -84,7 +84,7 @@ public class InfectedWitch extends Infected implements RangedAttackMob , RangedB
         });
 
         this.goalSelector.addGoal(4, new BuffAlliesGoal(this,Mob.class,1.3,SConfig.SERVER.buff_potion_meter.get(),SConfig.SERVER.at_potion_meter.get(),3,entity -> {
-            return SConfig.SERVER.evolved.get().contains(entity.getEncodeId()) && !(entity instanceof InfectedWitch);
+            return entity instanceof Infected && !(entity instanceof InfectedWitch);
         }){
             @Override
             public boolean canUse() {

@@ -6,6 +6,7 @@ import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
 import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.Projectile.ThrownBlockProjectile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -191,7 +192,7 @@ public class Ogre extends Hyper implements RangedAttackMob , ArmorPersentageBypa
             List<Entity> entities = entity.level().getEntities(entity, boundingBox);
 
             for (Entity en : entities) {
-                if (en instanceof Mob && SConfig.SERVER.can_be_carried.get().contains(en.getEncodeId())){
+                if (en instanceof Infected && !(en instanceof Hyper)){
                     en.setDeltaMovement(d0 * -0.2D, (d1 + d3) * 0.02D, d2 * -0.2D);
                     ((Mob) en).addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING , 200,0));
                 }

@@ -265,7 +265,7 @@ public class Howler extends EvolvedInfected implements VariantKeeper, ArmorPerse
         List<Entity> nearby = origin.level().getEntities(origin, area, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
 
         for (Entity entity : nearby) {
-            if (entity instanceof Infected && !(SConfig.SERVER.support.get().contains(entity.getEncodeId()) || entity instanceof Carrier)) {
+            if (entity instanceof Infected && !(entity instanceof Howler || entity instanceof Carrier)) {
                 return true;
             }
             if (entity instanceof Illusion && this.getVariant() == HowlerVariants.FORLORN){
