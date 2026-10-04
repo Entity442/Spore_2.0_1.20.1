@@ -28,6 +28,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -178,6 +179,9 @@ public class Matriarch extends UtilityEntity implements Enemy {
     @Override
     public void tick() {
         super.tick();
+        if (this.onGround()){
+            this.makeStuckInBlock(Blocks.AIR.defaultBlockState(), new Vec3(0, 1, 0));
+        }
         matriarchBody.applyIK();
         for (IkMatriarchCoolingTendrils tendrils : coolingTendrils){
             tendrils.applyIK();

@@ -80,16 +80,13 @@ public class Gorgon extends EvolvedInfected {
         this.entityData.define(SPORES, 0f);
     }
 
-    public boolean spooky(){
-        return this.getName().equals(Component.literal("Spooky"));
-    }
 
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance p_21435_, MobSpawnType p_21436_, @Nullable SpawnGroupData p_21437_, @Nullable CompoundTag p_21438_) {
         LocalDate localdate = LocalDate.now();
         int j = localdate.get(ChronoField.MONTH_OF_YEAR);
-        if (j == 10 && Math.random() < 0.5){
+        if (j == 10 && Math.random() < 0.5 && !level().isClientSide()){
             setCustomName(Component.literal("Spooky"));
         }
         return super.finalizeSpawn(serverLevelAccessor, p_21435_, p_21436_, p_21437_, p_21438_);

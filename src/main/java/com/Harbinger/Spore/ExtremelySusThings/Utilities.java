@@ -54,7 +54,9 @@ public class Utilities {
                             BlockPos blockpos = pos.offset( i-(int)range,j-(int)range,k-(int)range);
                             RandomSource source = RandomSource.create();
                             BlockState state = level.getBlockState(blockpos);
-                            if ((state.getDestroySpeed(level,blockpos) <= blockHardness && state.getDestroySpeed(level,blockpos) >=0) && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(level, owner)){
+                            double destroySpeed = state.getDestroySpeed(level,blockpos);
+                            boolean works = Math.random() < (1-(destroySpeed * 0.2));
+                            if (works && (destroySpeed <= blockHardness && destroySpeed >=0) && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(level, owner)){
                                 level.removeBlock(blockpos,dropItems);
                                 if (Math.random() < 0.3){
                                     float value = source.nextFloat() * 0.05f;

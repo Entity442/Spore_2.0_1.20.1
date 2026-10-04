@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -48,7 +49,7 @@ public class GorgonRenderer<Type extends Gorgon> extends BaseInfectedRenderer<Ty
     }
     @Override
     public ResourceLocation getTextureLocation(Type entity) {
-        return entity.spooky() ? TEXTURE_SPOOK : TEXTURE;
+        return spooky(entity) ? TEXTURE_SPOOK : TEXTURE;
     }
 
     @Override
@@ -57,11 +58,18 @@ public class GorgonRenderer<Type extends Gorgon> extends BaseInfectedRenderer<Ty
     }
 
 
-
+    public static boolean spooky(Gorgon type){
+        Component component = type.getCustomName();
+        if (component == null){
+            return false;
+        }
+        String string = component.getString();
+        return string.equals("Spooky");
+    }
     @Override
     public void render(Type type, float value1, float value2, PoseStack stack, MultiBufferSource bufferSource, int light) {
+        model = spooky(type) ? spooky : def;
         super.render(type, value1, value2, stack, bufferSource, light);
-        model = type.spooky() ? spooky : def;
         Entity instance = type.level().getEntity(type.getTargetId());
         if (instance == null){
             return;
@@ -92,7 +100,7 @@ public class GorgonRenderer<Type extends Gorgon> extends BaseInfectedRenderer<Ty
         public void render(PoseStack matrixStack, MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
             if (!entity.isInvisible()){
                 float alpha = 0.5F + 0.5F * Mth.sin(ageInTicks * 0.1F);
-                VertexConsumer vertexConsumer = buffer.getBuffer(SporeRenderTypes.glowingTranslucent(entity.spooky() ? TEXTURE_SPOOKY : TEXTURE));
+                VertexConsumer vertexConsumer = buffer.getBuffer(SporeRenderTypes.glowingTranslucent(spooky(entity) ? TEXTURE_SPOOKY : TEXTURE));
                 getParentModel().renderToBuffer(matrixStack, vertexConsumer, packedLight, 15728640, 1.0F, 1.0F, 1.0F, alpha);
             }
         }
