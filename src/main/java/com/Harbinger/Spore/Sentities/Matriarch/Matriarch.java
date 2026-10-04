@@ -104,15 +104,8 @@ public class Matriarch extends UtilityEntity implements Enemy {
         return this.parts;
     }
 
-    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
-        super.recreateFromPacket(packet);
-        if (true) return;
-        MatriarchMultipart[] calamityMultiparts = this.parts;
 
-        for(int i = 0; i < calamityMultiparts.length; ++i) {
-            calamityMultiparts[i].setId(i + packet.getId());
-        }
-    }
+    
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ROTATION, 0f);
@@ -151,13 +144,9 @@ public class Matriarch extends UtilityEntity implements Enemy {
     }
 
 
-    @Override
-    public boolean hurt(DamageSource source, float val) {
-        return false;
-    }
 
     public boolean hurt(MatriarchMultipart multipart,DamageSource source, float val) {
-        return false;
+        return hurt(source,val);
     }
 
     @Override
@@ -207,12 +196,17 @@ public class Matriarch extends UtilityEntity implements Enemy {
             setLookLocation(pos1);
         }
         if (tickCount % 200 == 0){
-            LivingEntity living = getTarget();
-            if (living != null){
-                if (living instanceof ServerPlayer serverPlayer){
-                    spawnAndLearnStuff(serverPlayer);
-                }else {
-                    spawnAndLearnStuff(living);
+            List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class,this.getBoundingBox().inflate(128));
+            if (targets.isEmpty()){
+                return;
+            }
+            for(LivingEntity living : targets){
+                if (living != null){
+                    if (living instanceof ServerPlayer serverPlayer && !serverPlayer.getAbilities().instabuild){
+                        spawnAndLearnStuff(serverPlayer);
+                    }else {
+                        spawnAndLearnStuff(living);
+                    }
                 }
             }
         }
