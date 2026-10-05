@@ -29,6 +29,7 @@ import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -55,7 +56,7 @@ public class Utilities {
                             RandomSource source = RandomSource.create();
                             BlockState state = level.getBlockState(blockpos);
                             double hardness = state.getDestroySpeed(level,blockpos);
-                            boolean works = hardness <= 1 || Math.random() < (1 - (hardness * 0.3));
+                            boolean works = hardness <= 1 || Math.random() < (1 - (hardness * 0.2));
                             if (works && (hardness <= blockHardness && hardness >=0) && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(level, owner)){
                                 level.removeBlock(blockpos,dropItems);
                                 if (Math.random() < 0.3){
@@ -82,6 +83,23 @@ public class Utilities {
                             if (net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(level, owner) && Math.random() < 0.2f){
                                 if (level.getBlockState(blockpos).isAir() && level.getBlockState(blockpos.below()).isSolidRender(level,blockpos)){
                                     level.setBlock(blockpos,state,3);
+                                }
+                            }
+                        }}}}}
+    }
+    public static void spreadBile(ServerLevel level, Entity owner, BlockPos pos, double range){
+        for(int i = 0; i <= 2*range; ++i) {
+            for(int j = 0; j <= 2*range; ++j) {
+                for(int k = 0; k <= 2*range; ++k) {
+                    double distance = Mth.sqrt((float) ((i-range)*(i-range) + (j-range)*(j-range) + (k-range)*(k-range)));
+                    if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
+                        if (distance<range+(0.5)){
+                            BlockPos blockpos = pos.offset( i-(int)range,j-(int)range,k-(int)range);
+                            if (net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(level, owner) && Math.random() < 0.3){
+                                if (level.getBlockState(blockpos).isAir() && level.getBlockState(blockpos.below()).isSolidRender(level,blockpos)){
+                                    Block block = Sblocks.BILE.get();
+                                    level.setBlock(blockpos, block.defaultBlockState().setValue(LiquidBlock.LEVEL,8),3);
+                                    level.updateNeighborsAt(blockpos, block);
                                 }
                             }
                         }}}}}

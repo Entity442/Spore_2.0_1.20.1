@@ -178,7 +178,7 @@ public class FleshBomb extends AbstractArrow {
             if (getBombType() == 1){
                 Utilities.convertBlocks(serverLevel,this.getOwner(),result.getBlockPos(),type.explosion, Blocks.FIRE.defaultBlockState());
             }if (getBombType() == 2){
-                Utilities.convertBlocks(serverLevel,this.getOwner(),result.getBlockPos(),5, Sblocks.BILE.get().defaultBlockState());
+                Utilities.spreadBile(serverLevel,this.getOwner(),result.getBlockPos(),5);
             }if(getBombType() == 3){
                 summonAcid(this.getX(),this.getY()-(type.explosion-2),this.getZ(),type.explosion);
             }if(getBombType() == 4){
