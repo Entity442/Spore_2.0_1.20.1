@@ -211,6 +211,10 @@ public class ClientModEvents {
         event.registerLayerDefinition(RollerRollingVervaModel.LAYER_LOCATION, RollerRollingVervaModel::createBodyLayer);
         event.registerLayerDefinition(ChargerModel.LAYER_LOCATION, ChargerModel::createBodyLayer);
         event.registerLayerDefinition(BeserkerModel.LAYER_LOCATION, BeserkerModel::createBodyLayer);
+        event.registerLayerDefinition(ChainerConductorModel.LAYER_LOCATION, ChainerConductorModel::createBodyLayer);
+        event.registerLayerDefinition(ChainedConductorModel.LAYER_LOCATION, ChainedConductorModel::createBodyLayer);
+        event.registerLayerDefinition(SurgeConductorModel.LAYER_LOCATION, SurgeConductorModel::createBodyLayer);
+        event.registerLayerDefinition(MagnetoConductorModel.LAYER_LOCATION, MagnetoConductorModel::createBodyLayer);
 
         event.registerLayerDefinition(BombFunnelModel.LAYER_LOCATION, BombFunnelModel::createBodyLayer);
         event.registerLayerDefinition(MushroomExplosionTop.LAYER_LOCATION, MushroomExplosionTop::createBodyLayer);
