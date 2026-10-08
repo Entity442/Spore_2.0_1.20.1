@@ -6,7 +6,6 @@ import com.Harbinger.Spore.Client.Special.BaseInfectedRenderer;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.AmbientSparks;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Conductor;
-import com.Harbinger.Spore.Sentities.Projectile.HarpoonProjectile;
 import com.Harbinger.Spore.Sentities.Variants.ConductorVariants;
 import com.Harbinger.Spore.Spore;
 import com.google.common.collect.Maps;
@@ -14,7 +13,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -26,6 +24,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -60,6 +59,7 @@ public class ConductorRenderer<Type extends Conductor> extends BaseInfectedRende
     private final EntityModel<Type> surge;
     private final EntityModel<Type> chainer;
     private final EntityModel<Type> magneto;
+    private int chainHeight = 0;
 
     public EntityModel<Type> getModel(int i){
         return switch (i) {
@@ -134,7 +134,12 @@ public class ConductorRenderer<Type extends Conductor> extends BaseInfectedRende
                 return;
             }
             applyIK(partial,type,entity.getPosition(partial).add(0,1,0));
-            renderChain(stack,light,bufferSource);
+            stack.pushPose();
+            {
+                stack.translate(0, 0.2, 0);
+                renderChain(stack,light,bufferSource);
+            }
+            stack.popPose();
             stack.popPose();
             return;
         }
@@ -238,16 +243,18 @@ public class ConductorRenderer<Type extends Conductor> extends BaseInfectedRende
 
 
 
-    protected void moveSegmentTowards(int index, Vec3 target,boolean far) {
-        Vec3 currentPos = entities.get(index);
-        Vec3 newPos = currentPos.lerp(target, 0.35f);
-        entities.set(index,(far ? target : newPos));
+    protected void moveSegmentTowards(int index, Vec3 target,Type t) {
+        Vec3 vec3 = target;
+        if (t.level().getBlockState(BlockPos.containing(vec3)).isAir()){
+            vec3 = vec3.lerp(vec3.add(0,-1,0),0.1);
+        }
+        entities.set(index,vec3);
     }
     public void applyIK(float partial, Type t, Vec3 camera) {
         Vec3 basePos = t.getPosition(partial).add(0,1.5,0);
         rebuildChain(basePos, camera);
         if (entities == null || entities.size() < 3) return;
-        moveSegmentTowards(entities.size()-1, camera,true);
+        moveSegmentTowards(entities.size()-1, camera,t);
         for (int i = entities.size() - 2; i >= 0; i--) {
             Vec3 nextPos = entities.get(i + 1);
             Vec3 dir = entities.get(i).subtract(nextPos);
@@ -260,7 +267,7 @@ public class ConductorRenderer<Type extends Conductor> extends BaseInfectedRende
             }
 
             Vec3 solvedPos = nextPos.add(dir);
-            moveSegmentTowards(i, solvedPos, entities.get(i + 1).distanceTo(entities.get(i)) > 10);
+            moveSegmentTowards(i, solvedPos,t);
         }
         entities.set(0,basePos);
 
@@ -276,15 +283,19 @@ public class ConductorRenderer<Type extends Conductor> extends BaseInfectedRende
             }
 
             Vec3 solvedPos = prevPos.add(dir);
-            moveSegmentTowards(i, solvedPos, entities.get(i-1).distanceTo(entities.get(i)) > 10);
+            moveSegmentTowards(i, solvedPos,t);
         }
     }
     private void rebuildChain(Vec3 start, Vec3 end){
 
         double distance = start.distanceTo(end);
 
-        int desiredSegments = Mth.clamp((int)(distance * 1.1), 4, 40);
-
+        int desiredSegments = Mth.clamp((int)(distance * 1.5), 4, 40);
+        if (desiredSegments > chainHeight){
+            chainHeight = desiredSegments;
+        } else if (desiredSegments < chainHeight) {
+            return;
+        }
         if(desiredSegments == entities.size()) return;
 
         entities.clear();

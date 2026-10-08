@@ -1,7 +1,6 @@
 package com.Harbinger.Spore.Client.Renderers;
 
 import com.Harbinger.Spore.Sentities.Projectile.TarBall;
-import com.Harbinger.Spore.Sentities.Projectile.VomitHohlBall;
 import com.Harbinger.Spore.Spore;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;

@@ -336,6 +336,10 @@ public class Sentities {
             EntityType.Builder.<AcidBall>of(AcidBall::new, MobCategory.MISC).setCustomClientFactory((spawnEntity, level) -> new AcidBall(level))
                     .setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.5f, 0.5f));
 
+    public static final RegistryObject<EntityType<ChainProjectile>> CHAIN_PROJECTILE = register("chain_projectile",
+            EntityType.Builder.<ChainProjectile>of(ChainProjectile::new, MobCategory.MISC).setCustomClientFactory((spawnEntity, level) -> new ChainProjectile(level))
+                    .setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.5f, 0.5f));
+
     public static final RegistryObject<EntityType<Vomit>> ACID = register("acid",
             EntityType.Builder.<Vomit>of(Vomit::new, MobCategory.MISC).setCustomClientFactory(Vomit::new)
                     .setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.5f, 0.5f));

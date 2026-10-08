@@ -7,6 +7,7 @@ import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AmbientSparks;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
 
+import com.Harbinger.Spore.Sentities.Projectile.ChainProjectile;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
 import com.Harbinger.Spore.Sentities.Variants.ConductorVariants;
 import net.minecraft.Util;
@@ -117,10 +118,20 @@ public class Conductor extends EvolvedInfected implements VariantKeeper {
         return super.doHurtTarget(entity);
     }
 
-    @Override
-    public void setTarget(@Nullable LivingEntity living) {
-        super.setTarget(living);
-        setAttackId(getTarget());
+    public void shootChain(LivingEntity target){
+        if (level().isClientSide){
+            return;
+        }
+        double spawnX = this.getX();
+        double spawnY = this.getY() + 1.5D;
+        double spawnZ = this.getZ();
+        ChainProjectile chainProjectile = new ChainProjectile(level(),this);
+        chainProjectile.moveTo(spawnX, spawnY, spawnZ);
+        double dx = target.getX() - this.getX();
+        double dy = target.getY() + target.getEyeHeight() - 2;
+        double dz = target.getZ() - this.getZ();
+        chainProjectile.shoot(dx, dy - chainProjectile.getY() + Math.hypot(dx, dz) * 0.2F, dz, 2, 4.0F);
+        level().addFreshEntity(chainProjectile);
     }
 
     @Override
@@ -128,8 +139,28 @@ public class Conductor extends EvolvedInfected implements VariantKeeper {
         super.tick();
         boolean client = level().isClientSide;
         if (getTypeVariant() == 1){
-
-
+            Entity entity = level().getEntity(getAttackedId());
+            if (tickCount % 40 == 0 && entity == null){
+                LivingEntity target = getTarget();
+                if (target != null && hasLineOfSight(target)){
+                    shootChain(target);
+                }
+            }
+            if (tickCount % 20 == 0){
+                if (entity != null && hasLineOfSight(entity) && entity instanceof LivingEntity living){
+                    float dmg = (float) (SConfig.SERVER.conductor_el_small_damage.get() * SConfig.SERVER.global_damage.get());
+                    if (living.hurt(level().damageSources().lightningBolt(), dmg)) {
+                        if (random.nextFloat() < 0.2f) {
+                            living.setRemainingFireTicks(40);
+                        }
+                        this.playSound(Ssounds.ELECTRIC.get());
+                    }
+                    entityData.set(CHARGE, 1f);
+                }else {
+                    setAttackId(-1);
+                    entityData.set(CHARGE, 0f);
+                }
+            }
             return;
         }
 

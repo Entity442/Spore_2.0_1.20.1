@@ -347,6 +347,7 @@ public class ClientModEvents {
         event.registerEntityRenderer(Sentities.TOXIN_BULLET.get(), ToxinBulletRenderer::new);
         event.registerEntityRenderer(Sentities.ECHO.get(), EchoRender::new);
         event.registerEntityRenderer(Sentities.BERSERKER.get(), BerserkerRenderer::new);
+        event.registerEntityRenderer(Sentities.CHAIN_PROJECTILE.get(), ChainRenderer::new);
 
         event.registerEntityRenderer(Sentities.MATRIARCH.get(), MatriarchRenderer::new);
 
