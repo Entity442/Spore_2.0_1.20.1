@@ -213,7 +213,7 @@ public class Conductor extends EvolvedInfected implements VariantKeeper {
                 if (attackTargetPos != null){
                     Vec3 target = attackTargetPos.position().add(0,attackTargetPos.getBbHeight() * 0.5,0);
                     this.position = start.lerp(target, lerp);
-                    if (position.distanceTo(target) <= 1){
+                    if (position.distanceTo(target) <= 0.5){
                         AABB aabb = attackTargetPos.getBoundingBox().inflate(2);
                         List<LivingEntity> targets = conductor.level().getEntitiesOfClass(LivingEntity.class,aabb);
                         for (LivingEntity living : targets){
@@ -261,6 +261,9 @@ public class Conductor extends EvolvedInfected implements VariantKeeper {
         return false;
     }
     public void harmWithItem(ItemStack stack,LivingEntity victim){
+        if (level().isClientSide){
+            return;
+        }
         float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.25f;
         var modifiers = stack.getAttributeModifiers(EquipmentSlot.MAINHAND)
                 .get(Attributes.ATTACK_DAMAGE);
