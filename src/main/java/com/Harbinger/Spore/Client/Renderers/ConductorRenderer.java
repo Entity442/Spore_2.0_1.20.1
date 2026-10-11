@@ -147,6 +147,7 @@ public class ConductorRenderer<Type extends Conductor> extends BaseInfectedRende
                     Vec3 to = item.getPosition();
                     Vec3 from = item.getPrevPosition();
                     if (to == null || from == null){
+                        stack.popPose();
                         continue;
                     }
                     Vec3 direction = to.subtract(from);
