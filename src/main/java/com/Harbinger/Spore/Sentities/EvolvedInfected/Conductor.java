@@ -20,6 +20,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -28,9 +29,11 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,7 +45,9 @@ public class Conductor extends EvolvedInfected implements VariantKeeper {
     private static final EntityDataAccessor<Float> CHARGE = SynchedEntityData.defineId(Conductor.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_ID = SynchedEntityData.defineId(Conductor.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Conductor.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<String> ITEM_DATA = SynchedEntityData.defineId(Conductor.class, EntityDataSerializers.STRING);
     private int beamTicks;
+    private List<FloatingItem> itemVectors = new ArrayList<>();
 
     public Conductor(EntityType<? extends EvolvedInfected> p_33002_, Level p_33003_) {
         super(p_33002_, p_33003_);
@@ -91,6 +96,7 @@ public class Conductor extends EvolvedInfected implements VariantKeeper {
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficulty, MobSpawnType p_21436_, @Nullable SpawnGroupData p_21437_, @Nullable CompoundTag p_21438_) {
         this.populateDefaultEquipmentSlots(this.random, difficulty);
         setVariant(Util.getRandom(ConductorVariants.values(), random));
+        initializeDataSpawn();
         return super.finalizeSpawn(serverLevelAccessor, difficulty, p_21436_, p_21437_, p_21438_);
     }
     @Override
@@ -99,17 +105,33 @@ public class Conductor extends EvolvedInfected implements VariantKeeper {
         entityData.define(CHARGE,0f);
         entityData.define(DATA_ID,-1);
         entityData.define(DATA_ID_TYPE_VARIANT,0);
+        entityData.define(ITEM_DATA,createData());
+    }
+
+    public String createData(){
+        StringBuilder string = new StringBuilder();
+        int val = random.nextInt(2,5);
+        for (int i = 0;i<val;i++){
+            if (i > 0) string.append("|");
+            string.append(random.nextInt(3));
+        }
+        return string.toString();
+    }
+    public void initializeDataSpawn(){
+        entityData.set(ITEM_DATA,createData());
     }
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.entityData.set(DATA_ID_TYPE_VARIANT, tag.getInt("Variant"));
+        this.entityData.set(ITEM_DATA,tag.getString("itemData"));
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Variant", this.getTypeVariant());
+        tag.putString("itemData",entityData.get(ITEM_DATA));
     }
     @Override
     public boolean doHurtTarget(Entity entity) {
@@ -133,11 +155,171 @@ public class Conductor extends EvolvedInfected implements VariantKeeper {
         chainProjectile.shoot(dx, dy - chainProjectile.getY() + Math.hypot(dx, dz) * 0.2F, dz, 2, 4.0F);
         level().addFreshEntity(chainProjectile);
     }
+    public ItemStack getItemFromString(String val){
+        if (Objects.equals(val, "1")){
+            return new ItemStack(Items.IRON_SWORD);
+        }
+        if (Objects.equals(val, "2")){
+            return new ItemStack(Items.IRON_AXE);
+        }
+        return new ItemStack(Items.IRON_PICKAXE);
+    }
 
+    public static class FloatingItem {
+        private final Conductor conductor;
+        private final ItemStack stack;
+        private final float orbitRadius;
+        private final float orbitHeight;
+        private final float orbitSpeed;
+        private final float baseAngle;
+
+        private Vec3 position;
+        private Vec3 prevPosition;
+
+        private boolean attacking;
+        private int attackTicks;
+        private int comingBackTicks;
+        private Entity attackTargetPos;
+
+        private static final int ATTACK_DURATION = 80;
+
+        public FloatingItem(Conductor conductor, ItemStack stack, float baseAngle) {
+            this.conductor = conductor;
+            this.stack = stack;
+            this.baseAngle = baseAngle;
+            this.orbitRadius = 1.5f;
+            this.orbitHeight = 1.0f;
+            this.orbitSpeed = 0.05f;
+        }
+
+        public ItemStack getStack() { return stack; }
+        public Vec3 getPosition() { return position; }
+        public Vec3 getPrevPosition() { return prevPosition; }
+        public boolean isAttacking() { return attacking; }
+
+        public void startAttack(Entity targetPos) {
+            this.attacking = true;
+            this.attackTicks = 0;
+            this.attackTargetPos = targetPos;
+        }
+
+        public void tick(Vec3 ownerPos, int worldTick) {
+            this.prevPosition = this.position;
+            if (attacking) {
+                attackTicks++;
+                float t = (float) attackTicks / ATTACK_DURATION;
+                float lerp = t < 0.5f ? (t * 2f) : (1f - (t - 0.5f) * 2f);
+                Vec3 start = ownerPos.add(0, orbitHeight, 0);
+                if (attackTargetPos != null){
+                    Vec3 target = attackTargetPos.position().add(0,attackTargetPos.getBbHeight() * 0.5,0);
+                    this.position = start.lerp(target, lerp);
+                    if (position.distanceTo(target) <= 1){
+                        AABB aabb = attackTargetPos.getBoundingBox().inflate(2);
+                        List<LivingEntity> targets = conductor.level().getEntitiesOfClass(LivingEntity.class,aabb);
+                        for (LivingEntity living : targets){
+                            if (Utilities.TARGET_SELECTOR.Test(living)){
+                                conductor.harmWithItem(stack,living);
+                            }
+                        }
+                        attacking = false;
+                        attackTicks = 0;
+                        attackTargetPos = null;
+                        comingBackTicks = 20;
+                    }
+                }
+                if (attackTicks >= ATTACK_DURATION) {
+                    attacking = false;
+                    attackTicks = 0;
+                    attackTargetPos = null;
+                    comingBackTicks = 20;
+                }
+            } else {
+                boolean comeBack = comingBackTicks > 0;
+                if (comeBack){
+                    comingBackTicks--;
+                }
+                float angle = baseAngle + worldTick * orbitSpeed;
+                double x = ownerPos.x + Math.cos(angle) * orbitRadius;
+                double z = ownerPos.z + Math.sin(angle) * orbitRadius;
+                double y = ownerPos.y + orbitHeight;
+                Vec3 vec3 = new Vec3(x, y, z);
+                this.position = comeBack ? position.lerp(vec3,0.25) : vec3;
+            }
+        }
+
+        public boolean canAttack() {
+            return !attacking;
+        }
+    }
+    public List<FloatingItem> getItemVectors(){
+        return itemVectors;
+    }
+    private boolean hasAttackingItem() {
+        for (FloatingItem item : itemVectors) {
+            if (item.isAttacking()) return true;
+        }
+        return false;
+    }
+    public void harmWithItem(ItemStack stack,LivingEntity victim){
+        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.25f;
+        var modifiers = stack.getAttributeModifiers(EquipmentSlot.MAINHAND)
+                .get(Attributes.ATTACK_DAMAGE);
+        for (var mod : modifiers) {
+            damage += (float) mod.getAmount();
+        }
+        DamageSource source = level().damageSources().mobAttack(this);
+        victim.hurt(source, damage);
+    }
+
+    @Nullable
+    private FloatingItem pickAttackItem() {
+        List<FloatingItem> available = new ArrayList<>();
+        for (FloatingItem item : itemVectors) {
+            if (item.canAttack()) available.add(item);
+        }
+        if (available.isEmpty()) return null;
+        return available.get(random.nextInt(available.size()));
+    }
     @Override
     public void tick() {
         super.tick();
         boolean client = level().isClientSide;
+        if (getTypeVariant() == 4){
+            if (!client){
+                setAttackId(getTarget());
+            }
+            Entity entity = level().getEntity(getAttackedId());
+            if (itemVectors.isEmpty()) {
+                String[] array = entityData.get(ITEM_DATA).split("\\|");
+                int count = 0;
+                for (String string : array) {
+                    float baseAngle = (float) (2 * Math.PI * count / array.length);
+                    itemVectors.add(new FloatingItem(this,getItemFromString(string), baseAngle));
+                    count++;
+                }
+            }else {
+                if (entity != null && !hasAttackingItem()) {
+                    FloatingItem chosen = pickAttackItem();
+                    if (chosen != null) {
+                        chosen.startAttack(entity);
+
+                        if (!client) {
+                            setAttackId(-1);
+                        }
+                    }
+                }
+                Vec3 ownerPos = this.position();
+                for (FloatingItem item : itemVectors) {
+                    item.tick(ownerPos, tickCount);
+                }
+            }
+
+            if (entityData.get(CHARGE) < 1) {
+                entityData.set(CHARGE, 1f);
+            }
+
+            return;
+        }
         if (getTypeVariant() == 1){
             Entity entity = level().getEntity(getAttackedId());
             if (tickCount % 40 == 0 && entity == null){

@@ -18,9 +18,11 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -28,6 +30,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -39,6 +42,7 @@ import java.util.Map;
 @OnlyIn(Dist.CLIENT)
 public class ConductorRenderer<Type extends Conductor> extends BaseInfectedRenderer<Type , EntityModel<Type>> {
     private final EntityModel<Type> metalChains = new ChainModel<>();
+    private final ItemInHandRenderer itemInHandRenderer;
     protected List<Vec3> entities = new ArrayList<>();
     public static final Map<ConductorVariants, ResourceLocation> TEXTURE =
             Util.make(Maps.newEnumMap(ConductorVariants.class), (p_114874_) -> {
@@ -82,6 +86,7 @@ public class ConductorRenderer<Type extends Conductor> extends BaseInfectedRende
         surge = new SurgeConductorModel<>(context.bakeLayer(SurgeConductorModel.LAYER_LOCATION));
         chainer = new ChainerConductorModel<>(context.bakeLayer(ChainerConductorModel.LAYER_LOCATION));
         magneto = new MagnetoConductorModel<>(context.bakeLayer(MagnetoConductorModel.LAYER_LOCATION));
+        itemInHandRenderer = context.getItemInHandRenderer();
     }
 
 
@@ -126,11 +131,48 @@ public class ConductorRenderer<Type extends Conductor> extends BaseInfectedRende
         Vec3 entityPos = type.getPosition(partial);
         stack.pushPose();
         stack.translate(-entityPos.x, -entityPos.y, -entityPos.z);
+        if (type.getTypeVariant() == 4){
+            stack.pushPose();
+            for (Conductor.FloatingItem item : type.getItemVectors()){
+                Vec3 vec3 = item.getPosition();
+                if (vec3 == null) {
+                    continue;
+                }
 
+                stack.pushPose();
+                stack.translate(vec3.x, vec3.y, vec3.z);
+                if (item.isAttacking()){
+                    float t = (type.tickCount + partial) * 0.2f;
+                    t = t % (float)(Math.PI * 2);
+                    Vec3 to = item.getPosition();
+                    Vec3 from = item.getPrevPosition();
+                    if (to == null || from == null){
+                        continue;
+                    }
+                    Vec3 direction = to.subtract(from);
+                    direction = direction.normalize();
+                    float yaw = (float) Math.atan2(direction.x, direction.z);
+                    float pitch = (float) -Math.asin(direction.y);
+                    stack.mulPose(Axis.YP.rotation(yaw + 180));
+                    stack.mulPose(Axis.XP.rotation(pitch + t));
+                }else {
+                    float t = (type.tickCount + partial) * 0.05f;
+                    t = t % (float)(Math.PI * 2);
+                    stack.mulPose(Axis.YP.rotation(t));
+                }
+
+                itemInHandRenderer.renderItem(type,item.getStack(), ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,bufferSource,light);
+                stack.popPose();
+            }
+            stack.popPose();
+            stack.popPose();
+            return;
+        }
         if (type.getTypeVariant() == 1){
             Entity entity = type.level().getEntity(type.getAttackedId());
             if (entity == null){
                 stack.popPose();
+                chainHeight = 0;
                 return;
             }
             applyIK(partial,type,entity.getPosition(partial).add(0,1,0));
