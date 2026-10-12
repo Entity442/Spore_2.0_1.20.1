@@ -33,9 +33,9 @@ public class MatriarchConfig {
             builder.push("The Lists for Mobs and their variants that the Matriarch will use").comment("mob:id|variant|biomass_cost");
             this.basic = builder.defineList("Basic units",
                     Lists.newArrayList("spore:inf_human|-1|1","spore:inf_husk|-1|2","spore:inf_player|-1|3",
-                            "spore:inf_villager|0|1", "spore:inf_diseased_villager|0|2","spore:inf_wanderer|-1|3","spore:inf_witch|-1|3"
+                            "spore:inf_villager|-1|1", "spore:inf_diseased_villager|-1|2","spore:inf_wanderer|-1|3","spore:inf_witch|-1|3"
                             ,"spore:inf_pillager|0|2","spore:inf_pillager|1|2","spore:inf_hazmat|0|1","spore:inf_hazmat|1|2","spore:inf_hazmat|2|1"
-                            ,"spore:bairn|0|1","spore:inf_drowned|-1|1"), o -> o instanceof String);
+                            ,"spore:bairn|-1|1","spore:inf_drowned|-1|1"), o -> o instanceof String);
             this.advanced = builder.defineList("Advanced units",
                     Lists.newArrayList("spore:knight|-1|3","spore:inf_vindicator|-1|6","spore:inf_evoker|-1|7","spore:leaper|-1|4",
                             "spore:stalker|-1|4","spore:protector|0|3","spore:protector|1|4","spore:protector|2|3","spore:protector|3|4"
@@ -44,7 +44,7 @@ public class MatriarchConfig {
                             ,"spore:slasher|0|3","spore:slasher|1|5","spore:slasher|2|4","spore:slasher|3|4","spore:slasher|4|5"
                             ,"spore:spitter|0|3","spore:spitter|1|3","spore:spitter|2|4","spore:spitter|3|5","spore:spitter|4|5"
                             ,"spore:thorn|0|4","spore:thorn|1|6","spore:thorn|2|5","spore:thorn|3|4","spore:thorn|4|4","spore:mephitic|-1|4"
-                            ,"spore:jagd|-1|3","spore:scavenger|-1|4","spore:bloater|-1|4","spore:nuclea|-1|6","spore:scamper|0|5"
+                            ,"spore:jagd|-1|3","spore:scavenger|-1|4","spore:bloater|-1|4","spore:nuclea|-1|6","spore:scamper|-1|5"
                             ,"spore:plagued|-1|7","spore:lacerator|-1|7","spore:biobloob|-1|8","spore:gorgon|-1|5","spore:volatile|-1|8"
                             ,"spore:howler|0|6","spore:howler|1|7","spore:howler|2|7","spore:howler|3|5","spore:howler|4|6","spore:brute|-1|4"
                             ,"spore:busser|0|7","spore:busser|1|8","spore:busser|2|6","spore:busser|3|7","spore:busser|4|7","spore:chemist|0|6"
@@ -68,7 +68,7 @@ public class MatriarchConfig {
             this.support_buffs = builder.defineList("Support units",
                     Lists.newArrayList("spore:braurei|0|4","spore:inf_witch|-1|3","spore:inebriater|-1|5" ,"spore:howler|0|6"), o -> o instanceof String);
             this.support_debuffs = builder.defineList("Debuffs units",
-                    Lists.newArrayList("spore:braurei|1|4","spore:inf_diseased_villager|0|2","spore:griefer|1|4","spore:griefer|2|3","spore:griefer|3|3"
+                    Lists.newArrayList("spore:braurei|1|4","spore:inf_diseased_villager|-1|2","spore:griefer|1|4","spore:griefer|2|3","spore:griefer|3|3"
                             ,"spore:braiomil|-1|3","spore:biobloob|-1|8","spore:gargoyle|1|6","spore:gargoyle|4|7","spore:volatile|-1|8"
                             ,"spore:thorn|1|6","spore:brot|-1|8","spore:reaper|-1|8","spore:plagued|-1|7","spore:mephitic|-1|4","spore:howler|0|6","spore:howler|1|7"
                             ,"spore:howler|2|7","spore:howler|3|5","spore:howler|4|6","spore:busser|3|7","spore:gastgaber|-1|6","spore:conductor|2|7"), o -> o instanceof String);

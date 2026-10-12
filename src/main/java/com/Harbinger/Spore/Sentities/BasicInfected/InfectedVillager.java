@@ -45,7 +45,10 @@ public class InfectedVillager extends Infected implements EvolvingInfected , Var
         super(type, level);
     }
 
-
+    @Override
+    public boolean isSkinOnly() {
+        return true;
+    }
     @Override
     protected void registerGoals() {
 

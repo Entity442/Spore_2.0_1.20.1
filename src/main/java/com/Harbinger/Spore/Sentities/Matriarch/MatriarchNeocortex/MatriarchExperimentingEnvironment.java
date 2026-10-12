@@ -126,7 +126,7 @@ public class MatriarchExperimentingEnvironment {
         for (Entity entity : entities){
             int var = -1;
             String id = entity.getEncodeId();
-            if (entity instanceof VariantKeeper variantKeeper){
+            if (entity instanceof VariantKeeper variantKeeper && !variantKeeper.isSkinOnly()){
                 var = variantKeeper.getTypeVariant();
             }
             if (id == null){
@@ -357,7 +357,7 @@ public class MatriarchExperimentingEnvironment {
         mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()),
                 MobSpawnType.REINFORCEMENT, null, null);
 
-        if (var != -1 && mob instanceof VariantKeeper keeper) {
+        if (var != -1 && mob instanceof VariantKeeper keeper && !keeper.isSkinOnly()) {
             keeper.setVariant(var);
         }
 

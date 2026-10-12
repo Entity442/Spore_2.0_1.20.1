@@ -392,7 +392,7 @@ public class Matriarch extends UtilityEntity implements Enemy {
         if (entity instanceof Organoid organoid){
             organoid.tickEmerging();
         }
-        if (entity instanceof VariantKeeper keeper){
+        if (entity instanceof VariantKeeper keeper  && !keeper.isSkinOnly()){
             keeper.setVariant(variant);
         }
 

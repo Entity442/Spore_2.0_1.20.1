@@ -303,7 +303,7 @@ public class Conductor extends EvolvedInfected implements VariantKeeper {
             }else {
                 if (entity != null && !hasAttackingItem()) {
                     FloatingItem chosen = pickAttackItem();
-                    if (chosen != null) {
+                    if (chosen != null && hasLineOfSight(entity)) {
                         chosen.startAttack(entity);
 
                         if (!client) {
