@@ -167,16 +167,6 @@ public class Matriarch extends UtilityEntity implements Enemy {
         return hurt(source,val);
     }
 
-    @Override
-    public boolean shouldRender(double p_20296_, double p_20297_, double p_20298_) {
-        return true;
-    }
-
-    @Override
-    public boolean shouldRenderAtSqrDistance(double p_19883_) {
-        return true;
-    }
-
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, SConfig.SERVER.gastgeber_hp.get() * SConfig.SERVER.global_health.get())
@@ -238,6 +228,11 @@ public class Matriarch extends UtilityEntity implements Enemy {
 
     @Override
     public boolean addEffect(MobEffectInstance p_147208_, @Nullable Entity p_147209_) {
+        return false;
+    }
+
+    @Override
+    public boolean hurt(DamageSource p_21016_, float p_21017_) {
         return false;
     }
 

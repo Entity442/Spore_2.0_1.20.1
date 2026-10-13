@@ -349,41 +349,15 @@ public class IkMatriarchBody {
         for (int i = 0;i<entities.length;i++){
             MatriarchMultipart multipart = hitboxes[i];
             Vec3 vec3 = entities[i];
-            setupPositionHitbox(multipart,vec3,i);
+            setupPositionHitbox(multipart,vec3);
         }
     }
 
 
-    public void setupPositionHitbox(MatriarchMultipart multipart,Vec3 vec3, int index) {
-        Vec3 prev = new Vec3(
-                multipart.getX(),
-                multipart.getY(),
-                multipart.getZ()
-        );
-        multipart.setPos(
-                vec3.x,
-                vec3.y - 0.45,
-                vec3.z
-        );
-        if (index < entities.length - 1) {
-            Vec3 dir = entities[index + 1].subtract(vec3);
-            if (dir.lengthSqr() > 1.0E-6) {
-                float yaw = (float)(Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0F;
-                float pitch = (float) -Math.asin(dir.y);
-                multipart.setYRot(yaw);
-                multipart.setYBodyRot(yaw);
-                multipart.setYHeadRot(yaw);
-                multipart.yRotO = yaw;
-                multipart.setXRot(pitch);
-                multipart.xRotO = pitch;
-            }
-        }
-        multipart.xo = prev.x;
-        multipart.yo = prev.y;
-        multipart.zo = prev.z;
-
-        multipart.xOld = prev.x;
-        multipart.yOld = prev.y;
-        multipart.zOld = prev.z;
+    public void setupPositionHitbox(MatriarchMultipart multipart, Vec3 vec3) {
+        Vec3 prev = new Vec3(multipart.getX(), multipart.getY(), multipart.getZ());
+        multipart.setPos(vec3.x, vec3.y - 0.45, vec3.z);
+        multipart.xo = prev.x; multipart.yo = prev.y; multipart.zo = prev.z;
+        multipart.xOld = prev.x; multipart.yOld = prev.y; multipart.zOld = prev.z;
     }
 }

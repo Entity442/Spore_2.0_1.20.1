@@ -6,6 +6,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
 
+import static java.lang.Float.isFinite;
+
 public class IkMatriarchCoolingTendrils {
     protected final RandomSource randomSource = RandomSource.create();
     protected final Matriarch owner;
@@ -383,23 +385,10 @@ public class IkMatriarchCoolingTendrils {
     }
 
 
-    public void setupPositionHitbox(MatriarchMultipart multipart,Vec3 vec3) {
-        Vec3 prev = new Vec3(
-                multipart.getX(),
-                multipart.getY(),
-                multipart.getZ()
-        );
-        multipart.setPos(
-                vec3.x,
-                vec3.y - 0.45,
-                vec3.z
-        );
-        multipart.xo = prev.x;
-        multipart.yo = prev.y;
-        multipart.zo = prev.z;
-
-        multipart.xOld = prev.x;
-        multipart.yOld = prev.y;
-        multipart.zOld = prev.z;
+    public void setupPositionHitbox(MatriarchMultipart multipart, Vec3 vec3) {
+        Vec3 prev = new Vec3(multipart.getX(), multipart.getY(), multipart.getZ());
+        multipart.setPos(vec3.x, vec3.y - 0.45, vec3.z);
+        multipart.xo = prev.x; multipart.yo = prev.y; multipart.zo = prev.z;
+        multipart.xOld = prev.x; multipart.yOld = prev.y; multipart.zOld = prev.z;
     }
 }
