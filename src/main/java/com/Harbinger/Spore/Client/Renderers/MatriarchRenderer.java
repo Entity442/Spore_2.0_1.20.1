@@ -3,6 +3,7 @@ package com.Harbinger.Spore.Client.Renderers;
 import com.Harbinger.Spore.Client.Models.MatriarchBits.*;
 import com.Harbinger.Spore.Sentities.Matriarch.IkMatriarchCoolingTendrils;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchOffensiveTentacles;
 import com.Harbinger.Spore.Spore;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -16,9 +17,9 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, MatriarchBaseModel<T>> {
     private final MatriarchSegment<T> testBit = new MatriarchSegment<>();
@@ -27,6 +28,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     private final MatriarchMidSegModel<T> midSegModel = new MatriarchMidSegModel<>();
     private final MatriarchBaseSegModel<T> baseSegModel = new MatriarchBaseSegModel<>();
     private final MatriarchEndSegModel<T> endSegModel = new MatriarchEndSegModel<>();
+    private final Segment<T> segment = new Segment<>();
     private static final ResourceLocation COOLING_TENTACLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/cooling_tentacle.png");
     private static final ResourceLocation MATRIARCH_MIDDLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_segment_middle.png");
     private static final ResourceLocation MATRIARCH_BASE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_base.png");
@@ -52,6 +54,9 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
                 stack.translate(0,-2,0);
                 for (IkMatriarchCoolingTendrils ikMatriarchCoolingTendrils : type.getCoolingTendril()){
                     renderCoolingTentacle(stack,type,light,bufferSource,ikMatriarchCoolingTendrils,partial);
+                }
+                for (MatriarchOffensiveTentacles tentacles : type.getMatriarchOffensiveTentacles()){
+                    renderOffensiveTentacle(stack,type,light,bufferSource,tentacles,partial);
                 }
             }
             stack.popPose();
@@ -113,6 +118,28 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         }
         stack.popPose();
     }
+    private void renderOffensiveTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, MatriarchOffensiveTentacles tentacles, float partial) {
+        List<Vec3> tendrils = tentacles.getEntities();
+        if (tendrils.size() < 2) return;
+        float hurtTime = type.hurtTime - partial;
+        float flashIntensity = 0.0F;
+        Vec3 origin = null;
+        if (hurtTime > 0) {
+            flashIntensity = Math.min(hurtTime / 10.0F, 1.0F);
+        }
+        float baseG = 1;
+        float baseB = 1;
+        float flash = flashIntensity * 0.5f;
+        float g = Mth.lerp(flash, baseG, 0.2f);
+        float b = Mth.lerp(flash, baseB, 0.2f);
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(TEXTURE));
+        for (int i = 0; i < tendrils.size(); i++) {
+            boolean last = i == tendrils.size()-1;
+            Vec3 currentPos = tendrils.get(i);
+            renderOffensive(origin, currentPos,type,consumer,light,tentacles.getSegmentThickness(i), stack,partial,1,g,b,last);
+            origin = currentPos;
+        }
+    }
     private void renderCoolingTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, IkMatriarchCoolingTendrils tendrils, float partial) {
         Vec3[] segments = tendrils.getEntities();
         if (segments == null || segments.length < 2) return;
@@ -132,11 +159,11 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
             boolean last = i == segments.length-1;
             Vec3 currentPos = segments[i];
             float size = tendrils.getSizes()[i];
-            renderConnection(origin, currentPos,type,consumer,light,size, stack, buffer,partial,1,g,b,last);
+            renderConnection(origin, currentPos,type,consumer,light,size, stack,partial,1,g,b,last);
             origin = currentPos;
         }
     }
-    private void renderConnection(Vec3 from, Vec3 to, T parent,VertexConsumer consumer, int light,float size, PoseStack stack, MultiBufferSource buffer, float partial
+    private void renderConnection(Vec3 from, Vec3 to, T parent,VertexConsumer consumer, int light,float size, PoseStack stack, float partial
             , float r, float g, float b,boolean last) {
         if (from == null || to == null) return;
         Vec3 direction = to.subtract(from);
@@ -157,6 +184,34 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
                 stack.mulPose(Axis.XP.rotationDegrees( 90));
                 stack.translate(0,-length/2,0);
                 stack.scale(size,length*1.05f,size);
+                entityModel.setupAnim(parent,0,0,parent.tickCount + partial,0,0);
+                entityModel.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);
+            }
+            stack.popPose();
+        }
+        stack.popPose();
+    }
+    private void renderOffensive(Vec3 from, Vec3 to, T parent,VertexConsumer consumer, int light,float size, PoseStack stack, float partial
+            , float r, float g, float b,boolean last) {
+        if (from == null || to == null) return;
+        Vec3 direction = to.subtract(from);
+        float length = (float) direction.length();
+        if (length < 0.0001f) return;
+        EntityModel<T> entityModel = segment;
+        direction = direction.normalize();
+
+        float yaw = (float) Math.atan2(direction.x, direction.z);
+        float pitch = (float) -Math.asin(direction.y);
+        stack.pushPose();
+        {
+            stack.translate(from.x, from.y, from.z);
+            stack.mulPose(Axis.YP.rotation(yaw));
+            stack.mulPose(Axis.XP.rotation(pitch));
+            stack.pushPose();
+            {
+                stack.mulPose(Axis.XP.rotationDegrees( 90));
+                stack.translate(0,-length/2,0);
+                stack.scale(size,1,size);
                 entityModel.setupAnim(parent,0,0,parent.tickCount + partial,0,0);
                 entityModel.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);
             }

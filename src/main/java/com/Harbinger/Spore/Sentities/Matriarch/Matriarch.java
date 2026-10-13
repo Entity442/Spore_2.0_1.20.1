@@ -61,6 +61,7 @@ public class Matriarch extends UtilityEntity implements Enemy {
     public final List<MatriarchMultipart> tempList = new ArrayList<>();
     public final List<IkMatriarchCoolingTendrils> cooling_tentacles = new ArrayList<>();
     protected final IkMatriarchCoolingTendrils[] coolingTendrils;
+    protected final MatriarchOffensiveTentacles[] matriarchOffensiveTentacles;
     public Matriarch(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         int o = 0;
@@ -84,6 +85,16 @@ public class Matriarch extends UtilityEntity implements Enemy {
         seg4Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],9,++o,new Vec3(0,1,-0.25),new Vec3(-5,7,-3));
         parts = tempList.toArray(new MatriarchMultipart[0]);
         coolingTendrils = cooling_tentacles.toArray(new IkMatriarchCoolingTendrils[0]);
+        matriarchOffensiveTentacles = new MatriarchOffensiveTentacles[]{
+                new MatriarchOffensiveTentacles(this,new Vec3(2,4,2),new Vec3(12,8,12)),
+                new MatriarchOffensiveTentacles(this,new Vec3(-2,4,2),new Vec3(-12,8,12)),
+                new MatriarchOffensiveTentacles(this,new Vec3(2,4,-2),new Vec3(12,8,-12)),
+                new MatriarchOffensiveTentacles(this,new Vec3(-2,4,-2),new Vec3(-12,8,-12)),
+                new MatriarchOffensiveTentacles(this,new Vec3(2,2,0),new Vec3(16,8,0)),
+                new MatriarchOffensiveTentacles(this,new Vec3(-2,2,0),new Vec3(-16,8,0)),
+                new MatriarchOffensiveTentacles(this,new Vec3(0,2,2),new Vec3(0,8,16)),
+                new MatriarchOffensiveTentacles(this,new Vec3(0,2,-2),new Vec3(0,8,-16))
+        };
         this.setId(ENTITY_COUNTER.getAndAdd(this.parts.length + 1) + 1);
     }
     @Override
@@ -98,6 +109,9 @@ public class Matriarch extends UtilityEntity implements Enemy {
     }
     public IkMatriarchCoolingTendrils[] getCoolingTendril(){
         return coolingTendrils;
+    }
+    public MatriarchOffensiveTentacles[] getMatriarchOffensiveTentacles(){
+        return matriarchOffensiveTentacles;
     }
 
     @Override
@@ -181,6 +195,9 @@ public class Matriarch extends UtilityEntity implements Enemy {
         super.tick();
         if (this.onGround()){
             this.makeStuckInBlock(Blocks.AIR.defaultBlockState(), new Vec3(0, 1, 0));
+        }
+        for (MatriarchOffensiveTentacles offensiveTentacles : matriarchOffensiveTentacles){
+            offensiveTentacles.applyIK();
         }
         matriarchBody.applyIK();
         for (IkMatriarchCoolingTendrils tendrils : coolingTendrils){
