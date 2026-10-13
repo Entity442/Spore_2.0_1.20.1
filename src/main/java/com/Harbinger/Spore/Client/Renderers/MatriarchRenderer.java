@@ -29,7 +29,9 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     private final MatriarchBaseSegModel<T> baseSegModel = new MatriarchBaseSegModel<>();
     private final MatriarchEndSegModel<T> endSegModel = new MatriarchEndSegModel<>();
     private final Segment<T> segment = new Segment<>();
+    private final SegmentTip<T> segmentTip = new SegmentTip<>();
     private static final ResourceLocation COOLING_TENTACLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/cooling_tentacle.png");
+    private static final ResourceLocation MATRIARCH_TIPS = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/segment.png");
     private static final ResourceLocation MATRIARCH_MIDDLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_segment_middle.png");
     private static final ResourceLocation MATRIARCH_BASE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_base.png");
     private static final ResourceLocation TEXTURE = new ResourceLocation(Spore.MODID, "textures/entity/blank.png");
@@ -132,7 +134,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         float flash = flashIntensity * 0.5f;
         float g = Mth.lerp(flash, baseG, 0.2f);
         float b = Mth.lerp(flash, baseB, 0.2f);
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(TEXTURE));
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(MATRIARCH_TIPS));
         for (int i = 0; i < tendrils.size(); i++) {
             boolean last = i == tendrils.size()-1;
             Vec3 currentPos = tendrils.get(i);
@@ -197,7 +199,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         Vec3 direction = to.subtract(from);
         float length = (float) direction.length();
         if (length < 0.0001f) return;
-        EntityModel<T> entityModel = segment;
+        EntityModel<T> entityModel = last ? segmentTip : segment;
         direction = direction.normalize();
 
         float yaw = (float) Math.atan2(direction.x, direction.z);
