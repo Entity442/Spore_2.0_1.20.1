@@ -9,6 +9,7 @@ import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.Decision;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
@@ -270,6 +271,12 @@ public class Matriarch extends UtilityEntity implements Enemy {
             if (synapse == null){
                 return;
             }
+            if (synapse.getEffectiveMobs().isEmpty() && synapse.getEffectiveOrganoids().isEmpty()){
+                NeocortexNeuron neuron = synapse.getPrimariParent();
+                if (neuron != null){
+                    neuron.changeNeuron(-30);
+                }
+            }
             Decision decision = new Decision(synapse.getUuid(),entityId);
             int hordeSize = synapse.getHordeSize();
 
@@ -332,6 +339,12 @@ public class Matriarch extends UtilityEntity implements Enemy {
             NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(null,living.getUUID());
             if (synapse == null){
                 return;
+            }
+            if (synapse.getEffectiveMobs().isEmpty() && synapse.getEffectiveOrganoids().isEmpty()){
+                NeocortexNeuron neuron = synapse.getPrimariParent();
+                if (neuron != null){
+                    neuron.changeNeuron(-30);
+                }
             }
             int hordeSize = synapse.getHordeSize();
             for (int e = 0; e < hordeSize; e++) {
