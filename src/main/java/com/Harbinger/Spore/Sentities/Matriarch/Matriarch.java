@@ -215,12 +215,10 @@ public class Matriarch extends UtilityEntity implements Enemy {
                 return;
             }
             for(LivingEntity living : targets){
-                if (living != null){
-                    if (living instanceof ServerPlayer serverPlayer && !serverPlayer.getAbilities().instabuild){
-                        spawnAndLearnStuff(serverPlayer);
-                    }else {
-                        spawnAndLearnStuff(living);
-                    }
+                if (Utilities.TARGET_SELECTOR.Test(living)){
+                    spawnAndLearnStuff(living);
+                } else if (living instanceof ServerPlayer serverPlayer && !serverPlayer.getAbilities().instabuild) {
+                    spawnAndLearnStuff(serverPlayer);
                 }
             }
         }
