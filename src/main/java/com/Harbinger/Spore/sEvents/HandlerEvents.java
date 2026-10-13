@@ -246,59 +246,6 @@ public class HandlerEvents {
 
     @SubscribeEvent
     public static void Command(RegisterCommandsEvent event){
-        event.getDispatcher().register(Commands.literal(Spore.MODID+":set_area")
-        .executes(arguments -> {
-            ServerLevel world = arguments.getSource().getLevel();
-            int x = (int) arguments.getSource().getPosition().x();
-            int y = (int) arguments.getSource().getPosition().y();
-            int z = (int) arguments.getSource().getPosition().z();
-            Entity entity = arguments.getSource().getEntity();
-            if (entity == null)
-                entity = FakePlayerFactory.getMinecraft(world);
-             if (entity != null){
-                 BlockPos pos = new BlockPos(x ,y,z);
-                 AABB hitbox = entity.getBoundingBox().inflate(20);
-                 List<Entity> entities = entity.level().getEntities(entity, hitbox);
-                 for (Entity entity1 : entities) {
-                     if(entity1 instanceof Infected infected) {
-                         infected.setSearchPos(pos);
-                     }else if (entity1 instanceof Calamity calamity){
-                         calamity.setSearchArea(pos);
-                     }
-                 }
-             }
-            return 1;
-        }).requires(s -> s.hasPermission(1)));
-        event.getDispatcher().register(Commands.literal(Spore.MODID+":nuke_the_land")
-                .executes(arguments -> {
-                    ServerLevel world = arguments.getSource().getLevel();
-                    int x = (int) arguments.getSource().getPosition().x();
-                    int y = (int) arguments.getSource().getPosition().y();
-                    int z = (int) arguments.getSource().getPosition().z();
-                    NukeEntity nukeEntity = new NukeEntity(Sentities.NUKE.get(), world);
-                    nukeEntity.setInitRange(1f);
-                    nukeEntity.setRange((float) (SConfig.SERVER.nuke_range.get()*1f));
-                    nukeEntity.setInitDuration(0);
-                    nukeEntity.setDuration(SConfig.SERVER.nuke_time.get());
-                    nukeEntity.setDamage((float) (SConfig.SERVER.nuke_damage.get()*1f));
-                    nukeEntity.setPos(x,y,z);
-                    world.addFreshEntity(nukeEntity);
-                    return 1;
-                }).requires(s -> s.hasPermission(1)));
-        event.getDispatcher().register(Commands.literal(Spore.MODID+":corpse")
-                .executes(arguments -> {
-                    ServerLevel world = arguments.getSource().getLevel();
-                    RandomSource randomSource = RandomSource.create();
-                    int x = (int) arguments.getSource().getPosition().x();
-                    int y = (int) arguments.getSource().getPosition().y();
-                    int z = (int) arguments.getSource().getPosition().z();
-                    CorpseEntity corpseEntity = new CorpseEntity(Sentities.CORPSE_PIECE.get(), world);
-                    corpseEntity.setCorpseType(randomSource.nextInt(HitboxesForParts.values().length));
-                    corpseEntity.setOwnerAda(true);
-                    corpseEntity.setPos(x,y,z);
-                    world.addFreshEntity(corpseEntity);
-                    return 1;
-                }).requires(s -> s.hasPermission(1)));
         event.getDispatcher().register(Commands.literal(Spore.MODID+":erase_the_fungus")
                 .executes(arguments -> {
                     ServerLevel serverLevel = arguments.getSource().getLevel();

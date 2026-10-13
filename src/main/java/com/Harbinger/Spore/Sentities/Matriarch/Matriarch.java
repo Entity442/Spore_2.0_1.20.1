@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -232,17 +234,19 @@ public class Matriarch extends UtilityEntity implements Enemy {
             }
         }
     }
-    protected void handleSpin(BlockPos pos){
-        double d1 = (pos.getX() + 0.5) - this.getX();
-        double d2 = (pos.getZ() + 0.5) - this.getZ();
-        float targetRotation = (float)Mth.atan2(-d1, -d2) * (180F / (float)Math.PI);
-        float rotation = getRotation();
-        if (rotation > targetRotation){
-            rotation =rotation -0.5f;
-        }else if (rotation < targetRotation){
-            rotation =rotation+0.5f;
-        }
-        setRotation(rotation);
+
+    @Override
+    public boolean addEffect(MobEffectInstance p_147208_, @Nullable Entity p_147209_) {
+        return false;
+    }
+
+    protected void handleSpin(BlockPos pos) {
+        double dx = (pos.getX() + 0.5) - this.getX();
+        double dz = (pos.getZ() + 0.5) - this.getZ();
+        float targetRotation = (float) (Mth.atan2(-dx, -dz) * (180F / Math.PI));
+        float delta = Mth.wrapDegrees(targetRotation - getRotation());
+        float step = Mth.clamp(delta, -0.5F, 0.5F);
+        setRotation(getRotation() + step);
     }
     public boolean noInfected(LivingEntity living){
         AABB aabb1 = living.getBoundingBox().inflate(8,6,8);

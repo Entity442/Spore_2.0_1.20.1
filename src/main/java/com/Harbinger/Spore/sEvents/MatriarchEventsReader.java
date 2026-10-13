@@ -145,7 +145,8 @@ public class MatriarchEventsReader {
             }
         }
     }
-    public static void findAndRewardDecision(String victim,String id, int value,int variant){
+    public static void findAndRewardDecision(String victim,String id, int value,Entity entity){
+        int variant = entity instanceof VariantKeeper keeper  && !keeper.isSkinOnly()  ? keeper.getTypeVariant() : -1;
         Collection<Decision> decisions = MatriarchDataStorage.getDecisions();
         if (decisions.isEmpty()){
             return;
@@ -159,7 +160,8 @@ public class MatriarchEventsReader {
             }
         }
     }
-    public static void findAndPunishDecision(String victim,String id, int value,int variant){
+    public static void findAndPunishDecision(String victim,String id, int value,Entity entity){
+        int variant = entity instanceof VariantKeeper keeper  && !keeper.isSkinOnly()  ? keeper.getTypeVariant() : -1;
         Collection<Decision> decisions = MatriarchDataStorage.getDecisions();
         if (decisions.isEmpty()){
             return;
@@ -173,7 +175,8 @@ public class MatriarchEventsReader {
             }
         }
     }
-    public static void findAndPunishDecision(String victim,String id,int variant){
+    public static void findAndPunishDecision(String victim,String id,Entity entity){
+        int variant = entity instanceof VariantKeeper keeper  && !keeper.isSkinOnly()  ? keeper.getTypeVariant() : -1;
         Collection<Decision> decisions = MatriarchDataStorage.getDecisions();
         if (decisions.isEmpty()){
             return;
@@ -221,7 +224,7 @@ public class MatriarchEventsReader {
         if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
             float damageRatio = event.getAmount();
             int reward = (int) Math.min(10, damageRatio);
-            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(),reward,living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
+            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(),reward,living);
         }
         if (victim instanceof ServerPlayer player){
             PlayerTracker playerTracker = tracker(player);
@@ -255,7 +258,7 @@ public class MatriarchEventsReader {
             }
         }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
-            findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),2,victim instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
+            findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),2,victim);
             if (attacker instanceof ServerPlayer player && victimBuffed(victim)){
                 PlayerTracker playerTracker = tracker(player);
                 if (playerTracker != null){
@@ -308,10 +311,10 @@ public class MatriarchEventsReader {
             }
         }
         if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
-            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(), (int) victim.getMaxHealth()/2,living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
+            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(), (int) victim.getMaxHealth()/2,living);
         }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
-            findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),victim instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1);
+            findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),victim);
         }
 
         if (victim instanceof ServerPlayer player && attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
