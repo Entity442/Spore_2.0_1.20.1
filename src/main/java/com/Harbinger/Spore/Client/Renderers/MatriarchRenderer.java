@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, MatriarchBaseModel<T>> {
+public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, MatriarchBase<T>> {
     private final MatriarchSegment<T> testBit = new MatriarchSegment<>();
     private final CoolingTentacle<T> coolingBit = new CoolingTentacle<>();
     private final CoolingTentacleTip<T> coolingTipBit = new CoolingTentacleTip<>();
@@ -36,7 +36,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     private static final ResourceLocation MATRIARCH_BASE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_base.png");
     private static final ResourceLocation TEXTURE = new ResourceLocation(Spore.MODID, "textures/entity/blank.png");
     public MatriarchRenderer(EntityRendererProvider.Context context) {
-        super(context, new MatriarchBaseModel<>(), 8);
+        super(context, new MatriarchBase<>(), 12);
     }
 
     @Override

@@ -44,7 +44,7 @@ public class MatriarchOffensiveTentacles {
     public float getSegmentThickness(int index) {
         float progress = (float) index / (entities.size() - 1);
 
-        return Mth.lerp(progress, 2.0f, 0.5f);
+        return Mth.lerp(progress, 4.0f, 0.5f);
     }
 
     protected void applyIdleMovement() {

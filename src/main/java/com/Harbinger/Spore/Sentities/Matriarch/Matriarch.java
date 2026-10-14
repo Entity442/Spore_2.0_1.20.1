@@ -68,7 +68,7 @@ public class Matriarch extends UtilityEntity implements Enemy {
     public Matriarch(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         int o = 0;
-        matriarchBody = new IkMatriarchBody(this,"mainNeck",7,new Vec3(0,2,0),new Vec3(17,13,0));
+        matriarchBody = new IkMatriarchBody(this,"mainNeck",7,new Vec3(0,8,0),new Vec3(17,16,0));
         tempList.addAll(Arrays.asList(matriarchBody.hitboxes));
         seg1Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],12,++o,new Vec3(0,1,0),new Vec3(-9,2,3));
         seg1Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],13,++o,new Vec3(0,1,0.25),new Vec3(-8,2,0));
@@ -89,14 +89,14 @@ public class Matriarch extends UtilityEntity implements Enemy {
         parts = tempList.toArray(new MatriarchMultipart[0]);
         coolingTendrils = cooling_tentacles.toArray(new IkMatriarchCoolingTendrils[0]);
         matriarchOffensiveTentacles = new MatriarchOffensiveTentacles[]{
-                new MatriarchOffensiveTentacles(this,new Vec3(2,4,2),new Vec3(12,8,12)),
-                new MatriarchOffensiveTentacles(this,new Vec3(-2,4,2),new Vec3(-12,8,12)),
-                new MatriarchOffensiveTentacles(this,new Vec3(2,4,-2),new Vec3(12,8,-12)),
-                new MatriarchOffensiveTentacles(this,new Vec3(-2,4,-2),new Vec3(-12,8,-12)),
-                new MatriarchOffensiveTentacles(this,new Vec3(2,2,0),new Vec3(16,8,0)),
-                new MatriarchOffensiveTentacles(this,new Vec3(-2,2,0),new Vec3(-16,8,0)),
-                new MatriarchOffensiveTentacles(this,new Vec3(0,2,2),new Vec3(0,8,16)),
-                new MatriarchOffensiveTentacles(this,new Vec3(0,2,-2),new Vec3(0,8,-16))
+                new MatriarchOffensiveTentacles(this,new Vec3(2,8,2),new Vec3(12,12,12)),
+                new MatriarchOffensiveTentacles(this,new Vec3(-2,8,2),new Vec3(-12,12,12)),
+                new MatriarchOffensiveTentacles(this,new Vec3(2,8,-2),new Vec3(12,12,-12)),
+                new MatriarchOffensiveTentacles(this,new Vec3(-2,8,-2),new Vec3(-12,12,-12)),
+                new MatriarchOffensiveTentacles(this,new Vec3(2,8,0),new Vec3(16,12,0)),
+                new MatriarchOffensiveTentacles(this,new Vec3(-2,8,0),new Vec3(-16,12,0)),
+                new MatriarchOffensiveTentacles(this,new Vec3(0,8,2),new Vec3(0,12,16)),
+                new MatriarchOffensiveTentacles(this,new Vec3(0,8,-2),new Vec3(0,12,-16))
         };
         this.setId(ENTITY_COUNTER.getAndAdd(this.parts.length + 1) + 1);
     }

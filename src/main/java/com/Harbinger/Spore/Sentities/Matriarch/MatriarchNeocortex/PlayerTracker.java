@@ -18,17 +18,17 @@ import java.util.*;
 public class PlayerTracker {
     private final UUID uuid;
     private final ResourceKey<Level> dimension;
-    private final String[][] basicMobs;
-    private final String[][] evolvedMobs;
-    private final String[][] extremeMobs;
-    private final String[][] organoidsMobs;
-    private final String[][] flyingMobs;
-    private final String[][] waterMobs;
-    private final String[][] rangedMobs;
-    private final String[][] supportMobs;
-    private final String[][] debuffMobs;
-    private final String[][] fireUsers;
-    private final String[][] unusualUsers;
+    private static final String[][] basicMobs = unpackData(MatriarchConfig.SERVER.basic.get());
+    private static final String[][] evolvedMobs = unpackData(MatriarchConfig.SERVER.advanced.get());
+    private static final String[][] extremeMobs = unpackData(MatriarchConfig.SERVER.extreme.get());
+    private static final String[][] organoidsMobs = unpackData(MatriarchConfig.SERVER.organoids.get());
+    private static final String[][] flyingMobs = unpackData(MatriarchConfig.SERVER.flying.get());
+    private static final String[][] waterMobs = unpackData(MatriarchConfig.SERVER.water_users.get());
+    private static final String[][] rangedMobs = unpackData(MatriarchConfig.SERVER.ranged_users.get());
+    private static final String[][] supportMobs = unpackData(MatriarchConfig.SERVER.support_buffs.get());
+    private static final String[][] debuffMobs = unpackData(MatriarchConfig.SERVER.support_debuffs.get());
+    private static final String[][] fireUsers = unpackData(MatriarchConfig.SERVER.fire_users.get());
+    private static final String[][] unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
 
     private final Map<String, Float> rewardMap = new HashMap<>();
 
@@ -42,18 +42,6 @@ public class PlayerTracker {
     public PlayerTracker(UUID uuid, ResourceKey<Level> dimension) {
         this.uuid = uuid;
         this.dimension = dimension;
-        basicMobs = unpackData(MatriarchConfig.SERVER.basic.get());
-        evolvedMobs = unpackData(MatriarchConfig.SERVER.advanced.get());
-        extremeMobs = unpackData(MatriarchConfig.SERVER.extreme.get());
-        organoidsMobs = unpackData(MatriarchConfig.SERVER.organoids.get());
-        flyingMobs = unpackData(MatriarchConfig.SERVER.flying.get());
-        waterMobs = unpackData(MatriarchConfig.SERVER.water_users.get());
-        rangedMobs = unpackData(MatriarchConfig.SERVER.ranged_users.get());
-        supportMobs = unpackData(MatriarchConfig.SERVER.support_buffs.get());
-        debuffMobs = unpackData(MatriarchConfig.SERVER.support_debuffs.get());
-        fireUsers = unpackData(MatriarchConfig.SERVER.fire_users.get());
-        unusualUsers = unpackData(MatriarchConfig.SERVER.unusual_users.get());
-
         buildCostLookup();
     }
 
@@ -88,7 +76,7 @@ public class PlayerTracker {
         return new String[]{key.substring(0, idx), key.substring(idx + 1)};
     }
 
-    protected String[][] unpackData(List<? extends String> rawData) {
+    protected static String[][] unpackData(List<? extends String> rawData) {
         if (rawData == null || rawData.isEmpty()) {
             return new String[0][0];
         }
@@ -110,7 +98,7 @@ public class PlayerTracker {
 
     public boolean containsMob(LivingEntity living) {
         String id = living.getEncodeId();
-        int e = living instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1;
+        int e = living instanceof VariantKeeper keeper  && !keeper.isSkinOnly() ? keeper.getTypeVariant() : -1;
         if (id == null) {
             return false;
         }
@@ -281,7 +269,7 @@ public class PlayerTracker {
             if (containsMob(entity)) {
                 String id = entity.getEncodeId();
                 if (id == null) return;
-                int i = entity instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1;
+                int i = entity instanceof VariantKeeper keeper && !keeper.isSkinOnly() ? keeper.getTypeVariant() : -1;
                 rewardMap.put(makeKey(id, i), 0.5f);
                 changes = true;
             }
@@ -300,7 +288,7 @@ public class PlayerTracker {
             if (containsMob(entity)) {
                 String id = entity.getEncodeId();
                 if (id == null) return;
-                int i = entity instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1;
+                int i = entity instanceof VariantKeeper keeper && !keeper.isSkinOnly() ? keeper.getTypeVariant() : -1;
                 rewardMap.put(makeKey(id, i), 0.5f);
                 changes = true;
             }
@@ -313,7 +301,7 @@ public class PlayerTracker {
     }
 
     public String compareMobToData(LivingEntity entity) {
-        int var = entity instanceof VariantKeeper keeper ? keeper.getTypeVariant() : -1;
+        int var = entity instanceof VariantKeeper keeper && !keeper.isSkinOnly() ? keeper.getTypeVariant() : -1;
         String id = entity.getEncodeId();
         if (id == null) return null;
         String key = makeKey(id, var);
