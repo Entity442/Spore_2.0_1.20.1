@@ -16,6 +16,7 @@ public class NeocortexSynapse {
     private final UUID uuid;
     private UUID PrimaryParent;
     private UUID SecondaryParent;
+    private boolean calamityTier = false;
     private final List<String> EffectiveOrganoids = new ArrayList<>();
     private final List<String> EffectiveMobs = new ArrayList<>();
     private final List<String> EffectiveAttributes = new ArrayList<>();
@@ -83,6 +84,12 @@ public class NeocortexSynapse {
     public UUID getSecondaryParentUUID(){
         return SecondaryParent;
     }
+    public boolean calamityTier(){
+        return calamityTier;
+    }
+    public void setCalamityTier(boolean val){
+        calamityTier = val;
+    }
     public int getHordeSize(){
         return hordeSize;
     }
@@ -113,6 +120,7 @@ public class NeocortexSynapse {
         if (SecondaryParent != null) {
             tag.putUUID("SecondaryParent", SecondaryParent);
         }
+        tag.putBoolean("Calamity",calamityTier);
         ListTag mobData = new ListTag();
         for (String string : EffectiveMobs) {
             CompoundTag mobTag = new CompoundTag();
@@ -149,7 +157,7 @@ public class NeocortexSynapse {
         UUID primaryParent =tag.contains("PrimaryParent") ? tag.getUUID("PrimaryParent") : null;
         UUID secondaryParent =tag.contains("SecondaryParent") ? tag.getUUID("SecondaryParent") : null;
         NeocortexSynapse synapse = new NeocortexSynapse(size, playedId, entityId, primaryParent, secondaryParent, uuid1);
-
+        synapse.setCalamityTier(tag.getBoolean("Calamity"));
         ListTag mobData = tag.getList("mobData", 10);
         List<String> mobDataStorage = new ArrayList<>();
         for (int i = 0; i < mobData.size(); i++) {

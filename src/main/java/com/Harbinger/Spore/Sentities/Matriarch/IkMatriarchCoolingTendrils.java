@@ -6,8 +6,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
 
-import static java.lang.Float.isFinite;
-
 public class IkMatriarchCoolingTendrils {
     protected final RandomSource randomSource = RandomSource.create();
     protected final Matriarch owner;

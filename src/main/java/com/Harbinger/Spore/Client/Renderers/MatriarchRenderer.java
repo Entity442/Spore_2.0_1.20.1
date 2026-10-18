@@ -1,6 +1,7 @@
 package com.Harbinger.Spore.Client.Renderers;
 
 import com.Harbinger.Spore.Client.Models.MatriarchBits.*;
+import com.Harbinger.Spore.Sentities.Matriarch.IkMatriarchBody;
 import com.Harbinger.Spore.Sentities.Matriarch.IkMatriarchCoolingTendrils;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchOffensiveTentacles;
@@ -25,14 +26,13 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     private final MatriarchSegment<T> testBit = new MatriarchSegment<>();
     private final CoolingTentacle<T> coolingBit = new CoolingTentacle<>();
     private final CoolingTentacleTip<T> coolingTipBit = new CoolingTentacleTip<>();
-    private final MatriarchMidSegModel<T> midSegModel = new MatriarchMidSegModel<>();
-    private final MatriarchBaseSegModel<T> baseSegModel = new MatriarchBaseSegModel<>();
-    private final MatriarchEndSegModel<T> endSegModel = new MatriarchEndSegModel<>();
+    private final MatriarchSegment1<T> baseSegModel = new MatriarchSegment1<>();
+    private final MatriarchSegment2<T> midSegModel = new MatriarchSegment2<>();
     private final Segment<T> segment = new Segment<>();
     private final SegmentTip<T> segmentTip = new SegmentTip<>();
     private static final ResourceLocation COOLING_TENTACLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/cooling_tentacle.png");
     private static final ResourceLocation MATRIARCH_TIPS = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/segment.png");
-    private static final ResourceLocation MATRIARCH_MIDDLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_segment_middle.png");
+    private static final ResourceLocation MATRIARCH_MIDDLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_seg_1.png");
     private static final ResourceLocation MATRIARCH_BASE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_base.png");
     private static final ResourceLocation TEXTURE = new ResourceLocation(Spore.MODID, "textures/entity/blank.png");
     public MatriarchRenderer(EntityRendererProvider.Context context) {
@@ -52,7 +52,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         {
             stack.translate(-entityPos.x, -entityPos.y + 2, -entityPos.z);
             if (!type.isInvisible()){
-                renderTentacle(stack,type,light, bufferSource, type.getMatriarchBody().getEntities(),partial);
+                renderTentacle(stack,type,light, bufferSource, type.getMatriarchBody(),partial);
                 stack.translate(0,-2,0);
                 for (IkMatriarchCoolingTendrils ikMatriarchCoolingTendrils : type.getCoolingTendril()){
                     renderCoolingTentacle(stack,type,light,bufferSource,ikMatriarchCoolingTendrils,partial);
@@ -71,7 +71,8 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         return true;
     }
 
-    private void renderTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, Vec3[] segments, float partial) {
+    private void renderTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, IkMatriarchBody body, float partial) {
+        Vec3[] segments = body.getEntities();
         if (segments == null || segments.length < 2) return;
         float hurtTime = type.hurtTime - partial;
         float flashIntensity = 0.0F;
@@ -87,19 +88,18 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
 
         for (int i = 0; i < segments.length; i++) {
             Vec3 currentPos = segments[i];
-            renderConnection(origin, currentPos,type,light, stack, buffer,partial,1,g,b,i == segments.length-1,i == 1,i == segments.length-2);
+            renderConnection(origin, currentPos,type,light, body.getSegmentThickness(i), stack, buffer,partial,1,g,b,i == segments.length-1,i == 1);
             origin = currentPos;
         }
     }
-    private void renderConnection(Vec3 from, Vec3 to, T parent, int light, PoseStack stack, MultiBufferSource buffer, float partial
-            , float r, float g, float b,boolean last,boolean first,boolean prelast) {
+    private void renderConnection(Vec3 from, Vec3 to, T parent, int light,float i, PoseStack stack, MultiBufferSource buffer, float partial
+            , float r, float g, float b,boolean last,boolean first) {
         if (from == null || to == null) return;
         Vec3 direction = to.subtract(from);
         float length = (float) direction.length();
         if (length < 0.0001f) return;
 
         direction = direction.normalize();
-
         float yaw = (float) Math.atan2(direction.x, direction.z);
         float pitch = (float) -Math.asin(direction.y);
         stack.pushPose();
@@ -110,9 +110,10 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
             stack.pushPose();
             {
                 VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(last ? TEXTURE : MATRIARCH_MIDDLE));
-                EntityModel<T> matriarch = last ? testBit : first ? baseSegModel : prelast ? endSegModel : midSegModel;
+                EntityModel<T> matriarch = last ? testBit : first ? baseSegModel : midSegModel;
                 stack.mulPose(Axis.XP.rotationDegrees( 90));
                 stack.translate(0,length/2,0);
+                stack.scale(i,1,i);
                 matriarch.setupAnim(parent,0,0,parent.tickCount + partial,0,0);
                 matriarch.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);
             }

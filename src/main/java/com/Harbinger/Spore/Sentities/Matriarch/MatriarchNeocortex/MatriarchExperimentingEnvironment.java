@@ -95,7 +95,7 @@ public class MatriarchExperimentingEnvironment {
             List<LivingEntity> entities = getEntitiesInAABB();
             if (entities.isEmpty()){
                 if (sampleSize-- <= 0){
-                    finishTesting();
+                    finishTesting(threatLevel >= 10);
                 }
             }else {
                 for (LivingEntity living : entities){
@@ -169,7 +169,7 @@ public class MatriarchExperimentingEnvironment {
         return result;
     }
 
-    public void finishTesting(){
+    public void finishTesting(boolean calamity){
         setShouldDie(true);
         ServerLevel level = getDimension();
         if (level == null) {
@@ -220,6 +220,7 @@ public class MatriarchExperimentingEnvironment {
         }
         neocortexSynapse.setEffectiveAttributes(attributes);
         neocortexSynapse.setDangerLevel(threatLevel);
+        neocortexSynapse.setCalamityTier(calamity);
         MatriarchDataStorage.InstallSynapse(getDimension(),neocortexSynapse);
         despawnRemainingForces();
     }

@@ -29,7 +29,7 @@ public class IkMatriarchBody {
     protected float yawDelta;
     protected float pitchDelta;
 
-    protected final static float segmentLength = 5f;
+    protected final static float segmentLength = 6f;
 
     public IkMatriarchBody(
             Matriarch owner, String headId,
@@ -64,7 +64,8 @@ public class IkMatriarchBody {
             wiggleSpeeds[i] = 0.5f + randomSource.nextFloat() * getWiggleSpeed();
             wiggleAmplitudes[i] = 0.01f + randomSource.nextFloat() * getWiggleAmplitude();
             wiggleOffsets[i] = randomSource.nextFloat() * Mth.TWO_PI;
-            hitboxes[i] = new MatriarchMultipart(owner,headId + i,3.5f,3.5f);
+            float size = 5 * getSegmentThickness(i);
+            hitboxes[i] = new MatriarchMultipart(owner,headId + i,size,size);
         }
 
         lastOwnerPosition = owner.position();
@@ -83,7 +84,11 @@ public class IkMatriarchBody {
     public Vec3[] getEntities() {
         return renderPositions;
     }
+    public float getSegmentThickness(int index) {
+        float progress = (float) index / (entities.length - 1);
 
+        return Mth.lerp(progress, 0.75f, 0.5f);
+    }
 
     public Vec3 applyYaw(Vec3 offset) {
         float spinRad = (owner.getRotation() - 270) * Mth.DEG_TO_RAD;
@@ -189,8 +194,8 @@ public class IkMatriarchBody {
     protected void solveFABRIK(Vec3 root, Vec3 target) {
 
         int tip = entities.length - 1;
-        int middle = entities.length - 3;
-        entities[middle] = entities[middle].add(0,0.01,0);
+        int middle = entities.length - 4;
+        entities[middle] = entities[middle].add(0,0.1,0);
         entities[tip] = entities[tip].lerp(target, 0.05f);
 
         for (int i = tip - 1; i >= 0; i--) {

@@ -57,9 +57,6 @@ public class Matriarch extends UtilityEntity implements Enemy {
     protected final IkMatriarchCoolingTendrils seg3Tentacle3;
     protected final IkMatriarchCoolingTendrils seg3Tentacle4;
     protected final IkMatriarchCoolingTendrils seg3Tentacle5;
-    protected final IkMatriarchCoolingTendrils seg4Tentacle1;
-    protected final IkMatriarchCoolingTendrils seg4Tentacle2;
-    protected final IkMatriarchCoolingTendrils seg4Tentacle3;
     private final MatriarchMultipart[] parts;
     public final List<MatriarchMultipart> tempList = new ArrayList<>();
     public final List<IkMatriarchCoolingTendrils> cooling_tentacles = new ArrayList<>();
@@ -68,7 +65,7 @@ public class Matriarch extends UtilityEntity implements Enemy {
     public Matriarch(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         int o = 0;
-        matriarchBody = new IkMatriarchBody(this,"mainNeck",7,new Vec3(0,8,0),new Vec3(17,16,0));
+        matriarchBody = new IkMatriarchBody(this,"mainNeck",8,new Vec3(0,8,0),new Vec3(20,16,0));
         tempList.addAll(Arrays.asList(matriarchBody.hitboxes));
         seg1Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],12,++o,new Vec3(0,1,0),new Vec3(-9,2,3));
         seg1Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[1],13,++o,new Vec3(0,1,0.25),new Vec3(-8,2,0));
@@ -78,15 +75,11 @@ public class Matriarch extends UtilityEntity implements Enemy {
         seg2Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],14,++o,new Vec3(0,1,-0.25),new Vec3(-7,3,-2));
         seg2Tentacle4 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],11,++o,new Vec3(0,1,0.5),new Vec3(-8,5,1));
         seg2Tentacle5 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[2],7,++o,new Vec3(0,1,0.25),new Vec3(-5,7,-1));
-        seg3Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],12,++o,new Vec3(0,1,0.25),new Vec3(-5,4,1.5));
-        seg3Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],11,++o,new Vec3(0,1,0),new Vec3(-5,6,0));
-        seg3Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],12,++o,new Vec3(0,1,-0.25),new Vec3(-5,4,-1.5));
-        seg3Tentacle4 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],10,++o,new Vec3(0,1,0.5),new Vec3(2,4,0));
-        seg3Tentacle5 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[3],13,++o,new Vec3(0,1,-0.5),new Vec3(4,4,0));
-        seg4Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],8,++o,new Vec3(0,1,0.25),new Vec3(-5,8,3));
-        seg4Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],7,++o,new Vec3(0,1,0),new Vec3(-5,8,0));
-        seg4Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[4],9,++o,new Vec3(0,1,-0.25),new Vec3(-5,7,-3));
-        parts = tempList.toArray(new MatriarchMultipart[0]);
+        seg3Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[0],12,++o,new Vec3(0,1,0.25),new Vec3(-5,4,1.5));
+        seg3Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[0],11,++o,new Vec3(0,1,0),new Vec3(-5,6,0));
+        seg3Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[0],12,++o,new Vec3(0,1,-0.25),new Vec3(-5,4,-1.5));
+        seg3Tentacle4 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[0],10,++o,new Vec3(0,1,0.5),new Vec3(2,4,0));
+        seg3Tentacle5 = new IkMatriarchCoolingTendrils(this,matriarchBody.hitboxes[0],13,++o,new Vec3(0,1,-0.5),new Vec3(4,4,0));parts = tempList.toArray(new MatriarchMultipart[0]);
         coolingTendrils = cooling_tentacles.toArray(new IkMatriarchCoolingTendrils[0]);
         matriarchOffensiveTentacles = new MatriarchOffensiveTentacles[]{
                 new MatriarchOffensiveTentacles(this,new Vec3(2,8,2),new Vec3(12,12,12)),

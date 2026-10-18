@@ -173,6 +173,7 @@ public class PlayerTracker {
             dataStorage.modifyExistingSynapse(uuid, hordeSize, effectiveMobs, effectiveOrganoids,attributes);
         } else {
             NeocortexSynapse neocortexSynapse = new NeocortexSynapse(hordeSize, uuid, null);
+            neocortexSynapse.setCalamityTier(hordeSize >= 8);
             neocortexSynapse.setEffectiveMobs(effectiveMobs);
             neocortexSynapse.setEffectiveOrganoids(effectiveOrganoids);
             neocortexSynapse.setEffectiveAttributes(attributes);
