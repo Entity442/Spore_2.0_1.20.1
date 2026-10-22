@@ -9,6 +9,7 @@ public class IkMatriarchBody {
     protected final Matriarch owner;
     protected final String headId;
     protected final Vec3[] entities;
+    protected final Vec3[] cuppleOffsets;
     protected final Vec3[] renderPositions;
     protected final Vec3[] velocities;
     protected final MatriarchMultipart[] hitboxes;
@@ -16,7 +17,7 @@ public class IkMatriarchBody {
     protected final float[] wiggleSpeeds;
     protected final float[] wiggleAmplitudes;
     protected final float[] wiggleOffsets;
-
+    protected final static Vec3 pointOffset = new Vec3(0,3,0);
     protected final Vec3 defaultBodyOffset;
     protected final Vec3 defaultLimbOffset;
 
@@ -44,6 +45,7 @@ public class IkMatriarchBody {
         this.defaultLimbOffset = defaultLimbOffset;
 
         this.entities = new Vec3[amount];
+        this.cuppleOffsets = new Vec3[amount];
         this.renderPositions = new Vec3[amount];
         this.velocities = new Vec3[amount];
 
@@ -57,6 +59,7 @@ public class IkMatriarchBody {
         for (int i = 0; i < amount; i++) {
 
             entities[i] = start;
+            cuppleOffsets[i] = start;
             renderPositions[i] = start;
             velocities[i] = Vec3.ZERO;
 
@@ -323,6 +326,12 @@ public class IkMatriarchBody {
             renderPositions[i] = renderPositions[i].lerp(entities[i], 0.35f);
         }
     }
+    public Vec3[] getCuppleOffsets(){return cuppleOffsets;}
+    protected void updatePoints(){
+        for (int i = 0;i<entities.length;i++){
+            cuppleOffsets[i] = entities[i].add(applyYaw(pointOffset));
+        }
+    }
 
     public void applyIK() {
         if (entities.length == 0) {
@@ -350,6 +359,8 @@ public class IkMatriarchBody {
         updateRenderPositions();
 
         updateWiggleTimers();
+
+        updatePoints();
 
         for (int i = 0;i<entities.length;i++){
             MatriarchMultipart multipart = hitboxes[i];

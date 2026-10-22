@@ -2,6 +2,7 @@ package com.Harbinger.Spore.Sentities.Matriarch;
 
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -13,16 +14,29 @@ public class MatriarchOffensiveTentacles {
     protected final List<Vec3> entities = new ArrayList<>();
     protected final Vec3 bodyOffset;
     protected final Vec3 tipOffset;
+
     private float idleTime;
     private static final float idleSpeed = 0.035f;
     private static final float idleStrength = 0.18f;
     private static final float idleFrequency = 0.45f;
+
+    protected LivingEntity target;
+
+    private Vec3 smoothedBasePos = null;
+    private Vec3 smoothedTipPos  = null;
+
+    private static final float BASE_LERP   = 0.25f;
+    private static final float TIP_LERP    = 0.35f;
+    private static final float REBUILD_LERP = 0.30f;
+    private static final float SEGMENT_LENGTH = 1.0f;
+
     public MatriarchOffensiveTentacles(Matriarch matriarch, Vec3 bodyOffset, Vec3 tipOffset) {
         this.matriarch = matriarch;
         this.bodyOffset = bodyOffset;
         this.tipOffset = tipOffset;
     }
-    public List<Vec3> getEntities(){
+
+    public List<Vec3> getEntities() {
         return entities;
     }
 
@@ -32,119 +46,155 @@ public class MatriarchOffensiveTentacles {
     }
 
     public Vec3 getTipBasePos() {
-        Vec3 pivot = matriarch.position();
-        return pivot.add(applyYaw(tipOffset));
+        return matriarch.position().add(applyYaw(tipOffset));
     }
 
     public Vec3 getBodyOffset() {
-        Vec3 pivot = matriarch.position();
-        return pivot.add(applyYaw(bodyOffset));
+        return matriarch.position().add(applyYaw(bodyOffset));
+    }
+
+    public void setTarget(LivingEntity living) {
+        target = living;
     }
 
     public float getSegmentThickness(int index) {
-        float progress = (float) index / (entities.size() - 1);
-
+        float progress = (float) index / Math.max(1, entities.size() - 1);
         return Mth.lerp(progress, 4.0f, 0.5f);
     }
 
+
     protected void applyIdleMovement() {
         idleTime += idleSpeed;
-
         if (entities.size() < 3) return;
 
         Vec3 base = entities.get(0);
-        Vec3 tip = entities.get(entities.size() - 1);
-
+        Vec3 tip  = entities.get(entities.size() - 1);
         Vec3 axis = tip.subtract(base);
-        if (axis.lengthSqr() < 0.0001) return;
-
+        if (axis.lengthSqr() < 1e-6) return;
         axis = axis.normalize();
 
-        Vec3 reference = Math.abs(axis.y) < 0.9
-                ? new Vec3(0, 1, 0)
-                : new Vec3(1, 0, 0);
-
+        Vec3 reference = Math.abs(axis.y) < 0.9 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
         Vec3 side = axis.cross(reference).normalize();
-        Vec3 up = axis.cross(side).normalize();
+        Vec3 up   = axis.cross(side).normalize();
 
         int count = entities.size();
-
         for (int i = 1; i < count - 1; i++) {
             Vec3 point = entities.get(i);
-
             double progress = (double) i / (count - 1);
             double envelope = Math.sin(progress * Math.PI);
 
-            double sway = Math.sin(idleTime + i * idleFrequency)
-                    * idleStrength * envelope;
+            double sway = Math.sin(idleTime + i * idleFrequency) * idleStrength * envelope;
+            double secondary = Math.cos(idleTime * 0.7 + i * idleFrequency) * idleStrength * 0.5 * envelope;
 
-            double secondary = Math.cos(idleTime * 0.7 + i * idleFrequency)
-                    * idleStrength * 0.5 * envelope;
-
-            Vec3 offset = side.scale(sway).add(up.scale(secondary));
-
-            entities.set(i, point.add(offset));
+            entities.set(i, point.add(side.scale(sway)).add(up.scale(secondary)));
         }
     }
-    protected void moveSegmentTowards(int index, Vec3 target) {
-        entities.set(index,target);
+
+
+
+    private void maintainChain(Vec3 rawBase, Vec3 rawTip) {
+        if (smoothedBasePos == null) smoothedBasePos = rawBase;
+        if (smoothedTipPos  == null) smoothedTipPos  = rawTip;
+
+        smoothedBasePos = smoothedBasePos.lerp(rawBase, BASE_LERP);
+        smoothedTipPos  = smoothedTipPos .lerp(rawTip,  TIP_LERP);
+
+        double distance = smoothedBasePos.distanceTo(smoothedTipPos);
+        int desiredSegments = Math.max(3, (int) Math.ceil(distance / SEGMENT_LENGTH * 1.25));
+
+        if (entities.isEmpty()) {
+            for (int i = 0; i < desiredSegments; i++) {
+                double t = (double) i / (desiredSegments - 1);
+                entities.add(smoothedBasePos.lerp(smoothedTipPos, t));
+            }
+            return;
+        }
+
+        if (desiredSegments != entities.size()) {
+            List<Vec3> resampled = resampleChain(desiredSegments);
+
+            while (entities.size() < desiredSegments) {
+                entities.add(entities.get(entities.size() - 1).lerp(smoothedTipPos, 0.5));
+            }
+            while (entities.size() > desiredSegments) {
+                entities.remove(entities.size() - 1);
+            }
+
+            for (int i = 0; i < desiredSegments; i++) {
+                Vec3 blended = entities.get(i).lerp(resampled.get(i), REBUILD_LERP);
+                entities.set(i, blended);
+            }
+        }
     }
+
+
+    private List<Vec3> resampleChain(int targetCount) {
+        List<Vec3> out = new ArrayList<>(targetCount);
+        int n = entities.size();
+        if (n == 0) return out;
+        if (n == 1) {
+            for (int i = 0; i < targetCount; i++) out.add(entities.get(0));
+            return out;
+        }
+
+        double[] cumulative = new double[n];
+        cumulative[0] = 0;
+        for (int i = 1; i < n; i++) {
+            cumulative[i] = cumulative[i - 1] + entities.get(i).distanceTo(entities.get(i - 1));
+        }
+        double total = cumulative[n - 1];
+        if (total < 1e-6) {
+            for (int i = 0; i < targetCount; i++) out.add(entities.get(0));
+            return out;
+        }
+
+        for (int k = 0; k < targetCount; k++) {
+            double targetS = total * k / (targetCount - 1);
+            int seg = 0;
+            while (seg < n - 2 && cumulative[seg + 1] < targetS) seg++;
+            double segLen = cumulative[seg + 1] - cumulative[seg];
+            double localT = segLen < 1e-6 ? 0 : (targetS - cumulative[seg]) / segLen;
+            out.add(entities.get(seg).lerp(entities.get(seg + 1), localT));
+        }
+        return out;
+    }
+
+    protected void moveSegmentTowards(int index, Vec3 target) {
+        entities.set(index, target);
+    }
+
     public void applyIK() {
         Vec3 basePos = getBodyOffset();
-        Vec3 tip = getTipBasePos();
-        rebuildChain(basePos, tip);
+        Vec3 rawTip = target == null
+                ? getTipBasePos()
+                : target.position().add(0, target.getBbHeight() / 2, 0);
+
+        maintainChain(basePos, rawTip);
+
         if (entities.size() < 3) return;
+
         applyIdleMovement();
-        moveSegmentTowards(entities.size()-1, tip);
+
+        Vec3 tipTarget = smoothedTipPos;
+        int tipIdx = entities.size() - 1;
+        entities.set(tipIdx, entities.get(tipIdx).lerp(tipTarget, TIP_LERP));
+
         for (int i = entities.size() - 2; i >= 0; i--) {
             Vec3 nextPos = entities.get(i + 1);
             Vec3 dir = entities.get(i).subtract(nextPos);
-
-            float segmentLength = 1.0f;
-            if (dir.lengthSqr() > 0.0001f) {
-                dir = dir.normalize().scale(segmentLength);
-            } else {
-                dir = new Vec3(segmentLength, 0, 0);
-            }
-
-            Vec3 solvedPos = nextPos.add(dir);
-            moveSegmentTowards(i, solvedPos);
+            if (dir.lengthSqr() < 1e-6) dir = new Vec3(SEGMENT_LENGTH, 0, 0);
+            dir = dir.normalize().scale(SEGMENT_LENGTH);
+            moveSegmentTowards(i, nextPos.add(dir));
         }
-        entities.set(0,basePos);
+
+        entities.set(0, smoothedBasePos);
 
         for (int i = 1; i < entities.size(); i++) {
             Vec3 prevPos = entities.get(i - 1);
             Vec3 dir = entities.get(i).subtract(prevPos);
-
-            float segmentLength = 1;
-            if (dir.lengthSqr() > 0.0001f) {
-                dir = dir.normalize().scale(segmentLength);
-            } else {
-                dir = new Vec3(segmentLength, 0, 0);
-            }
-
-            Vec3 solvedPos = prevPos.add(dir);
-            moveSegmentTowards(i, solvedPos);
-        }
-    }
-    private void rebuildChain(Vec3 start, Vec3 end){
-
-        double distance = start.distanceTo(end);
-
-        int desiredSegments = (int)(distance * 1.5);
-        if(desiredSegments == entities.size()) return;
-
-        entities.clear();
-
-        for(int i = 0; i < desiredSegments; i++){
-
-            double t = (double)i/(desiredSegments-1);
-
-            entities.add(new Vec3(
-                    Mth.lerp(t,start.x,end.x),
-                    Mth.lerp(t,start.y,end.y),
-                    Mth.lerp(t,start.z,end.z)
-            ));
+            if (dir.lengthSqr() < 1e-6) dir = new Vec3(SEGMENT_LENGTH, 0, 0);
+            dir = dir.normalize().scale(SEGMENT_LENGTH);
+            moveSegmentTowards(i, prevPos.add(dir));
         }
     }
 }

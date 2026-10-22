@@ -9,7 +9,8 @@ import java.util.Arrays;
 public class IkMatriarchCoolingTendrils {
     protected final RandomSource randomSource = RandomSource.create();
     protected final Matriarch owner;
-    protected final MatriarchMultipart bodyPart;
+    protected final IkMatriarchBody body;
+    protected final int bodyPart;
     protected final Vec3[] entities;
     protected final Vec3 defaultBodyOffset;
     protected final Vec3 defaultLimbOffset;
@@ -32,9 +33,10 @@ public class IkMatriarchCoolingTendrils {
     protected float yawDelta = 0;
     protected float pitchDelta;
 
-    public IkMatriarchCoolingTendrils(Matriarch owner,MatriarchMultipart bodyPart, int amount,int id, Vec3 defaultBodyOffset,
+    public IkMatriarchCoolingTendrils(Matriarch owner,IkMatriarchBody body,int bodyPart, int amount,int id, Vec3 defaultBodyOffset,
                                       Vec3 defaultLimbOffset) {
         this.owner = owner;
+        this.body = body;
         this.bodyPart = bodyPart;
         this.entities = new Vec3[amount];
         this.wiggleTimers = new float[amount];
@@ -135,7 +137,6 @@ public class IkMatriarchCoolingTendrils {
         if (entities.length < 3){
             return;
         }
-        Vec3 pivot = bodyPart.position().add(0,bodyPart.getBbHeight()*0.5f,0);
         for (int i = 0; i < 3; i++) {
             float t = (float)i / 3;
 
@@ -145,7 +146,7 @@ public class IkMatriarchCoolingTendrils {
 
             Vec3 rotational = calculateAngularVelocity(
                     entities[i],
-                    pivot,
+                    body.getCuppleOffsets()[bodyPart],
                     yawDelta * 0.25f,
                     pitchDelta * 0.25f,
                     t
@@ -168,25 +169,18 @@ public class IkMatriarchCoolingTendrils {
     }
 
     public Vec3 applyYaw(Vec3 offset) {
-        float yaw = -(bodyPart.getYRot() * Mth.DEG_TO_RAD + Mth.HALF_PI);
-        float pitch = -bodyPart.getXRot() * Mth.DEG_TO_RAD;
-
-        return offset
-                .yRot(yaw)
-                .xRot(pitch);
+        float spinRad = (owner.getRotation() - 270) * Mth.DEG_TO_RAD;
+        return offset.yRot(spinRad);
     }
 
     public Vec3 getHeadBasePos() {
-        Vec3 pivot = bodyPart.position().add(0,bodyPart.getBbHeight()*0.5f,0);
-        return pivot.add(applyYaw(defaultLimbOffset));
+        return body.getCuppleOffsets()[bodyPart].add(applyYaw(defaultLimbOffset));
     }
     public Vec3 getStartBasePos() {
-        Vec3 pivot = bodyPart.position().add(0,bodyPart.getBbHeight()*0.5f,0);;
-        return pivot.add(applyYaw(defaultLimbOffset.add(-2,2,0)));
+        return body.getCuppleOffsets()[bodyPart].add(applyYaw(defaultLimbOffset.add(-2,2,0)));
     }
     public Vec3 getBodyOffset() {
-        Vec3 pivot = bodyPart.position().add(0,bodyPart.getBbHeight()*0.5f,0);;
-        return pivot.add(applyYaw(defaultBodyOffset));
+        return body.getCuppleOffsets()[bodyPart].add(applyYaw(defaultBodyOffset));
     }
 
     protected void moveSegmentTowards(int index, Vec3 target) {
@@ -208,11 +202,10 @@ public class IkMatriarchCoolingTendrils {
 
 
     protected void updateOwnerMovementDelta() {
-        Vec3 currentOwnerPos = bodyPart.position().add(0,bodyPart.getBbHeight()*0.5f,0);;
+        Vec3 currentOwnerPos = body.getCuppleOffsets()[bodyPart];
         ownerMovementDelta = currentOwnerPos.subtract(lastOwnerPosition);
         lastOwnerPosition = currentOwnerPos;
-
-        float currentYaw = bodyPart.getYRot();
+        float currentYaw = (owner.getRotation() - 270) * Mth.DEG_TO_RAD;
         yawDelta = Mth.wrapDegrees(currentYaw - lastYaw);
         lastYaw = currentYaw;
     }

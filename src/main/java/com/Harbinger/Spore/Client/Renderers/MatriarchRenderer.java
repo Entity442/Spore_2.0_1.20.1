@@ -28,6 +28,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     private final CoolingTentacleTip<T> coolingTipBit = new CoolingTentacleTip<>();
     private final MatriarchSegment1<T> baseSegModel = new MatriarchSegment1<>();
     private final MatriarchSegment2<T> midSegModel = new MatriarchSegment2<>();
+    private final MatriarchSegment3<T> preEndSegModel = new MatriarchSegment3<>();
     private final Segment<T> segment = new Segment<>();
     private final SegmentTip<T> segmentTip = new SegmentTip<>();
     private static final ResourceLocation COOLING_TENTACLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/cooling_tentacle.png");
@@ -88,12 +89,12 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
 
         for (int i = 0; i < segments.length; i++) {
             Vec3 currentPos = segments[i];
-            renderConnection(origin, currentPos,type,light, body.getSegmentThickness(i), stack, buffer,partial,1,g,b,i == segments.length-1,i == 1);
+            renderConnection(origin, currentPos,type,light, body.getSegmentThickness(i), stack, buffer,partial,1,g,b,i == segments.length-1,i == 1,i >= segments.length-3);
             origin = currentPos;
         }
     }
     private void renderConnection(Vec3 from, Vec3 to, T parent, int light,float i, PoseStack stack, MultiBufferSource buffer, float partial
-            , float r, float g, float b,boolean last,boolean first) {
+            , float r, float g, float b,boolean last,boolean first,boolean preEnd) {
         if (from == null || to == null) return;
         Vec3 direction = to.subtract(from);
         float length = (float) direction.length();
@@ -110,7 +111,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
             stack.pushPose();
             {
                 VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(last ? TEXTURE : MATRIARCH_MIDDLE));
-                EntityModel<T> matriarch = last ? testBit : first ? baseSegModel : midSegModel;
+                EntityModel<T> matriarch = last ? testBit : first ? baseSegModel : preEnd ? preEndSegModel : midSegModel;
                 stack.mulPose(Axis.XP.rotationDegrees( 90));
                 stack.translate(0,length/2,0);
                 stack.scale(i,1,i);
