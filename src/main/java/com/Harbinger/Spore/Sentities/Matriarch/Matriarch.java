@@ -8,6 +8,7 @@ import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Calamities.Verfalldrachen;
+import com.Harbinger.Spore.Sentities.ChunkLoaderMob;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.Decision;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
@@ -38,12 +39,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 
-public class Matriarch extends UtilityEntity implements Enemy {
+public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
     private static final EntityDataAccessor<Float> ROTATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<BlockPos> LOOK_LOCATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.BLOCK_POS);
     public static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
@@ -65,6 +63,8 @@ public class Matriarch extends UtilityEntity implements Enemy {
     public final List<IkMatriarchCoolingTendrils> cooling_tentacles = new ArrayList<>();
     protected final IkMatriarchCoolingTendrils[] coolingTendrils;
     protected final MatriarchOffensiveTentacles[] matriarchOffensiveTentacles;
+    protected final Map<Integer, List<Vec3>> clientTentacleVectors = new HashMap<>();
+
     public Matriarch(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         int o = 0;
@@ -85,14 +85,14 @@ public class Matriarch extends UtilityEntity implements Enemy {
 
         coolingTendrils = cooling_tentacles.toArray(new IkMatriarchCoolingTendrils[0]);
         matriarchOffensiveTentacles = new MatriarchOffensiveTentacles[]{
-                new MatriarchOffensiveTentacles(this,new Vec3(2,8,2),new Vec3(12,12,12)),
-                new MatriarchOffensiveTentacles(this,new Vec3(-2,8,2),new Vec3(-12,12,12)),
-                new MatriarchOffensiveTentacles(this,new Vec3(2,8,-2),new Vec3(12,12,-12)),
-                new MatriarchOffensiveTentacles(this,new Vec3(-2,8,-2),new Vec3(-12,12,-12)),
-                new MatriarchOffensiveTentacles(this,new Vec3(2,8,0),new Vec3(16,12,0)),
-                new MatriarchOffensiveTentacles(this,new Vec3(-2,8,0),new Vec3(-16,12,0)),
-                new MatriarchOffensiveTentacles(this,new Vec3(0,8,2),new Vec3(0,12,16)),
-                new MatriarchOffensiveTentacles(this,new Vec3(0,8,-2),new Vec3(0,12,-16))
+                new MatriarchOffensiveTentacles(this, 0, new Vec3( 2,8, 2), new Vec3( 12,12, 12)),
+                new MatriarchOffensiveTentacles(this, 1, new Vec3(-2,8, 2), new Vec3(-12,12, 12)),
+                new MatriarchOffensiveTentacles(this, 2, new Vec3( 2,8,-2), new Vec3( 12,12,-12)),
+                new MatriarchOffensiveTentacles(this, 3, new Vec3(-2,8,-2), new Vec3(-12,12,-12)),
+                new MatriarchOffensiveTentacles(this, 4, new Vec3( 2,8, 0), new Vec3( 16,12,  0)),
+                new MatriarchOffensiveTentacles(this, 5, new Vec3(-2,8, 0), new Vec3(-16,12,  0)),
+                new MatriarchOffensiveTentacles(this, 6, new Vec3( 0,8, 2), new Vec3(  0,12, 16)),
+                new MatriarchOffensiveTentacles(this, 7, new Vec3( 0,8,-2), new Vec3(  0,12,-16))
         };
         parts = tempList.toArray(new MatriarchMultipart[0]);
         this.setId(ENTITY_COUNTER.getAndAdd(this.parts.length + 1) + 1);
@@ -110,14 +110,30 @@ public class Matriarch extends UtilityEntity implements Enemy {
     public IkMatriarchCoolingTendrils[] getCoolingTendril(){
         return coolingTendrils;
     }
-    public MatriarchOffensiveTentacles[] getMatriarchOffensiveTentacles(){
-        return matriarchOffensiveTentacles;
+    public Set<Integer> getOffensiveTentacleSlots() {
+        return Collections.unmodifiableSet(
+                clientTentacleVectors.keySet()
+        );
+    }
+
+    public List<Vec3> getMatriarchOffensiveTentacles(int slot) {
+        return clientTentacleVectors.getOrDefault(slot, List.of());
+    }
+
+    public void setClientTentacleVectors(
+            int slot,
+            List<Vec3> vectors
+    ) {
+        if (slot < 0) return;
+
+        clientTentacleVectors.put(slot, new ArrayList<>(vectors));
     }
 
     @Override
     public net.minecraftforge.entity.PartEntity<?>[] getParts() {
         return this.parts;
     }
+
 
 
     
@@ -209,16 +225,23 @@ public class Matriarch extends UtilityEntity implements Enemy {
     }
 
     @Override
+    public boolean fireImmune() {
+        return true;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.onGround()){
             this.makeStuckInBlock(Blocks.AIR.defaultBlockState(), new Vec3(0, 1, 0));
         }
-        if (tickCount % 5 == 0){
-            allocateTargetsForTentacles();
-        }
-        for (MatriarchOffensiveTentacles offensiveTentacles : matriarchOffensiveTentacles){
-            offensiveTentacles.applyIK();
+        if (!level().isClientSide){
+            if (tickCount % 5 == 0){
+                allocateTargetsForTentacles();
+            }
+            for (MatriarchOffensiveTentacles offensiveTentacles : matriarchOffensiveTentacles){
+                offensiveTentacles.applyIK();
+            }
         }
         matriarchBody.applyIK();
         for (IkMatriarchCoolingTendrils tendrils : coolingTendrils){
@@ -237,6 +260,7 @@ public class Matriarch extends UtilityEntity implements Enemy {
             BlockPos pos1 = new BlockPos((int) vec3.x, (int) vec3.y, (int) vec3.z);
             setLookLocation(pos1);
         }
+
         if (tickCount % 200 == 0){
             List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class,this.getBoundingBox().inflate(128));
             if (targets.isEmpty()){
@@ -254,32 +278,37 @@ public class Matriarch extends UtilityEntity implements Enemy {
 
     public void allocateTargetsForTentacles() {
         AABB aabb = this.getBoundingBox().inflate(64);
-
         List<LivingEntity> validTargets = level().getEntitiesOfClass(LivingEntity.class, aabb, entity ->
                 entity != this &&
                         entity.isAlive() &&
-                        !(entity instanceof Player player && (player.getAbilities().instabuild || player.isSpectator())) &&
-                        TARGET_SELECTOR.test(entity) && this.hasLineOfSight(entity)
+                        !(entity instanceof Player p && (p.getAbilities().instabuild || p.isSpectator())) &&
+                        TARGET_SELECTOR.test(entity)
         );
-        if (level().getEntity(entityData.get(TARGET)) instanceof LivingEntity living){
-            validTargets.add(living);
-        }
 
+        LivingEntity primary;
+        if (level().getEntity(entityData.get(TARGET)) instanceof LivingEntity living) {
+            primary = living;
+            if (!validTargets.contains(living)) validTargets.add(primary);
+        }
 
         validTargets.sort(Comparator.comparingDouble(this::distanceToSqr));
 
         if (validTargets.isEmpty()) {
-            for (MatriarchOffensiveTentacles matriarchOffensive : matriarchOffensiveTentacles){
-                matriarchOffensive.setTarget(null);
-            }
+            for (MatriarchOffensiveTentacles t : matriarchOffensiveTentacles) t.setTarget(null);
             return;
         }
-        Level level = this.level();
-        for (int i = 0;i< matriarchOffensiveTentacles.length;i++){
-            int target = Math.min(i+1, validTargets.size() - 1);
-            Entity entity = level.getEntity(validTargets.get(target).getId());
-            if (entity instanceof LivingEntity living){
-                matriarchOffensiveTentacles[i].setTarget(living);
+
+        int n = validTargets.size();
+        for (int i = 0; i < matriarchOffensiveTentacles.length; i++) {
+            LivingEntity chosen = validTargets.get(i % n);
+            double distance = chosen.distanceTo(this);
+            if (distance < 64) {
+                matriarchOffensiveTentacles[i].setTarget(chosen);
+                if (tickCount % 20 == 0 && Math.random() < 0.2){
+                    matriarchOffensiveTentacles[i].beginAttack(MatriarchOffensiveTentacles.ATTACK_TYPE.RANGED,chosen);
+                }
+            } else {
+                matriarchOffensiveTentacles[i].setTarget(null);
             }
         }
     }
@@ -491,5 +520,21 @@ public class Matriarch extends UtilityEntity implements Enemy {
         BlockPos spawnPos = basePos.offset(xOffset, 0, zOffset);
         entity.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
         serverLevel.addFreshEntity(entity);
+    }
+
+    @Override
+    public String getChunkId() {
+        UUID ownerId = this.getUUID();
+        return "matriarch_" + ownerId + "_";
+    }
+
+    @Override
+    public boolean shouldLoadChunk() {
+        return true;
+    }
+
+    @Override
+    public int chunkLifeTicks() {
+        return 20 * 60 * 10;
     }
 }

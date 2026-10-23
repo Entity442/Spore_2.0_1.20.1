@@ -58,8 +58,8 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
                 for (IkMatriarchCoolingTendrils ikMatriarchCoolingTendrils : type.getCoolingTendril()){
                     renderCoolingTentacle(stack,type,light,bufferSource,ikMatriarchCoolingTendrils,partial);
                 }
-                for (MatriarchOffensiveTentacles tentacles : type.getMatriarchOffensiveTentacles()){
-                    renderOffensiveTentacle(stack,type,light,bufferSource,tentacles,partial);
+                for (int slot : type.getOffensiveTentacleSlots()) {
+                    renderOffensiveTentacle(stack, type, light, bufferSource, type.getMatriarchOffensiveTentacles(slot), partial);
                 }
             }
             stack.popPose();
@@ -68,8 +68,14 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
 
 
     @Override
-    public boolean shouldRender(T e, Frustum camera, double p_115470_, double p_115471_, double p_115472_) {
-        return true;
+    public boolean shouldRender(
+            T e,
+            Frustum camera,
+            double camX,
+            double camY,
+            double camZ
+    ) {
+        return e.distanceToSqr(camX, camY, camZ) <= 1024.0 * 1024.0;
     }
 
     private void renderTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, IkMatriarchBody body, float partial) {
@@ -122,8 +128,11 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         }
         stack.popPose();
     }
-    private void renderOffensiveTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, MatriarchOffensiveTentacles tentacles, float partial) {
-        List<Vec3> tendrils = tentacles.getEntities();
+    public float getSegmentThickness(int index,int size) {
+        float progress = (float) index / Math.max(1, size - 1);
+        return Mth.lerp(progress, 4.0f, 0.5f);
+    }
+    private void renderOffensiveTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, List<Vec3> tendrils, float partial) {
         if (tendrils.size() < 2) return;
         float hurtTime = type.hurtTime - partial;
         float flashIntensity = 0.0F;
@@ -140,7 +149,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         for (int i = 0; i < tendrils.size(); i++) {
             boolean last = i == tendrils.size()-1;
             Vec3 currentPos = tendrils.get(i);
-            renderOffensive(origin, currentPos,type,consumer,light,tentacles.getSegmentThickness(i), stack,partial,1,g,b,last);
+            renderOffensive(origin, currentPos,type,consumer,light,getSegmentThickness(i,tendrils.size()), stack,partial,1,g,b,last);
             origin = currentPos;
         }
     }

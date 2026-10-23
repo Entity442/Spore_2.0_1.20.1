@@ -36,7 +36,7 @@ public class UtilityEntity extends PathfinderMob {
         return true;
     }
     public List<? extends String> getDropList(){
-        return null;
+        return List.of();
     }
 
     @Override

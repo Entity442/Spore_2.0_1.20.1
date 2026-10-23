@@ -84,7 +84,7 @@ public class Infected extends Monster implements ColdWeakness {
         this.xpReward = 5;
     }
     public List<? extends String> getDropList(){
-        return null;
+        return List.of();
     }
     @Nullable
     public BlockPos getSearchPos() {return searchPos;}
