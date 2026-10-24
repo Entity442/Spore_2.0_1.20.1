@@ -33,7 +33,7 @@ public class PullGoal extends Goal {
                 if (!livingEntity.onGround()) {
                     return false;
                 } else {
-                    return this.mob.getTarget().getRandom().nextInt(reducedTickDelay(5)) == 0;
+                    return livingEntity.getRandom().nextInt(reducedTickDelay(5)) == 0;
                 }
             }
         }
@@ -56,15 +56,16 @@ public class PullGoal extends Goal {
 
 
     public void start() {
-        if (this.mob.getTarget() != null){
-        Vec3 vec3 = this.mob.getTarget().getDeltaMovement();
-        Vec3 vec31 = new Vec3(this.mob.getX() - this.mob.getTarget().getX(), this.mob.getY() - this.mob.getTarget().getY(),this.mob.getZ() - this.mob.getTarget().getZ() );
+        LivingEntity living = this.mob.getTarget();
+        if (living != null){
+        Vec3 vec3 = living.getDeltaMovement();
+        Vec3 vec31 = new Vec3(this.mob.getX() - living.getX(), this.mob.getY() - living.getY(),this.mob.getZ() - living.getZ() );
         if (vec31.lengthSqr() > 1.0E-7D) {
             vec31 = vec31.normalize().scale(1.5D).add(vec3.scale(0.75D));
         }
         this.mob.swing(InteractionHand.MAIN_HAND);
-            this.mob.getTarget().setDeltaMovement(vec31.x, vec31.y, vec31.z);
-        if (this.mob.getTarget() instanceof Player){
-            this.mob.getTarget().hurtMarked = true;}}
+            living.setDeltaMovement(vec31.x, vec31.y, vec31.z);
+        if (living instanceof Player){
+            living.hurtMarked = true;}}
     }
 }

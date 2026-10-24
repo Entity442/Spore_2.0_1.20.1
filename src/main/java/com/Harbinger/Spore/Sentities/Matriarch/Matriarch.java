@@ -42,6 +42,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
+    private static final double GRAB_RANGE    = 64.0;
+    private static final double RANGED_RANGE  = 48.0;
+    private static final double CRASH_RANGE   = 32.0;
+
     private static final EntityDataAccessor<Float> ROTATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<BlockPos> LOOK_LOCATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.BLOCK_POS);
     public static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
@@ -284,33 +288,101 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
                         !(entity instanceof Player p && (p.getAbilities().instabuild || p.isSpectator())) &&
                         TARGET_SELECTOR.test(entity)
         );
-
-        LivingEntity primary;
-        if (level().getEntity(entityData.get(TARGET)) instanceof LivingEntity living) {
-            primary = living;
-            if (!validTargets.contains(living)) validTargets.add(primary);
+        if (level().getEntity(entityData.get(TARGET)) instanceof LivingEntity living
+                && !validTargets.contains(living)) {
+            validTargets.add(living);
         }
-
         validTargets.sort(Comparator.comparingDouble(this::distanceToSqr));
-
-        if (validTargets.isEmpty()) {
-            for (MatriarchOffensiveTentacles t : matriarchOffensiveTentacles) t.setTarget(null);
+        int n = validTargets.size();
+        if (n == 0) {
             return;
         }
-
-        int n = validTargets.size();
-        for (int i = 0; i < matriarchOffensiveTentacles.length; i++) {
-            LivingEntity chosen = validTargets.get(i % n);
-            double distance = chosen.distanceTo(this);
-            if (distance < 64) {
-                matriarchOffensiveTentacles[i].setTarget(chosen);
-                if (tickCount % 20 == 0 && Math.random() < 0.2){
-                    matriarchOffensiveTentacles[i].beginAttack(MatriarchOffensiveTentacles.ATTACK_TYPE.RANGED,chosen);
-                }
-            } else {
-                matriarchOffensiveTentacles[i].setTarget(null);
+        boolean val = (getHealth() < getMaxHealth()/2);
+        int amount = val ? 6 : 3;
+        int amount2 = val ? 8 : 4;
+        int maxActive = Math.min(
+                matriarchOffensiveTentacles.length,
+                amount2 + (n - 1) * 2
+        );
+        int[] assigned = new int[n];
+        int activeCount = 0;
+        Integer[] order = new Integer[matriarchOffensiveTentacles.length];
+        for (int i = 0; i < order.length; i++) order[i] = i;
+        Arrays.sort(order, Comparator.comparingDouble(idx -> {
+            Vec3 base = matriarchOffensiveTentacles[idx].getBodyOffset();
+            double best = Double.MAX_VALUE;
+            for (LivingEntity t : validTargets) {
+                best = Math.min(best, base.distanceToSqr(t.position()));
             }
+            return best;
+        }));
+
+        for (int tentacleIdx : order) {
+            MatriarchOffensiveTentacles tentacle = matriarchOffensiveTentacles[tentacleIdx];
+            if (activeCount >= maxActive) {
+                continue;
+            }
+            LivingEntity bestTarget = null;
+            double bestScore = Double.MAX_VALUE;
+            Vec3 tentacleBase = tentacle.getBodyOffset();
+
+            for (int ti = 0; ti < n; ti++) {
+                LivingEntity candidate = validTargets.get(ti);
+
+                if (assigned[ti] >= amount) continue;
+
+                double bodyDist = tentacleBase.distanceTo(candidate.position());
+                double mobDist = candidate.distanceTo(this);
+
+                double score = bodyDist * 0.7 + mobDist * 0.3;
+
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestTarget = candidate;
+                }
+            }
+            if (bestTarget == null) {
+                continue;
+            }
+            activeCount++;
+            int ti = validTargets.indexOf(bestTarget);
+            assigned[ti]++;
+
+            if (!tentacle.isAvailable()) continue;
+            if (tickCount % 20 != 0) continue;
+            if (Math.random() > 0.20) continue;
+
+            double mobDist = bestTarget.distanceTo(this);
+            double bodyDist = tentacleBase.distanceTo(bestTarget.position());
+
+            MatriarchOffensiveTentacles.ATTACK_TYPE type = pickAttack(
+                    mobDist, bodyDist
+            );
+            tentacle.beginAttack(type, bestTarget);
         }
+    }
+
+    private MatriarchOffensiveTentacles.ATTACK_TYPE pickAttack(
+            double mobDist, double bodyDist
+    ) {
+        if (mobDist > GRAB_RANGE) {
+            return MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB;
+        }
+
+        if (mobDist > RANGED_RANGE) {
+            if (bodyDist < 10 && Math.random() < 0.35) {
+                return MatriarchOffensiveTentacles.ATTACK_TYPE.CRASH;
+            }
+            return MatriarchOffensiveTentacles.ATTACK_TYPE.RANGED;
+        }
+
+        if (mobDist > CRASH_RANGE) {
+            return (bodyDist < mobDist || Math.random() < 0.5)
+                    ? MatriarchOffensiveTentacles.ATTACK_TYPE.CRASH
+                    : MatriarchOffensiveTentacles.ATTACK_TYPE.SWIPE;
+        }
+
+        return MatriarchOffensiveTentacles.ATTACK_TYPE.SWIPE;
     }
 
     @Override
