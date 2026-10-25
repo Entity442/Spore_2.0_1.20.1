@@ -38,6 +38,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 import java.util.*;
 
@@ -49,6 +50,8 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
     private static final EntityDataAccessor<Float> ROTATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<BlockPos> LOOK_LOCATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.BLOCK_POS);
     public static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> GRABBED_TARGET = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Vector3f> GRABBED_SLOT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.VECTOR3);
     protected final IkMatriarchBody matriarchBody;
     private final IkMatriarchCoolingTendrils Tentacle1;
     private final IkMatriarchCoolingTendrils Tentacle2;
@@ -146,6 +149,8 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
         this.entityData.define(ROTATION, 0f);
         this.entityData.define(LOOK_LOCATION, BlockPos.ZERO);
         this.entityData.define(TARGET, -1);
+        this.entityData.define(GRABBED_TARGET, -1);
+        this.entityData.define(GRABBED_SLOT, new Vector3f());
     }
 
     @Override
@@ -153,8 +158,18 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
         super.setTarget(living);
         entityData.set(TARGET,living == null ? -1 : living.getId());
     }
-
-
+    public void setGrabbedSlot(Vector3f i){
+        entityData.set(GRABBED_SLOT,i);
+    }
+    public Vector3f getGrabbedSlot(){
+        return entityData.get(GRABBED_SLOT);
+    }
+    public void setGrabbedTarget(int i){
+        entityData.set(GRABBED_TARGET,i);
+    }
+    public int getGrabbedTarget(){
+        return entityData.get(GRABBED_TARGET);
+    }
     public void setRotation(float val){
         entityData.set(ROTATION,val);
     }
@@ -219,6 +234,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
                 .add(Attributes.ATTACK_DAMAGE, SConfig.SERVER.gastgeber_damage.get() * SConfig.SERVER.global_damage.get())
                 .add(Attributes.ARMOR, SConfig.SERVER.gastgeber_armor.get() * SConfig.SERVER.global_armor.get())
                 .add(Attributes.FOLLOW_RANGE, 256)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 10)
                 .add(Attributes.ATTACK_KNOCKBACK, 3);
 
     }
@@ -231,6 +247,34 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
     @Override
     public boolean fireImmune() {
         return true;
+    }
+
+
+    @Override
+    public void dismountTo(double x, double y, double z) {
+        Vector3f slot = getGrabbedSlot();
+
+        if (slot.length() > 0) {
+            super.dismountTo(slot.x, slot.y, slot.z);
+            return;
+        }
+
+        super.dismountTo(x, y, z);
+    }
+    @Override
+    protected void positionRider(Entity entity, MoveFunction moveFunction) {
+        Vector3f slot = getGrabbedSlot();
+
+        if (entity.getId() == getGrabbedTarget()
+                && slot.length() > 0
+                && hasPassenger(entity)) {
+            moveFunction.accept(
+                    entity,
+                    slot.x,
+                    slot.y - (entity.getBbHeight() * 0.5),
+                    slot.z
+            );
+        }
     }
 
     @Override
@@ -281,7 +325,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
     }
 
     public void allocateTargetsForTentacles() {
-        AABB aabb = this.getBoundingBox().inflate(64);
+        AABB aabb = this.getBoundingBox().inflate(128,64,128);
         List<LivingEntity> validTargets = level().getEntitiesOfClass(LivingEntity.class, aabb, entity ->
                 entity != this &&
                         entity.isAlive() &&
@@ -361,18 +405,21 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
             tentacle.beginAttack(type, bestTarget);
         }
     }
+    public boolean isGrabbing(){
+        for(MatriarchOffensiveTentacles tentacles : matriarchOffensiveTentacles){
+            return tentacles.getAttackType() == MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB;
+        }
+        return false;
+    }
 
     private MatriarchOffensiveTentacles.ATTACK_TYPE pickAttack(
             double mobDist, double bodyDist
     ) {
-        if (mobDist > GRAB_RANGE) {
+        if (mobDist > GRAB_RANGE && getGrabbedTarget() == -1 && !isGrabbing()) {
             return MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB;
         }
 
-        if (mobDist > RANGED_RANGE) {
-            if (bodyDist < 10 && Math.random() < 0.35) {
-                return MatriarchOffensiveTentacles.ATTACK_TYPE.CRASH;
-            }
+        if (mobDist > RANGED_RANGE && Math.random() < 0.5) {
             return MatriarchOffensiveTentacles.ATTACK_TYPE.RANGED;
         }
 

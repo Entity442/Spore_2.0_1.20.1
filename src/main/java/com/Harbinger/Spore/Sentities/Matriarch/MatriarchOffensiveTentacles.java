@@ -7,14 +7,12 @@ import com.Harbinger.Spore.Sentities.Projectile.ThrownTumor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 import java.util.*;
 
@@ -50,7 +48,7 @@ public class MatriarchOffensiveTentacles {
 
     private Vec3 attackCenter;
     private Vec3 attackSide;
-
+    private Vec3 pendingDismountPos = null;
     private static final float CRASH_HEIGHT  = 8.0f;
     private static final float RANGED_HEIGHT  = 12.0f;
     private static final double SWIPE_RADIUS = 15.0;
@@ -74,6 +72,9 @@ public class MatriarchOffensiveTentacles {
         this.tipOffset = tipOffset;
     }
 
+    public LivingEntity getLockedTarget(){
+        return lockedTarget;
+    }
     public List<Vec3> getEntities() { return entities; }
     public int getSlot() { return slot; }
     public boolean isAvailable() {
@@ -92,7 +93,11 @@ public class MatriarchOffensiveTentacles {
     public Vec3 getBodyOffset() {
         return matriarch.position().add(applyYaw(bodyOffset));
     }
-
+    public Vec3 consumePendingDismount() {
+        Vec3 pos = pendingDismountPos;
+        pendingDismountPos = null;
+        return pos;
+    }
 
 
     public boolean beginAttack(ATTACK_TYPE type, LivingEntity victim) {
@@ -158,7 +163,7 @@ public class MatriarchOffensiveTentacles {
         }
         return true;
     }
-
+    public ATTACK_TYPE getAttackType(){return attackType;}
 
     private void tickAttack() {
         if (attackDelay > 0) {
@@ -188,18 +193,18 @@ public class MatriarchOffensiveTentacles {
                 commitRangedAttack(1, lockedTarget);
             }
 
-            if (attackType == ATTACK_TYPE.GRAB
-                    && lockedTarget != null
-                    && lockedTarget.isAlive()
-                    && !entities.isEmpty() && lockedTarget.distanceToSqr(entities.get(entities.size()-1)) < 32) {
-                Vec3 vec3 = getBodyOffset();
-                lockedTarget.hurtMarked = true;
-                Vec3 vec31 = new Vec3(vec3.x - lockedTarget.getX(), vec3.y - lockedTarget.getY(),vec3.z - lockedTarget.getZ() );
+            if (attackType == ATTACK_TYPE.GRAB && lockedTarget != null && lockedTarget.isAlive()) {
+                if (attackType == ATTACK_TYPE.GRAB
+                        && lockedTarget != null
+                        && lockedTarget.isAlive()
+                        && !matriarch.hasPassenger(lockedTarget)) {
+                    Vec3 tip = entities.get(entities.size() - 1);
 
-                if (vec31.lengthSqr() > 1.0E-7D) {
-                    vec31 = vec31.normalize().scale(3D);
+                    if (lockedTarget.position().distanceToSqr(tip) < 32.0D) {
+                        matriarch.setGrabbedTarget(lockedTarget.getId());
+                        lockedTarget.startRiding(matriarch, true);
+                    }
                 }
-                lockedTarget.setDeltaMovement(vec31.x, vec31.y, vec31.z);
             }
 
             return;
@@ -217,6 +222,10 @@ public class MatriarchOffensiveTentacles {
 
     private void finishAttack() {
         attackDelay = attackType.timeOut;
+        if (attackType == ATTACK_TYPE.GRAB){
+            matriarch.setGrabbedTarget(-1);
+            matriarch.setGrabbedSlot(new Vector3f());
+        }
         attackType = null;
         lockedTarget = null;
         lockedStrikePos = null;
@@ -311,12 +320,59 @@ public class MatriarchOffensiveTentacles {
                         ? stagingPos
                         : strikePos.add(0, CRASH_HEIGHT, 0);
 
-                double eased = progress * progress * 3;
+                double eased = progress * progress * 6;
 
                 return start.lerp(strikePos, eased);
             }
             case GRAB -> {
-                return lockedTarget != null && hasLineOfSight(lockedTarget) ? lockedTarget.position().add(0,lockedTarget.getBbHeight()*0.5,0) : strikePos;
+                if (lockedTarget == null) {
+                    return strikePos;
+                }
+
+                if (progress >= 0.85 && matriarch.hasPassenger(lockedTarget)) {
+                    pendingDismountPos = entities.isEmpty()
+                            ? getTipBasePos()
+                            : entities.get(entities.size() - 1);
+
+                    lockedTarget.stopRiding();
+                }
+
+                if (matriarch.hasPassenger(lockedTarget) && !entities.isEmpty()) {
+                    Vec3 tip = entities.get(entities.size() - 1);
+                    Vec3 face = matriarch.getMatriarchBody().getEntities()[
+                            matriarch.getMatriarchBody().getEntities().length - 1
+                            ];
+
+                    Vec3 towardFace = face.subtract(tip);
+                    Vec3 direction = towardFace.lengthSqr() > 1.0E-7D
+                            ? towardFace.normalize()
+                            : new Vec3(0, 0, 1);
+
+                    Vec3 faceTarget = face.subtract(direction.scale(1.2D));
+                    Vec3 start = stagingPos != null ? stagingPos : tip;
+
+                    double t = Mth.clamp((progress - 0.15D) / 0.70D, 0.0D, 1.0D);
+                    double eased = t * t * (3.0D - 2.0D * t);
+
+                    Vec3 control = start.lerp(faceTarget, 0.5D)
+                            .add(0.0D, 1.2D, 0.0D);
+
+                    double inv = 1.0D - eased;
+
+                    Vec3 curvedTarget = start.scale(inv * inv)
+                            .add(control.scale(2.0D * inv * eased))
+                            .add(faceTarget.scale(eased * eased));
+
+                    matriarch.setGrabbedSlot(new Vector3f(
+                            (float) tip.x,
+                            (float) tip.y,
+                            (float) tip.z
+                    ));
+
+                    return curvedTarget;
+                }
+
+                return strikePos;
             }
             case RANGED -> {
                 return strikePos;
@@ -329,19 +385,6 @@ public class MatriarchOffensiveTentacles {
         return defaultTip;
     }
 
-    boolean hasLineOfSight(Entity target){
-        if (entities.isEmpty()){
-            return false;
-        }
-        Vec3 position = entities.get(entities.size()-1);
-        Vec3 vec3 = new Vec3(position.x, position.y, position.z);
-        Vec3 vec31 = new Vec3(target.getX(), target.getEyeY(), target.getZ());
-        if (vec31.distanceTo(vec3) > 128.0) {
-            return false;
-        } else {
-            return matriarch.level().clip(new ClipContext(vec3, vec31, ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, target)).getType() == HitResult.Type.MISS;
-        }
-    }
     private Vec3 moveTipSmoothly(Vec3 current, Vec3 target) {
         Vec3 delta = target.subtract(current);
         double distance = delta.length();
@@ -554,10 +597,10 @@ public class MatriarchOffensiveTentacles {
 
 
     public enum ATTACK_TYPE{
-        SWIPE(80,100,40),
+        SWIPE(40,100,40),
         CRASH(60,80,60),
         RANGED(200,20,60),
-        GRAB(40,200,60),
+        GRAB(120,200,20),
         STAND(60,20,20);
         public final int duration;
         public final int timeOut;

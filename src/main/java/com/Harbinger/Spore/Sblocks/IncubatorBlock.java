@@ -102,6 +102,7 @@ public class IncubatorBlock extends BaseEntityBlock {
             ItemStack item = player.getItemInHand(hand);
             if (item.getItem() == Sitems.BIOMASS.get() && blockEntity.getFuel() <= 750) {
                 blockEntity.setFuel(blockEntity.getFuel() + 250);
+                blockEntity.setChanged();
                 item.shrink(1);
                 return InteractionResult.SUCCESS;
             }
@@ -114,9 +115,11 @@ public class IncubatorBlock extends BaseEntityBlock {
                 if (item.is(ItemTags.create(new ResourceLocation("spore:weapons")))) {
                     if (level.isClientSide){
                         blockEntity.setItem(0, item.copy());
+                        blockEntity.setChanged();
                     }else {
                         blockEntity.setItem(0, item.copy());
                         item.shrink(1);
+                        blockEntity.setChanged();
                     }
                     return InteractionResult.SUCCESS;
                 }
@@ -126,6 +129,7 @@ public class IncubatorBlock extends BaseEntityBlock {
                 }else {
                     popResource(level, pos, blockEntity.getItem(0).copy());
                     blockEntity.setItem(0, ItemStack.EMPTY);
+                    blockEntity.setChanged();
                 }
                 return InteractionResult.SUCCESS;
             }
