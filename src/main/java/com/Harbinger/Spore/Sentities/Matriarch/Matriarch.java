@@ -253,13 +253,13 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
     @Override
     public void dismountTo(double x, double y, double z) {
         Vector3f slot = getGrabbedSlot();
-
+        Vec3 vec3 = getMatriarchBody().entities[getMatriarchBody().entities.length-1];
         if (slot.length() > 0) {
             super.dismountTo(slot.x, slot.y, slot.z);
             return;
         }
 
-        super.dismountTo(x, y, z);
+        super.dismountTo(vec3.x, vec3.y, vec3.z);
     }
     @Override
     protected void positionRider(Entity entity, MoveFunction moveFunction) {
@@ -423,7 +423,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
             return MatriarchOffensiveTentacles.ATTACK_TYPE.RANGED;
         }
 
-        if (mobDist > CRASH_RANGE) {
+        if (mobDist > CRASH_RANGE && Math.random() < 0.5) {
             return (bodyDist < mobDist || Math.random() < 0.5)
                     ? MatriarchOffensiveTentacles.ATTACK_TYPE.CRASH
                     : MatriarchOffensiveTentacles.ATTACK_TYPE.SWIPE;
