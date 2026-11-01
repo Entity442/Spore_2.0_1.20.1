@@ -28,7 +28,9 @@ public class MatriarchConfig {
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> ranged_users;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> water_users;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> unusual_users;
-
+        public final ForgeConfigSpec.ConfigValue<Double> matriarch_armor;
+        public final ForgeConfigSpec.ConfigValue<Double> matriarch_hp;
+        public final ForgeConfigSpec.ConfigValue<Double> matriarch_melee_damage;
         public Server(ForgeConfigSpec.Builder builder) {
             builder.push("The Lists for Mobs and their variants that the Matriarch will use").comment("mob:id|variant|biomass_cost");
             this.basic = builder.defineList("Basic units",
@@ -85,6 +87,11 @@ public class MatriarchConfig {
                     Lists.newArrayList("spore:lacerator|-1|7","spore:slasher|4|5","spore:biobloob|-1|8","spore:protector|0|3","spore:protector|1|4"
                             ,"spore:protector|2|3","spore:protector|3|4","spore:protector|4|4","spore:howler|2|7"), o -> o instanceof String);
 
+            builder.pop();
+            builder.push("Attributes");
+            this.matriarch_armor = builder.comment("Default 30").defineInRange("The Armor Value of the Matriarch", 30, 1, Double.MAX_VALUE);
+            this.matriarch_melee_damage = builder.comment("Default 15").defineInRange("The Default Damage Value of the Matriarch's tentacles with no modifiers", 15, 1, Double.MAX_VALUE);
+            this.matriarch_hp = builder.comment("Default 750").defineInRange("The Health Value of the Matriarch", 750, 1, Double.MAX_VALUE);
             builder.pop();
         }
     }

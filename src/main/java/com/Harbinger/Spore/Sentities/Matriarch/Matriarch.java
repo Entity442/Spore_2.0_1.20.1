@@ -70,7 +70,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
     public final List<IkMatriarchCoolingTendrils> cooling_tentacles = new ArrayList<>();
     protected final IkMatriarchCoolingTendrils[] coolingTendrils;
     protected final MatriarchOffensiveTentacles[] matriarchOffensiveTentacles;
-    protected final Map<Integer, List<Vec3>> clientTentacleVectors = new HashMap<>();
+    protected final Map<Integer, List<TentacleVectorHelper>> clientTentacleVectors = new HashMap<>();
 
     public Matriarch(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -123,13 +123,13 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
         );
     }
 
-    public List<Vec3> getMatriarchOffensiveTentacles(int slot) {
+    public List<TentacleVectorHelper> getMatriarchOffensiveTentacles(int slot) {
         return clientTentacleVectors.getOrDefault(slot, List.of());
     }
 
     public void setClientTentacleVectors(
             int slot,
-            List<Vec3> vectors
+            List<TentacleVectorHelper> vectors
     ) {
         if (slot < 0) return;
 
@@ -232,10 +232,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, SConfig.SERVER.gastgeber_hp.get() * SConfig.SERVER.global_health.get())
-                .add(Attributes.MOVEMENT_SPEED, 0.2)
-                .add(Attributes.ATTACK_DAMAGE, SConfig.SERVER.gastgeber_damage.get() * SConfig.SERVER.global_damage.get())
-                .add(Attributes.ARMOR, SConfig.SERVER.gastgeber_armor.get() * SConfig.SERVER.global_armor.get())
+                .add(Attributes.MAX_HEALTH, MatriarchConfig.SERVER.matriarch_hp.get() * SConfig.SERVER.global_health.get())
+                .add(Attributes.MOVEMENT_SPEED, 0)
+                .add(Attributes.ATTACK_DAMAGE, MatriarchConfig.SERVER.matriarch_melee_damage.get() * SConfig.SERVER.global_damage.get())
+                .add(Attributes.ARMOR, MatriarchConfig.SERVER.matriarch_armor.get() * SConfig.SERVER.global_armor.get())
                 .add(Attributes.FOLLOW_RANGE, 256)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 10)
                 .add(Attributes.ATTACK_KNOCKBACK, 3);

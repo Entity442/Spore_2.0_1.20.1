@@ -1,7 +1,7 @@
-
 package com.Harbinger.Spore.ExtremelySusThings.Package;
 
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
+import com.Harbinger.Spore.Sentities.Matriarch.TentacleVectorHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 public record MatriarchSyncTentaclesPackage(
         int id,
         int slot,
-        List<Vec3> vec3List
+        List<TentacleVectorHelper> vec3List
 ) {
     public MatriarchSyncTentaclesPackage {
         vec3List = new ArrayList<>(vec3List);
@@ -25,7 +25,7 @@ public record MatriarchSyncTentaclesPackage(
         this(
                 buffer.readInt(),
                 buffer.readInt(),
-                readVectors(buffer)
+                readHelpers(buffer)
         );
     }
 
@@ -35,14 +35,17 @@ public record MatriarchSyncTentaclesPackage(
 
         buffer.writeVarInt(vec3List.size());
 
-        for (Vec3 vec : vec3List) {
+        for (TentacleVectorHelper helper : vec3List) {
+            Vec3 vec = helper.vec3();
             buffer.writeDouble(vec.x);
             buffer.writeDouble(vec.y);
             buffer.writeDouble(vec.z);
+            buffer.writeInt(helper.slot());
+            buffer.writeInt(helper.id());
         }
     }
 
-    private static List<Vec3> readVectors(FriendlyByteBuf buffer) {
+    private static List<TentacleVectorHelper> readHelpers(FriendlyByteBuf buffer) {
         int size = buffer.readVarInt();
 
         if (size < 0 || size > 4096) {
@@ -51,17 +54,19 @@ public record MatriarchSyncTentaclesPackage(
             );
         }
 
-        List<Vec3> vectors = new ArrayList<>(size);
+        List<TentacleVectorHelper> list = new ArrayList<>(size);
 
         for (int i = 0; i < size; i++) {
             double x = buffer.readDouble();
             double y = buffer.readDouble();
             double z = buffer.readDouble();
+            int segSlot = buffer.readInt();
+            int effectId = buffer.readInt();
 
-            vectors.add(new Vec3(x, y, z));
+            list.add(new TentacleVectorHelper(new Vec3(x, y, z), segSlot, effectId));
         }
 
-        return vectors;
+        return list;
     }
 
     public static void handle(

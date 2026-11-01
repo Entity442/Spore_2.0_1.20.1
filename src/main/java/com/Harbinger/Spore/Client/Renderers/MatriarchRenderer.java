@@ -4,6 +4,7 @@ import com.Harbinger.Spore.Client.Models.MatriarchBits.*;
 import com.Harbinger.Spore.Sentities.Matriarch.IkMatriarchBody;
 import com.Harbinger.Spore.Sentities.Matriarch.IkMatriarchCoolingTendrils;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
+import com.Harbinger.Spore.Sentities.Matriarch.TentacleVectorHelper;
 import com.Harbinger.Spore.Spore;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -130,7 +131,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         float progress = (float) index / Math.max(1, size - 1);
         return Mth.lerp(progress, 4.0f, 0.5f);
     }
-    private void renderOffensiveTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, List<Vec3> tendrils, float partial) {
+    private void renderOffensiveTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, List<TentacleVectorHelper> tendrils, float partial) {
         if (tendrils.size() < 2) return;
         float hurtTime = type.hurtTime - partial;
         float flashIntensity = 0.0F;
@@ -146,7 +147,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(MATRIARCH_TIPS));
         for (int i = 0; i < tendrils.size(); i++) {
             boolean last = i == tendrils.size()-1;
-            Vec3 currentPos = tendrils.get(i);
+            Vec3 currentPos = tendrils.get(i).vec3();
             renderOffensive(origin, currentPos,type,consumer,light,getSegmentThickness(i,tendrils.size()), stack,partial,1,g,b,last);
             origin = currentPos;
         }
