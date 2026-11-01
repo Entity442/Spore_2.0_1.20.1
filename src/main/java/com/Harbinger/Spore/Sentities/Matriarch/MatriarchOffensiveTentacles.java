@@ -48,7 +48,6 @@ public class MatriarchOffensiveTentacles {
 
     private Vec3 attackCenter;
     private Vec3 attackSide;
-    private Vec3 pendingDismountPos = null;
     private static final float CRASH_HEIGHT  = 8.0f;
     private static final float RANGED_HEIGHT  = 12.0f;
     private static final double SWIPE_RADIUS = 15.0;
@@ -93,11 +92,6 @@ public class MatriarchOffensiveTentacles {
     public Vec3 getBodyOffset() {
         return matriarch.position().add(applyYaw(bodyOffset));
     }
-    public Vec3 consumePendingDismount() {
-        Vec3 pos = pendingDismountPos;
-        pendingDismountPos = null;
-        return pos;
-    }
 
 
     public boolean beginAttack(ATTACK_TYPE type, LivingEntity victim) {
@@ -128,8 +122,10 @@ public class MatriarchOffensiveTentacles {
                 }
                 forward = forward.normalize();
 
-                this.attackSide = new Vec3(
+                this.attackSide = Math.random() < 0.5f ? new Vec3(
                         -forward.z, 0, forward.x
+                ) : new Vec3(
+                        forward.z, 0, -forward.x
                 );
                 this.stagingPos = victimCenter
                         .subtract(attackSide.scale(SWIPE_RADIUS))
@@ -261,7 +257,10 @@ public class MatriarchOffensiveTentacles {
 
     private boolean isValidVictim(LivingEntity e) {
         if (e == matriarch || !e.isAlive()) return false;
-        return Utilities.TARGET_SELECTOR.Test(e) || !(e instanceof Player p) || (!p.getAbilities().instabuild && !p.isSpectator());
+        if (e instanceof Player player && !player.getAbilities().instabuild && !player.isSpectator()){
+            return true;
+        }
+        return Utilities.TARGET_SELECTOR.Test(e);
     }
 
     private void updateSegmentHitboxes() {
@@ -330,10 +329,6 @@ public class MatriarchOffensiveTentacles {
                 }
 
                 if (progress >= 0.85 && matriarch.hasPassenger(lockedTarget)) {
-                    pendingDismountPos = entities.isEmpty()
-                            ? getTipBasePos()
-                            : entities.get(entities.size() - 1);
-
                     lockedTarget.stopRiding();
                 }
 

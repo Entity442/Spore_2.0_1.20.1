@@ -9,6 +9,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 public class MatriarchSegment1<T extends Matriarch> extends EntityModel<T> implements TentacledModel {
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
@@ -1372,7 +1373,11 @@ public class MatriarchSegment1<T extends Matriarch> extends EntityModel<T> imple
 
 		return LayerDefinition.create(meshdefinition, 1024, 1024);
 	}
-
+	private void AnimateBrain(ModelPart part , float v){
+		part.xScale = 1 + Mth.sin(v/8)/8;
+		part.yScale = 1 + Mth.cos(v/8)/7;
+		part.zScale = 1 + Mth.sin(v/8)/8;
+	}
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
 		float mawOpening = opening * 0.02f;
@@ -1402,6 +1407,81 @@ public class MatriarchSegment1<T extends Matriarch> extends EntityModel<T> imple
 
 		animateTentacleY(LeftJaw,-brainOpp);
 		animateTentacleY(RightJaw,brainOpp);
+
+
+
+		AnimateBrain(Brain1,ageInTicks);
+		AnimateBrain(Brain2,-ageInTicks);
+		AnimateBrain(Brain3,ageInTicks);
+		AnimateBrain(Brain4,ageInTicks);
+		AnimateBrain(Brain5,-ageInTicks);
+		AnimateBrain(Brain6,-ageInTicks);
+		AnimateBrain(Brain7,-ageInTicks);
+		AnimateBrain(Brain8,ageInTicks);
+		AnimateBrain(Brain9,ageInTicks);
+		AnimateBrain(Brain10,-ageInTicks);
+		AnimateBrain(Brain11,ageInTicks);
+		AnimateBrain(Brain12,-ageInTicks);
+		AnimateBrain(Brain13,ageInTicks);
+		AnimateBrain(Brain14,ageInTicks);
+		AnimateBrain(Brain15,-ageInTicks);
+		AnimateBrain(Brain16,ageInTicks);
+		AnimateBrain(Brain17,-ageInTicks);
+		AnimateBrain(Brain18,ageInTicks);
+		AnimateBrain(Brain19,ageInTicks);
+		AnimateBrain(Brain20,-ageInTicks);
+		AnimateBrain(Brain21,ageInTicks);
+		AnimateBrain(Brain22,-ageInTicks);
+		AnimateBrain(Brain23,ageInTicks);
+		AnimateBrain(Brain24,ageInTicks);
+		AnimateBrain(Brain25,-ageInTicks);
+		AnimateBrain(Brain26,ageInTicks);
+		AnimateBrain(Brain27,ageInTicks);
+		AnimateBrain(Brain28,-ageInTicks);
+		AnimateBrain(Brain29,ageInTicks);
+		AnimateBrain(Brain30,ageInTicks);
+		AnimateBrain(Brain31,-ageInTicks);
+		AnimateBrain(Brain32,ageInTicks);
+		AnimateBrain(Brain33,-ageInTicks);
+		AnimateBrain(Brain34,ageInTicks);
+		AnimateBrain(Brain35,ageInTicks);
+		AnimateBrain(Brain36,-ageInTicks);
+		AnimateBrain(Brain37,ageInTicks);
+		AnimateBrain(Brain38,-ageInTicks);
+		AnimateBrain(Brain39,-ageInTicks);
+		AnimateBrain(Brain40,ageInTicks);
+		AnimateBrain(Brain41,-ageInTicks);
+		AnimateBrain(Brain42,ageInTicks);
+		AnimateBrain(Brain43,-ageInTicks);
+
+		float val1 = Mth.cos(ageInTicks/7)/10;
+		float val2 = Mth.sin(ageInTicks/8)/10;
+		float val3 = Mth.cos(ageInTicks/6)/10;
+		float val4 = Mth.sin(ageInTicks/5)/10;
+
+		animateTumor(Tumor,val1);
+		animateTumor(Tumor2,val2);
+		animateTumor(Tumor3,-val3);
+		animateTumor(Tumor4,val4);
+		animateTumor(Tumor5,-val1);
+		animateTumor(Tumor6,val2);
+		animateTumor(Tumor7,val3);
+		animateTumor(Tumor8,-val4);
+		animateTumor(Tumor9,val1);
+		animateTumor(Tumor10,val2);
+		animateTumor(Tumor11,-val3);
+		animateTumor(Tumor12,val4);
+		animateTumor(Tumor13,val1);
+		animateTumor(Tumor14,-val2);
+		animateTumor(Tumor15,val3);
+		animateTumor(Tumor16,val4);
+		animateTumor(Tumor17,-val1);
+		animateTumor(Tumor18,val2);
+		animateTumor(Tumor19,-val3);
+		animateTumor(Tumor20,val4);
+
+		animateTentacleZ(rightOldCooling,val4);
+		animateTentacleZ(leftOldCooling,-val4);
 	}
 
 	@Override

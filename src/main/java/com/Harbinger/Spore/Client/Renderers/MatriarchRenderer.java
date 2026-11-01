@@ -4,7 +4,6 @@ import com.Harbinger.Spore.Client.Models.MatriarchBits.*;
 import com.Harbinger.Spore.Sentities.Matriarch.IkMatriarchBody;
 import com.Harbinger.Spore.Sentities.Matriarch.IkMatriarchCoolingTendrils;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchOffensiveTentacles;
 import com.Harbinger.Spore.Spore;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -23,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, MatriarchBase<T>> {
-    private final MatriarchSegment<T> testBit = new MatriarchSegment<>();
+    private final MatriarchFaceModel<T> face = new MatriarchFaceModel<>();
     private final CoolingTentacle<T> coolingBit = new CoolingTentacle<>();
     private final CoolingTentacleTip<T> coolingTipBit = new CoolingTentacleTip<>();
     private final MatriarchSegment1<T> baseSegModel = new MatriarchSegment1<>();
@@ -35,7 +34,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     private static final ResourceLocation MATRIARCH_TIPS = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/segment.png");
     private static final ResourceLocation MATRIARCH_MIDDLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_seg_1.png");
     private static final ResourceLocation MATRIARCH_BASE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_base.png");
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Spore.MODID, "textures/entity/blank.png");
+    private static final ResourceLocation MATRIARCH_FACE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_face.png");
     public MatriarchRenderer(EntityRendererProvider.Context context) {
         super(context, new MatriarchBase<>(), 12);
     }
@@ -116,11 +115,10 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
             stack.mulPose(Axis.XP.rotation(pitch));
             stack.pushPose();
             {
-                VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(last ? TEXTURE : MATRIARCH_MIDDLE));
-                EntityModel<T> matriarch = last ? testBit : first ? baseSegModel : preEnd ? preEndSegModel : midSegModel;
+                VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(last ? MATRIARCH_FACE : MATRIARCH_MIDDLE));
+                EntityModel<T> matriarch = last ? face  : first ? baseSegModel : preEnd ? preEndSegModel : midSegModel;
                 stack.mulPose(Axis.XP.rotationDegrees( 90));
                 stack.translate(0,length/2,0);
-                stack.scale(i,1,i);
                 matriarch.setupAnim(parent,0,0,parent.tickCount + partial,0,0);
                 matriarch.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);
             }

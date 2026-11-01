@@ -170,6 +170,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
     public int getGrabbedTarget(){
         return entityData.get(GRABBED_TARGET);
     }
+    public int getTargetSync(){
+        return entityData.get(TARGET);
+    }
     public void setRotation(float val){
         entityData.set(ROTATION,val);
     }

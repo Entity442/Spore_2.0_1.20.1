@@ -11,7 +11,6 @@ import java.util.*;
 public class MatriarchDataStorage extends SavedData {
     public static final RandomSource random = RandomSource.create();
     public static final String NAME = "matriarch_world_data";
-    public static final int NEURON_COUNT = 128;
     protected static final Map<UUID, NeocortexSynapse> synapses = new HashMap<>();
     protected static final Map<UUID, NeocortexNeuron> neurons = new HashMap<>();
     protected static final Map<UUID, MatriarchExperimentingEnvironment> experimentingEnvironmentMap = new HashMap<>();
@@ -271,7 +270,7 @@ public class MatriarchDataStorage extends SavedData {
                 neuronCollection = getNeurologicRequests();
             }
             MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
-            if (neuronCollection.size() < NEURON_COUNT && dataStorage.shouldCreateNewNeuron(neuronCollection)) {
+            if (dataStorage.shouldCreateNewNeuron(neuronCollection)) {
                 NeocortexNeuron newNeuron = dataStorage.createAndConnectNeuron(synapse, neuronCollection);
                 dataStorage.addNeuron(newNeuron);
             } else {
