@@ -92,9 +92,9 @@ public class MatriarchValueMaps {
 
             @Override
             public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
-                double d0 = victim.getX() + vec3.x - vec3.x;
-                double d1 = victim.getEyeY() - vec3.y;
-                double d2 = victim.getZ() + vec3.z - vec3.z;
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY()  - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
                 double d3 = Math.sqrt(d0 * d0 + d2 * d2);
                 List<? extends String> ev = SConfig.SERVER.harming_potions.get();
                 int randomIndex = Matriarch.getRandom().nextInt(ev.size());
@@ -118,9 +118,9 @@ public class MatriarchValueMaps {
 
             @Override
             public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
-                double d0 = victim.getX() + vec3.x - vec3.x;
-                double d1 = victim.getEyeY() - vec3.y;
-                double d2 = victim.getZ() + vec3.z - vec3.z;
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY()  - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
                 double d3 = Math.sqrt(d0 * d0 + d2 * d2);
                 ItemStack stack = new ItemStack(Items.ARROW);
                 ArrowItem arrowitem = (ArrowItem)Items.ARROW;
@@ -142,9 +142,9 @@ public class MatriarchValueMaps {
 
             @Override
             public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
-                double d0 = victim.getX() + vec3.x - vec3.x;
-                double d1 = victim.getEyeY() - vec3.y;
-                double d2 = victim.getZ() + vec3.z - vec3.z;
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY() - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
                 double d3 = Math.sqrt(d0 * d0 + d2 * d2);
                 ItemStack stack = new ItemStack(Items.ARROW);
                 ArrowItem arrowitem = (ArrowItem)Items.ARROW;
@@ -220,6 +220,7 @@ public class MatriarchValueMaps {
                 return false;
             }
             if (shootTick >= shoot){
+                shootTick = 0;
                 return true;
             }else {
                 shootTick++;
@@ -231,6 +232,7 @@ public class MatriarchValueMaps {
                 return false;
             }
             if (castTick >= castAOE){
+                castTick = 0;
                 return true;
             }else {
                 castTick++;

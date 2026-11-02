@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -24,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, MatriarchBase<T>> {
+    private final ItemInHandRenderer itemInHandRenderer;
     private final MatriarchFaceModel<T> face = new MatriarchFaceModel<>();
     private final CoolingTentacle<T> coolingBit = new CoolingTentacle<>();
     private final CoolingTentacleTip<T> coolingTipBit = new CoolingTentacleTip<>();
@@ -39,6 +41,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     private static final ResourceLocation MATRIARCH_FACE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_face.png");
     public MatriarchRenderer(EntityRendererProvider.Context context) {
         super(context, new MatriarchBase<>(), 12);
+        itemInHandRenderer = context.getItemInHandRenderer();
     }
 
     @Override
@@ -225,7 +228,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
                 stack.translate(0,-length/2,0);
                 stack.scale(size,1,size);
                 if (MatriarchMobPartsMap.RENDERING_PARTS.containsKey(vectorHelper.id())){
-                    MatriarchMobPartsMap.RENDERING_PARTS.get(vectorHelper.id()).render(parent,stack,buffer,light,ticks);
+                    MatriarchMobPartsMap.RENDERING_PARTS.get(vectorHelper.id()).render(parent,stack,buffer,light,ticks,itemInHandRenderer);
                 }
                 VertexConsumer segmentConsumer  = buffer.getBuffer(RenderType.entityCutoutNoCull(MATRIARCH_TIPS));
                 entityModel.renderToBuffer(stack,segmentConsumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);

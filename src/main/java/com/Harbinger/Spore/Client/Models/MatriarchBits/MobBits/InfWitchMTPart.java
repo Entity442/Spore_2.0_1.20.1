@@ -11,7 +11,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.builders.*;
 
-public class InfWitchMTPart<T extends LivingEntity> extends EntityModel<T> {
+import java.util.List;
+
+public class InfWitchMTPart<T extends LivingEntity> extends EntityModel<T> implements ItemUsageMT{
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	private final ModelPart segment;
 	private final ModelPart RightArm;
@@ -45,5 +47,10 @@ public class InfWitchMTPart<T extends LivingEntity> extends EntityModel<T> {
 	@Override
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
 		segment.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	}
+
+	@Override
+	public List<ModelPart> getModelList() {
+		return List.of(segment,RightArm,RightForArm);
 	}
 }

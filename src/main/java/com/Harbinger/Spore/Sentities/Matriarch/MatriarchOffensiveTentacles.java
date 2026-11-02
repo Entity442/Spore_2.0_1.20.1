@@ -54,7 +54,7 @@ public class MatriarchOffensiveTentacles {
     private Vec3 attackCenter;
     private Vec3 attackSide;
 
-    private int activeEffectId = -1;
+    private final List<Integer> activeEffectId = new ArrayList<>();
 
     private static final float CRASH_HEIGHT    = 8.0f;
     private static final float RANGED_HEIGHT   = 12.0f;
@@ -124,10 +124,80 @@ public class MatriarchOffensiveTentacles {
         return matriarch.position().add(applyYaw(bodyOffset));
     }
 
+    // ------------------------------------------------------------------
+    // FAILSAFE: activeEffectId helpers
+    // ------------------------------------------------------------------
 
+    /** Safe accessor that clamps or falls back to a default effect id. */
+    private int safeActiveEffectId(int index) {
+        if (activeEffectId.isEmpty()) return -1;
+        if (index < 0) index = 0;
+        if (index >= activeEffectId.size()) index = activeEffectId.size() - 1;
+        return activeEffectId.get(index);
+    }
+
+    /** Picks an effect id for a target segment count, growing the list if needed. */
+    private int effectIdForSegment(int segmentIndex, int totalSegments) {
+        // Fill with a fallback if the list is somehow empty so we never OOB.
+        if (activeEffectId.isEmpty()) {
+            int id = pickEffectFor(attackType != null ? attackType : ATTACK_TYPE.STAND);
+            activeEffectId.add(id);
+        }
+        // Map a segment index in [0, totalSegments) to an index in activeEffectId.
+        int src;
+        if (totalSegments <= 1) {
+            src = 0;
+        } else {
+            double t = (double) segmentIndex / (totalSegments - 1);
+            src = Mth.clamp((int) Math.round(t * (activeEffectId.size() - 1)),
+                    0, activeEffectId.size() - 1);
+        }
+        return activeEffectId.get(src);
+    }
+
+    /** Ensures activeEffectId is sized to match the current chain, without losing ids. */
+    private void ensureActiveEffectIdSize(int desired) {
+        if (desired <= 0) return;
+        if (activeEffectId.isEmpty()) {
+            int fallback = pickEffectFor(attackType != null ? attackType : ATTACK_TYPE.STAND);
+            activeEffectId.add(fallback);
+        }
+        while (activeEffectId.size() < desired) {
+            activeEffectId.add(activeEffectId.get(activeEffectId.size() - 1));
+        }
+        while (activeEffectId.size() > desired) {
+            activeEffectId.remove(activeEffectId.size() - 1);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Effect assignment
+    // ------------------------------------------------------------------
     public void applyEffectIdToAllSegments(int id) {
         segmentEffectIds.clear();
-        for (int i = 0; i < entities.size(); i++) segmentEffectIds.put(i, id);
+        for (int i = 0; i < entities.size(); i++)
+            segmentEffectIds.put(i, id);
+        // FAILSAFE: keep activeEffectId in sync so later remaps have a source.
+        activeEffectId.clear();
+        for (int i = 0; i < Math.max(1, entities.size()); i++)
+            activeEffectId.add(id);
+        cachedHelpers = null;
+    }
+
+    public void applyEffectIdToAllSegments(List<Integer> ids) {
+        segmentEffectIds.clear();
+        // FAILSAFE: tolerate null/empty input by delegating to the sentinel form.
+        if (ids == null || ids.isEmpty()) {
+            applyEffectIdToAllSegments(-1);
+            return;
+        }
+        for (int i = 0; i < entities.size(); i++) {
+            // FAILSAFE: clamp index into ids instead of assuming equal length.
+            int src = (i < ids.size()) ? i : ids.size() - 1;
+            segmentEffectIds.put(i, ids.get(src));
+        }
+        activeEffectId.clear();
+        activeEffectId.addAll(ids);
         cachedHelpers = null;
     }
 
@@ -169,7 +239,12 @@ public class MatriarchOffensiveTentacles {
         this.attackDelay  = 0;
         this.attackImpactFired = false;
 
-        this.activeEffectId = pickEffectFor(type);
+        // FAILSAFE: clear before seeding so repeated calls can't append.
+        this.activeEffectId.clear();
+        for (int i = 1; i < entities.size(); i++) {
+            int primary =Math.random() < 0.75f ? pickEffectFor(type) : -1;
+            this.activeEffectId.add(primary);
+        }
         applyEffectIdToAllSegments(this.activeEffectId);
 
         Vec3 victimCenter = victim.position().add(0, victim.getBbHeight() * 0.5, 0);
@@ -264,6 +339,7 @@ public class MatriarchOffensiveTentacles {
                         ? getTipBasePos()
                         : entities.get(entities.size() - 1);
                 lockedTarget.stopRiding();
+                lockedTarget.teleportTo(drop.x,drop.y,drop.z);
             }
             matriarch.setGrabbedTarget(-1);
             matriarch.setGrabbedSlot(new Vector3f());
@@ -280,7 +356,6 @@ public class MatriarchOffensiveTentacles {
         attackImpactFired = false;
         hitEntities.clear();
 
-        activeEffectId = -1;
         applyEffectIdToAllSegments(-1);
     }
 
@@ -288,13 +363,11 @@ public class MatriarchOffensiveTentacles {
 
     public void commitRangedAttack(LivingEntity living) {
         if (living == null || !living.isAlive()) return;
-        if (matriarch.tickCount % 20 != 0) return;
         if (entities.isEmpty()) return;
 
         Level level = matriarch.level();
-        int val = Math.min(entities.size(), 5);
+        int val = Math.min(entities.size(), 12);
 
-        // Fire from segments that actually have a ranged effect assigned.
         for (int i = 1; i < val; i++) {
             int idx = entities.size() - i;
             MatriarchValueMaps.AbsorbedMobEffects fx = getEffectForSegment(idx);
@@ -304,13 +377,14 @@ public class MatriarchOffensiveTentacles {
             if (fx.canShoot()) {
                 fx.rangeAttack(living, matriarch, origin);
             } else {
-                // Fallback: keep firing ThrownTumor so the visual isn't empty.
-                Vec3 dir = living.position().add(0, living.getBbHeight() * 0.5, 0)
-                        .subtract(origin).normalize();
-                ThrownTumor tumor = new ThrownTumor(level, matriarch);
-                tumor.moveTo(origin);
-                tumor.shoot(dir.x, dir.y, dir.z, 1f, 1f);
-                level.addFreshEntity(tumor);
+                if (matriarch.tickCount % 40 == 0 && Math.random() < 0.25) {
+                    Vec3 dir = living.position().add(0, living.getBbHeight() * 0.5, 0)
+                            .subtract(origin).normalize();
+                    ThrownTumor tumor = new ThrownTumor(level, matriarch);
+                    tumor.moveTo(origin);
+                    tumor.shoot(dir.x, dir.y, dir.z, 1f, 1f);
+                    level.addFreshEntity(tumor);
+                }
             }
         }
     }
@@ -333,7 +407,6 @@ public class MatriarchOffensiveTentacles {
             hitboxes.add(new AABB(entities.get(i), entities.get(i + 1)).inflate(2));
         }
     }
-
 
     private void applySegmentImpacts() {
         if (matriarch.level().isClientSide) return;
@@ -454,7 +527,8 @@ public class MatriarchOffensiveTentacles {
             for (int i = 0; i < desiredSegments; i++) {
                 double t = (double) i / (desiredSegments - 1);
                 entities.add(smoothedBasePos.lerp(smoothedTipPos, t));
-                segmentEffectIds.put(i, activeEffectId);
+                // FAILSAFE: was activeEffectId.get(desiredSegments) — always OOB.
+                segmentEffectIds.put(i, effectIdForSegment(i, desiredSegments));
             }
             cachedHelpers = null;
             return;
@@ -486,14 +560,22 @@ public class MatriarchOffensiveTentacles {
 
     private Map<Integer, Integer> remapSegmentEffectIds(int oldCount, int newCount) {
         Map<Integer, Integer> out = new HashMap<>();
+        // FAILSAFE: guarantee a non-empty source list before remapping.
+        ensureActiveEffectIdSize(Math.max(1, Math.min(oldCount, newCount)));
         if (oldCount <= 0) {
-            for (int k = 0; k < newCount; k++) out.put(k, activeEffectId);
+            for (int k = 0; k < newCount; k++) {
+                out.put(k, effectIdForSegment(k, newCount));
+            }
             return out;
         }
         for (int k = 0; k < newCount; k++) {
             double t = newCount == 1 ? 0.0 : (double) k / (newCount - 1);
             int srcIdx = Mth.clamp((int) Math.round(t * (oldCount - 1)), 0, oldCount - 1);
-            int id = segmentEffectIds.getOrDefault(srcIdx, activeEffectId);
+            int id = segmentEffectIds.getOrDefault(srcIdx, -1);
+            // FAILSAFE: only fall back to activeEffectId if the remap yielded nothing valid.
+            if (id < 0) {
+                id = effectIdForSegment(k, newCount);
+            }
             out.put(k, id);
         }
         return out;
@@ -577,6 +659,10 @@ public class MatriarchOffensiveTentacles {
 
         maintainChain(basePos, smoothedTipPos);
         if (entities.size() < 3) return;
+
+        // FAILSAFE: cheap tripwire — should never fire; enable asserts when tuning.
+        assert !activeEffectId.isEmpty()
+                : "activeEffectId empty while chain has " + entities.size() + " segments";
 
         applyIdleMovement();
 
