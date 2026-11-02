@@ -96,12 +96,12 @@ public class MatriarchOffensiveTentacles {
             cachedHelpers = new ArrayList<>(entities.size());
             for (int i = 0; i < entities.size(); i++) {
                 int id = segmentEffectIds.getOrDefault(i, -1);
-                cachedHelpers.add(new TentacleVectorHelper(entities.get(i), i, id));
+                cachedHelpers.add(new TentacleVectorHelper(entities.get(i), id));
             }
         } else {
             for (int i = 0; i < entities.size(); i++) {
                 int id = segmentEffectIds.getOrDefault(i, -1);
-                cachedHelpers.set(i, new TentacleVectorHelper(entities.get(i), i, id));
+                cachedHelpers.set(i, new TentacleVectorHelper(entities.get(i), id));
             }
         }
         return cachedHelpers;
@@ -124,15 +124,6 @@ public class MatriarchOffensiveTentacles {
         return matriarch.position().add(applyYaw(bodyOffset));
     }
 
-
-    public int getSegmentEffectId(int segmentIndex) {
-        return segmentEffectIds.getOrDefault(segmentIndex, -1);
-    }
-
-    public void setSegmentEffectId(int segmentIndex, int effectId) {
-        segmentEffectIds.put(segmentIndex, effectId);
-        cachedHelpers = null;
-    }
 
     public void applyEffectIdToAllSegments(int id) {
         segmentEffectIds.clear();
