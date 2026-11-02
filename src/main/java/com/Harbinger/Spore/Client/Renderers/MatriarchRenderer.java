@@ -145,11 +145,10 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         float flash = flashIntensity * 0.5f;
         float g = Mth.lerp(flash, baseG, 0.2f);
         float b = Mth.lerp(flash, baseB, 0.2f);
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(MATRIARCH_TIPS));
         for (int i = 0; i < tendrils.size(); i++) {
             boolean last = i == tendrils.size()-1;
             Vec3 currentPos = tendrils.get(i).vec3();
-            renderOffensive(origin, currentPos,type,consumer,light,getSegmentThickness(i,tendrils.size()),tendrils.get(i),i,buffer, stack,partial,1,g,b,last);
+            renderOffensive(origin, currentPos,type ,light,getSegmentThickness(i,tendrils.size()),tendrils.get(i),i,buffer, stack,partial,1,g,b,last);
             origin = currentPos;
         }
     }
@@ -167,12 +166,12 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         float flash = flashIntensity * 0.5f;
         float g = Mth.lerp(flash, baseG, 0.2f);
         float b = Mth.lerp(flash, baseB, 0.2f);
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(COOLING_TENTACLE));
+        VertexConsumer segmentConsumer  = buffer.getBuffer(RenderType.entityTranslucent(COOLING_TENTACLE));
         for (int i = 0; i < segments.length; i++) {
             boolean last = i == segments.length-1;
             Vec3 currentPos = segments[i];
             float size = tendrils.getSizes()[i];
-            renderConnection(origin, currentPos,type,consumer,light,size, stack,partial,1,g,b,last);
+            renderConnection(origin, currentPos,type,segmentConsumer ,light,size, stack,partial,1,g,b,last);
             origin = currentPos;
         }
     }
@@ -204,7 +203,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         }
         stack.popPose();
     }
-    private void renderOffensive(Vec3 from, Vec3 to, T parent,VertexConsumer consumer, int light,float size,TentacleVectorHelper vectorHelper,int i,MultiBufferSource buffer, PoseStack stack, float partial
+    private void renderOffensive(Vec3 from, Vec3 to, T parent, int light,float size,TentacleVectorHelper vectorHelper,int i,MultiBufferSource buffer, PoseStack stack, float partial
             , float r, float g, float b,boolean last) {
         if (from == null || to == null) return;
         Vec3 direction = to.subtract(from);
@@ -225,11 +224,11 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
                 stack.mulPose(Axis.XP.rotationDegrees( 90));
                 stack.translate(0,-length/2,0);
                 stack.scale(size,1,size);
-                entityModel.setupAnim(parent,0,0,ticks,0,0);
-                entityModel.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);
                 if (MatriarchMobPartsMap.RENDERING_PARTS.containsKey(vectorHelper.id())){
                     MatriarchMobPartsMap.RENDERING_PARTS.get(vectorHelper.id()).render(parent,stack,buffer,light,ticks);
                 }
+                VertexConsumer segmentConsumer  = buffer.getBuffer(RenderType.entityCutoutNoCull(MATRIARCH_TIPS));
+                entityModel.renderToBuffer(stack,segmentConsumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);
             }
             stack.popPose();
         }

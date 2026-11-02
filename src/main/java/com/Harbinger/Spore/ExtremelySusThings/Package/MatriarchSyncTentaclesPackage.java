@@ -40,7 +40,6 @@ public record MatriarchSyncTentaclesPackage(
             buffer.writeDouble(vec.x);
             buffer.writeDouble(vec.y);
             buffer.writeDouble(vec.z);
-            buffer.writeInt(helper.slot());
             buffer.writeInt(helper.id());
         }
     }
@@ -60,10 +59,8 @@ public record MatriarchSyncTentaclesPackage(
             double x = buffer.readDouble();
             double y = buffer.readDouble();
             double z = buffer.readDouble();
-            int segSlot = buffer.readInt();
             int effectId = buffer.readInt();
-
-            list.add(new TentacleVectorHelper(new Vec3(x, y, z), segSlot, effectId));
+            list.add(new TentacleVectorHelper(new Vec3(x, y, z), effectId));
         }
 
         return list;

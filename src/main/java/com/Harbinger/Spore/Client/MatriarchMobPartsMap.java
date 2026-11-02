@@ -35,7 +35,7 @@ public class MatriarchMobPartsMap {
                stack.popPose();
            }
        });
-        put(2,new BodyBit(new InfPlayerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/player/inf_player_steve.png.png")));
+        put(2,new BodyBit(new InfPlayerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/player/inf_player_steve.png")));
         put(3,new BodyBit(new InfVillagerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/villager/in_villager.png")));
         put(4,new BodyBit(new InfVillagerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/z_villager/inf_zombie_villager.png")));
         put(5,new BodyBit(new InfVillagerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_wanderer.png")));
@@ -54,9 +54,8 @@ public class MatriarchMobPartsMap {
 
         public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks){
             stack.pushPose();
-            VertexConsumer consumer = buffer.getBuffer(renderType);
             model.setupAnim(living,0,0,ticks,0,0);
-            model.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
+            model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
             stack.popPose();
         }
     }
