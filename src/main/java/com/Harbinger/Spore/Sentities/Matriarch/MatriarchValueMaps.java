@@ -107,7 +107,7 @@ public class MatriarchValueMaps {
                 ThrownPotion thrownpotion = new ThrownPotion(Matriarch.level(), Matriarch);
                 thrownpotion.setItem(PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), potion));
                 thrownpotion.moveTo(vec3);
-                thrownpotion.shoot(d0, d1 + d3 * 0.2D, d2, 0.75F, 8.0F);
+                thrownpotion.shoot(d0, d1 + d3 * 0.1D, d2, 1.5F, 8.0F);
                 Matriarch.level().addFreshEntity(thrownpotion);
             }
         });
@@ -130,7 +130,7 @@ public class MatriarchValueMaps {
                     arrow.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(), 600));
                 }
                 abstractarrow.moveTo(vec3);
-                abstractarrow.shoot(d0, d1 + d3 * 0.2D, d2, 0.75F, 8.0F);
+                abstractarrow.shoot(d0, d1 + d3 * 0.1D, d2, 2, 8.0F);
                 Matriarch.level().playSound((Player)null, vec3.x(), vec3.y(), vec3.z(), SoundEvents.CROSSBOW_SHOOT, Matriarch.getSoundSource(), 1f, 1.0F / (Matriarch.getRandom().nextFloat() * 0.4F + 0.8F));
                 Matriarch.level().addFreshEntity(abstractarrow);
             }
@@ -154,7 +154,7 @@ public class MatriarchValueMaps {
                     arrow.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(), 600,1));
                 }
                 abstractarrow.moveTo(vec3);
-                abstractarrow.shoot(d0, d1 + d3 * 0.2D, d2, 0.75F, 8.0F);
+                abstractarrow.shoot(d0, d1 + d3 * 0.1D, d2, 2F, 8.0F);
                 Matriarch.level().playSound((Player)null, vec3.x(), vec3.y(), vec3.z(), SoundEvents.CROSSBOW_SHOOT, Matriarch.getSoundSource(), 1f, 1.0F / (Matriarch.getRandom().nextFloat() * 0.4F + 0.8F));
                 Matriarch.level().addFreshEntity(abstractarrow);
             }

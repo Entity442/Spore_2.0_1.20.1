@@ -176,9 +176,9 @@ public class MatriarchOffensiveTentacles {
             };
             if (ok) candidates.add(e.getKey());
         }
-        if (index < (entities.size()/2) || index % 2 == 0) return -1;
+        if (index > (entities.size()/2) || index % 2 == 0) return -1;
         if (candidates.isEmpty()) return -1;
-        return Math.random() < 0.5 ? candidates.get(matriarch.getRandom().nextInt(candidates.size())) : -1;
+        return Math.random() < 0.75 ? candidates.get(matriarch.getRandom().nextInt(candidates.size())) : -1;
     }
 
     // ------------------------------------------------------------------
