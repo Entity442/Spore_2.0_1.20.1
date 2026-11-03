@@ -324,7 +324,7 @@ public class MatriarchOffensiveTentacles {
         if (entities.isEmpty()) return;
 
         Level level = matriarch.level();
-        int val = Math.min(entities.size(), 12);
+        int val = entities.size()-2;
 
         for (int i = 1; i < val; i++) {
             int idx = entities.size() - i;
@@ -335,7 +335,7 @@ public class MatriarchOffensiveTentacles {
             if (fx.canShoot()) {
                 fx.rangeAttack(living, matriarch, origin);
             } else {
-                if (matriarch.tickCount % 40 == 0 && Math.random() < 0.25) {
+                if (matriarch.tickCount % 40 == 0 && idx <= 12 && Math.random() < 0.25) {
                     Vec3 dir = living.position().add(0, living.getBbHeight() * 0.5, 0)
                             .subtract(origin).normalize();
                     ThrownTumor tumor = new ThrownTumor(level, matriarch);

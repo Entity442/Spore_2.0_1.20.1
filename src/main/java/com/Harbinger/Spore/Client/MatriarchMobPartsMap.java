@@ -101,7 +101,7 @@ public class MatriarchMobPartsMap {
         put(9,new BodyBit(new InfHazmatMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_hazmat.png")));
         put(10,new BodyBit(new InfHazmatTMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_hazmat.png")));
         put(11,new BodyBit(new InfHazmatCMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inebriater.png")));
-        put(12,new BodyBit(new InfBairnMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/bairn/bairn_human.png.png")));
+        put(12,new BodyBit(new InfBairnMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/bairn/bairn_human.png")));
         put(13,new BodyBit(new InfDrownMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_drowned.png")));
     }};
 
