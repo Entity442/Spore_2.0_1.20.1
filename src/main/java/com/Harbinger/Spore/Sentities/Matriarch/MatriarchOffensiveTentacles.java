@@ -176,11 +176,14 @@ public class MatriarchOffensiveTentacles {
             };
             if (ok) candidates.add(e.getKey());
         }
-        if (index > (entities.size()/2) || index % 2 == 0) return -1;
+        if (index % 2 == 0) return -1;
         if (candidates.isEmpty()) return -1;
-        return Math.random() < 0.75 ? candidates.get(matriarch.getRandom().nextInt(candidates.size())) : -1;
+        return Math.random() < getChance(index) ? candidates.get(matriarch.getRandom().nextInt(candidates.size())) : -1;
     }
-
+    public float getChance(int index) {
+        float progress = (float) index / Math.max(1, entities.size() - 1);
+        return Mth.lerp(progress, 0.1f, 0.75f);
+    }
     // ------------------------------------------------------------------
     // Attack lifecycle
     // ------------------------------------------------------------------
