@@ -1,0 +1,106 @@
+package com.Harbinger.Spore.Client.Models.MatriarchBits.MobBits;// Made with Blockbench 5.2.2
+// Exported for Minecraft version 1.17 or later with Mojang mappings
+// Paste this class into your mod and generate all required imports
+import com.Harbinger.Spore.Client.Models.TentacledModel;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.geom.builders.*;
+
+public class InfBairnMTPart<T extends LivingEntity> extends EntityModel<T> implements TentacledModel {
+	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
+	private final ModelPart segment;
+	private final ModelPart Torso;
+	private final ModelPart ActualTorso;
+	private final ModelPart Head;
+	private final ModelPart Jaw;
+	private final ModelPart Arms;
+	private final ModelPart LeftArm;
+	private final ModelPart LeftArmLower;
+	private final ModelPart RightArm;
+	private final ModelPart RightArmLower;
+
+	public InfBairnMTPart() {
+		ModelPart root = createBodyLayer().bakeRoot();
+		this.segment = root.getChild("segment");
+		this.Torso = this.segment.getChild("Torso");
+		this.ActualTorso = this.Torso.getChild("ActualTorso");
+		this.Head = this.Torso.getChild("Head");
+		this.Jaw = this.Head.getChild("Jaw");
+		this.Arms = this.Torso.getChild("Arms");
+		this.LeftArm = this.Arms.getChild("LeftArm");
+		this.LeftArmLower = this.LeftArm.getChild("LeftArmLower");
+		this.RightArm = this.Arms.getChild("RightArm");
+		this.RightArmLower = this.RightArm.getChild("RightArmLower");
+	}
+
+	public static LayerDefinition createBodyLayer() {
+		MeshDefinition meshdefinition = new MeshDefinition();
+		PartDefinition partdefinition = meshdefinition.getRoot();
+
+		PartDefinition segment = partdefinition.addOrReplaceChild("segment", CubeListBuilder.create(), PartPose.offset(0.0F, 16.0F, 0.0F));
+
+		PartDefinition Torso = segment.addOrReplaceChild("Torso", CubeListBuilder.create(), PartPose.offsetAndRotation(-3.0F, 0.0F, -0.8F, -0.829F, 0.0F, -1.5272F));
+
+		PartDefinition ActualTorso = Torso.addOrReplaceChild("ActualTorso", CubeListBuilder.create(), PartPose.offset(0.0F, 4.0F, -3.2F));
+
+		PartDefinition TorsoClothes_r1 = ActualTorso.addOrReplaceChild("TorsoClothes_r1", CubeListBuilder.create().texOffs(0, 52).addBox(-3.0F, -4.0F, -2.0F, 6.0F, 8.0F, 4.0F, new CubeDeformation(0.2F))
+		.texOffs(0, 11).addBox(-3.0F, -4.0F, -2.0F, 6.0F, 8.0F, 4.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(0.0F, -7.9F, 0.5F, 0.7854F, 0.0F, 0.0F));
+
+		PartDefinition Head = Torso.addOrReplaceChild("Head", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -7.0F, -3.8F, 0.1571F, 0.0F, 0.0F));
+
+		PartDefinition Teeth_r1 = Head.addOrReplaceChild("Teeth_r1", CubeListBuilder.create().texOffs(40, 57).addBox(-3.0F, 0.7F, -3.0F, 6.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+		.texOffs(0, 0).addBox(-3.0F, -4.3F, -3.0F, 6.0F, 5.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -1.9557F, -2.1202F, -0.3142F, 0.0F, 0.0F));
+
+		PartDefinition BackJaw_r1 = Head.addOrReplaceChild("BackJaw_r1", CubeListBuilder.create().texOffs(36, 0).addBox(-2.0F, -0.3F, 1.0F, 5.0F, 2.0F, 2.0F, new CubeDeformation(-0.1F)), PartPose.offsetAndRotation(-0.5F, -2.1557F, -2.1202F, -0.3142F, 0.0F, 0.0F));
+
+		PartDefinition Jaw = Head.addOrReplaceChild("Jaw", CubeListBuilder.create(), PartPose.offset(0.0F, -0.0557F, -0.7202F));
+
+		PartDefinition BottomJaw_r1 = Jaw.addOrReplaceChild("BottomJaw_r1", CubeListBuilder.create().texOffs(20, 11).addBox(-3.0F, -0.5703F, -4.705F, 6.0F, 1.0F, 5.0F, new CubeDeformation(-0.2F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.0175F, 0.0F, 0.0F));
+
+		PartDefinition Arms = Torso.addOrReplaceChild("Arms", CubeListBuilder.create(), PartPose.offset(0.0F, 4.0F, -3.2F));
+
+		PartDefinition LeftArm = Arms.addOrReplaceChild("LeftArm", CubeListBuilder.create(), PartPose.offsetAndRotation(3.2F, -10.45F, -1.4F, -2.1817F, 0.0F, 0.0F));
+
+		PartDefinition LeftArmTop_r1 = LeftArm.addOrReplaceChild("LeftArmTop_r1", CubeListBuilder.create().texOffs(20, 17).addBox(-0.1F, -1.2564F, -1.5987F, 3.0F, 6.0F, 3.0F, new CubeDeformation(-0.1F)), PartPose.offsetAndRotation(-0.2F, 0.85F, 0.0F, -0.1745F, 0.0F, 0.0F));
+
+		PartDefinition LeftArmLower = LeftArm.addOrReplaceChild("LeftArmLower", CubeListBuilder.create(), PartPose.offset(1.2F, 5.2855F, -1.0389F));
+
+		PartDefinition LeftClaw3_r1 = LeftArmLower.addOrReplaceChild("LeftClaw3_r1", CubeListBuilder.create().texOffs(6, 40).addBox(-1.0F, -2.0F, -2.0F, 0.0F, 2.0F, 3.0F, new CubeDeformation(0.0F))
+		.texOffs(20, 41).addBox(1.0F, -2.0F, -2.0F, 0.0F, 2.0F, 3.0F, new CubeDeformation(0.0F))
+		.texOffs(0, 40).addBox(0.0F, -2.0F, -2.0F, 0.0F, 2.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 5.4645F, -1.5611F, 0.0873F, 0.0F, 0.0F));
+
+		PartDefinition LeftArmBottom_r1 = LeftArmLower.addOrReplaceChild("LeftArmBottom_r1", CubeListBuilder.create().texOffs(24, 0).addBox(-1.5F, -0.4692F, -1.4297F, 3.0F, 6.0F, 3.0F, new CubeDeformation(-0.2F)), PartPose.offsetAndRotation(0.0F, -0.0355F, 0.0389F, 0.1309F, 0.0F, 0.0F));
+
+		PartDefinition RightArm = Arms.addOrReplaceChild("RightArm", CubeListBuilder.create(), PartPose.offsetAndRotation(-3.2F, -10.45F, -1.4F, -2.5744F, 0.0F, 0.0F));
+
+		PartDefinition RightArmTop_r1 = RightArm.addOrReplaceChild("RightArmTop_r1", CubeListBuilder.create().texOffs(0, 23).addBox(-2.8F, -1.1753F, -1.4829F, 3.0F, 6.0F, 3.0F, new CubeDeformation(-0.1F)), PartPose.offsetAndRotation(0.1F, 0.75F, -0.1F, -0.1745F, 0.0F, 0.0F));
+
+		PartDefinition RightArmLower = RightArm.addOrReplaceChild("RightArmLower", CubeListBuilder.create(), PartPose.offset(-1.2F, 5.2855F, -1.0389F));
+
+		PartDefinition RightClaw3_r1 = RightArmLower.addOrReplaceChild("RightClaw3_r1", CubeListBuilder.create().texOffs(36, 37).addBox(-1.0F, -2.0F, -2.0F, 0.0F, 2.0F, 3.0F, new CubeDeformation(0.0F))
+		.texOffs(36, 32).addBox(-3.0F, -2.0F, -2.0F, 0.0F, 2.0F, 3.0F, new CubeDeformation(0.0F))
+		.texOffs(36, 4).addBox(-2.0F, -2.0F, -2.0F, 0.0F, 2.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.0F, 5.4645F, -1.5611F, 0.0873F, 0.0F, 0.0F));
+
+		PartDefinition RightArmBottom_r1 = RightArmLower.addOrReplaceChild("RightArmBottom_r1", CubeListBuilder.create().texOffs(12, 26).addBox(-1.5F, -0.3831F, -1.5419F, 3.0F, 6.0F, 3.0F, new CubeDeformation(-0.2F)), PartPose.offsetAndRotation(0.0F, -0.1355F, 0.1389F, 0.1309F, 0.0F, 0.0F));
+
+		return LayerDefinition.create(meshdefinition, 64, 64);
+	}
+
+	@Override
+	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+		animateTentacleX(Jaw,Mth.sin(ageInTicks/6)/4);
+		animateTentacleX(RightArm,Mth.cos(ageInTicks/2)/3);
+		animateTentacleX(LeftArm,Mth.sin(ageInTicks/3)/2);
+	}
+
+	@Override
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+		segment.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	}
+}

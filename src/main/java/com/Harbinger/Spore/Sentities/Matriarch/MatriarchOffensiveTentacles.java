@@ -65,7 +65,6 @@ public class MatriarchOffensiveTentacles {
     private static final float REBUILD_LERP = 0.30f;
     private static final float SEGMENT_LENGTH = 1.0f;
 
-    private List<TentacleVectorHelper> cachedHelpers = null;
 
     private enum TIP_MODE {
         IDLE, WINDUP, STRIKE, RECOVER
@@ -91,21 +90,7 @@ public class MatriarchOffensiveTentacles {
         return Collections.unmodifiableMap(segmentEffectIds);
     }
 
-    public List<TentacleVectorHelper> getEntityHelpers() {
-        if (cachedHelpers == null || cachedHelpers.size() != entities.size()) {
-            cachedHelpers = new ArrayList<>(entities.size());
-            for (int i = 0; i < entities.size(); i++) {
-                int id = segmentEffectIds.getOrDefault(i, -1);
-                cachedHelpers.add(new TentacleVectorHelper(entities.get(i), id));
-            }
-        } else {
-            for (int i = 0; i < entities.size(); i++) {
-                int id = segmentEffectIds.getOrDefault(i, -1);
-                cachedHelpers.set(i, new TentacleVectorHelper(entities.get(i), id));
-            }
-        }
-        return cachedHelpers;
-    }
+
 
     public boolean isAvailable() {
         return attackType == null && attackDelay <= 0;
@@ -124,23 +109,12 @@ public class MatriarchOffensiveTentacles {
         return matriarch.position().add(applyYaw(bodyOffset));
     }
 
-    // ------------------------------------------------------------------
-    // FAILSAFE: activeEffectId helpers
-    // ------------------------------------------------------------------
-
-    /** Safe accessor that clamps or falls back to a default effect id. */
-    private int safeActiveEffectId(int index) {
-        if (activeEffectId.isEmpty()) return -1;
-        if (index < 0) index = 0;
-        if (index >= activeEffectId.size()) index = activeEffectId.size() - 1;
-        return activeEffectId.get(index);
-    }
 
     /** Picks an effect id for a target segment count, growing the list if needed. */
     private int effectIdForSegment(int segmentIndex, int totalSegments) {
         // Fill with a fallback if the list is somehow empty so we never OOB.
         if (activeEffectId.isEmpty()) {
-            int id = pickEffectFor(attackType != null ? attackType : ATTACK_TYPE.STAND);
+            int id = pickEffectFor(attackType != null ? attackType : ATTACK_TYPE.STAND,segmentIndex);
             activeEffectId.add(id);
         }
         // Map a segment index in [0, totalSegments) to an index in activeEffectId.
@@ -155,20 +129,6 @@ public class MatriarchOffensiveTentacles {
         return activeEffectId.get(src);
     }
 
-    /** Ensures activeEffectId is sized to match the current chain, without losing ids. */
-    private void ensureActiveEffectIdSize(int desired) {
-        if (desired <= 0) return;
-        if (activeEffectId.isEmpty()) {
-            int fallback = pickEffectFor(attackType != null ? attackType : ATTACK_TYPE.STAND);
-            activeEffectId.add(fallback);
-        }
-        while (activeEffectId.size() < desired) {
-            activeEffectId.add(activeEffectId.get(activeEffectId.size() - 1));
-        }
-        while (activeEffectId.size() > desired) {
-            activeEffectId.remove(activeEffectId.size() - 1);
-        }
-    }
 
     // ------------------------------------------------------------------
     // Effect assignment
@@ -177,11 +137,9 @@ public class MatriarchOffensiveTentacles {
         segmentEffectIds.clear();
         for (int i = 0; i < entities.size(); i++)
             segmentEffectIds.put(i, id);
-        // FAILSAFE: keep activeEffectId in sync so later remaps have a source.
         activeEffectId.clear();
         for (int i = 0; i < Math.max(1, entities.size()); i++)
             activeEffectId.add(id);
-        cachedHelpers = null;
     }
 
     public void applyEffectIdToAllSegments(List<Integer> ids) {
@@ -198,7 +156,6 @@ public class MatriarchOffensiveTentacles {
         }
         activeEffectId.clear();
         activeEffectId.addAll(ids);
-        cachedHelpers = null;
     }
 
     public MatriarchValueMaps.AbsorbedMobEffects getEffectForSegment(int segmentIndex) {
@@ -207,19 +164,21 @@ public class MatriarchOffensiveTentacles {
         return MatriarchValueMaps.MOBS_MAP.get(id);
     }
 
-    private int pickEffectFor(ATTACK_TYPE type) {
+    private int pickEffectFor(ATTACK_TYPE type,int index) {
         List<Integer> candidates = new ArrayList<>();
         for (Map.Entry<Integer, MatriarchValueMaps.AbsorbedMobEffects> e
                 : MatriarchValueMaps.MOBS_MAP.entrySet()) {
             MatriarchValueMaps.AbsorbedMobEffects fx = e.getValue();
             boolean ok = switch (type) {
                 case RANGED -> fx.hasTheCapacityForRangedAttacks();
-                case SWIPE, CRASH, GRAB, STAND -> true;
+                case SWIPE, CRASH -> !fx.hasTheCapacityForRangedAttacks();
+                default -> false;
             };
             if (ok) candidates.add(e.getKey());
         }
+        if (index < (entities.size()/2) || index % 2 == 0) return -1;
         if (candidates.isEmpty()) return -1;
-        return candidates.get(matriarch.getRandom().nextInt(candidates.size()));
+        return Math.random() < 0.5 ? candidates.get(matriarch.getRandom().nextInt(candidates.size())) : -1;
     }
 
     // ------------------------------------------------------------------
@@ -239,10 +198,9 @@ public class MatriarchOffensiveTentacles {
         this.attackDelay  = 0;
         this.attackImpactFired = false;
 
-        // FAILSAFE: clear before seeding so repeated calls can't append.
         this.activeEffectId.clear();
         for (int i = 1; i < entities.size(); i++) {
-            int primary =Math.random() < 0.75f ? pickEffectFor(type) : -1;
+            int primary = pickEffectFor(type,i);
             this.activeEffectId.add(primary);
         }
         applyEffectIdToAllSegments(this.activeEffectId);
@@ -411,7 +369,7 @@ public class MatriarchOffensiveTentacles {
     private void applySegmentImpacts() {
         if (matriarch.level().isClientSide) return;
         if (attackType == null || tipMode != TIP_MODE.STRIKE) return;
-        if (attackType == ATTACK_TYPE.RANGED || attackType == ATTACK_TYPE.STAND) return;
+        if (attackType == ATTACK_TYPE.RANGED || attackType == ATTACK_TYPE.STAND|| attackType == ATTACK_TYPE.GRAB) return;
 
         float baseDamage = (float) (MatriarchConfig.SERVER.matriarch_melee_damage.get()
                 * SConfig.SERVER.global_damage.get());
@@ -527,10 +485,8 @@ public class MatriarchOffensiveTentacles {
             for (int i = 0; i < desiredSegments; i++) {
                 double t = (double) i / (desiredSegments - 1);
                 entities.add(smoothedBasePos.lerp(smoothedTipPos, t));
-                // FAILSAFE: was activeEffectId.get(desiredSegments) — always OOB.
                 segmentEffectIds.put(i, effectIdForSegment(i, desiredSegments));
             }
-            cachedHelpers = null;
             return;
         }
 
@@ -552,7 +508,6 @@ public class MatriarchOffensiveTentacles {
 
             segmentEffectIds.clear();
             segmentEffectIds.putAll(remapped);
-            cachedHelpers = null;
         }
 
         segmentEffectIds.keySet().removeIf(k -> k < 0 || k >= entities.size());
@@ -560,8 +515,7 @@ public class MatriarchOffensiveTentacles {
 
     private Map<Integer, Integer> remapSegmentEffectIds(int oldCount, int newCount) {
         Map<Integer, Integer> out = new HashMap<>();
-        // FAILSAFE: guarantee a non-empty source list before remapping.
-        ensureActiveEffectIdSize(Math.max(1, Math.min(oldCount, newCount)));
+
         if (oldCount <= 0) {
             for (int k = 0; k < newCount; k++) {
                 out.put(k, effectIdForSegment(k, newCount));
@@ -609,9 +563,6 @@ public class MatriarchOffensiveTentacles {
         return out;
     }
 
-    // ------------------------------------------------------------------
-    // Idle sway
-    // ------------------------------------------------------------------
     protected void applyIdleMovement() {
         idleTime += idleSpeed;
         if (entities.size() < 3) return;
@@ -637,17 +588,12 @@ public class MatriarchOffensiveTentacles {
 
             entities.set(i, point.add(side.scale(sway)).add(up.scale(secondary)));
         }
-        cachedHelpers = null;
     }
 
     protected void moveSegmentTowards(int index, Vec3 target) {
         entities.set(index, target);
-        cachedHelpers = null;
     }
 
-    // ------------------------------------------------------------------
-    // Main IK tick
-    // ------------------------------------------------------------------
     public void applyIK() {
         tickAttack();
 
@@ -688,8 +634,6 @@ public class MatriarchOffensiveTentacles {
             moveSegmentTowards(i, prevPos.add(dir));
         }
 
-        cachedHelpers = null;
-
         updateSegmentHitboxes();
         applySegmentImpacts();
         syncTentacles();
@@ -701,8 +645,10 @@ public class MatriarchOffensiveTentacles {
 
         List<ServerPlayer> players = serverLevel.players();
         if (players.isEmpty()) return;
-
-        List<TentacleVectorHelper> helpers = getEntityHelpers();
+        List<TentacleVectorHelper> helpers = new ArrayList<>();
+        for (int i = 0;i<entities.size();i++){
+            helpers.add(new TentacleVectorHelper(entities.get(i),segmentEffectIds.getOrDefault(i, -1)));
+        }
         for (ServerPlayer player : players) {
             if (player.position().distanceTo(matriarch.position()) < 1024) {
                 SporePacketHandler.sendToClient(

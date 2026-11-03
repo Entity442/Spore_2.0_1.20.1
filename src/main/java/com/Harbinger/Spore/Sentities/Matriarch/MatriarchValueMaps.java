@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -113,7 +114,7 @@ public class MatriarchValueMaps {
         put(7,new AbsorbedMobEffects(true,false,60,0){
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
-                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.inf_witch_melee_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.inf_pil_damage.get() * SConfig.SERVER.global_damage.get() + amount));
             }
 
             @Override
@@ -137,7 +138,7 @@ public class MatriarchValueMaps {
         put(8,new AbsorbedMobEffects(true,false,60,0){
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
-                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.inf_witch_melee_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.inf_pil_damage.get() * SConfig.SERVER.global_damage.get() + amount));
             }
 
             @Override
@@ -167,7 +168,7 @@ public class MatriarchValueMaps {
         put(10,new AbsorbedMobEffects(false,false,0,0){
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
-                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.inf_hazmat_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                Matriarch.level().explode(Matriarch,victim.getX(),victim.getY(),victim.getZ(),SConfig.SERVER.gastank_explosion.get(), Level.ExplosionInteraction.NONE);
             }
         });
         put(11,new AbsorbedMobEffects(false,false,0,0){

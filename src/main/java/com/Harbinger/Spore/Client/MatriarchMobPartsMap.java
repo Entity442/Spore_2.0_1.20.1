@@ -36,7 +36,7 @@ public class MatriarchMobPartsMap {
                stack.scale(1.2f,1.2f,1.2f);
                VertexConsumer consumer = buffer.getBuffer(renderType);
                model.setupAnim(living,0,0,ticks,0,0);
-               model.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
+               model.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);
                stack.popPose();
            }
        });
@@ -55,14 +55,54 @@ public class MatriarchMobPartsMap {
                     for(ModelPart part : mt.getModelList()){
                         part.translateAndRotate(stack);
                     }
-                    stack.mulPose(Axis.XP.rotationDegrees(-90.0F));
                     stack.mulPose(Axis.YP.rotationDegrees(180.0F));
-                    stack.translate(-0.45,-0.1,0.1);
+                    stack.translate(0.15,0.35,-0.15);
                     itemInHandRenderer.renderItem(living,Potion, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
                 }
                 stack.popPose();
             }
         });
+        put(7,new BodyBit(new InfPillagerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_pillager.png")){
+            private final ItemStack BOW = new ItemStack(Items.CROSSBOW);
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                if (model instanceof ItemUsageMT mt){
+                    for(ModelPart part : mt.getModelList()){
+                        part.translateAndRotate(stack);
+                    }
+                    stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                    stack.translate(0.15,0.35,-0.15);
+                    itemInHandRenderer.renderItem(living,BOW, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
+                }
+                stack.popPose();
+            }
+        });
+        put(8,new BodyBit(new InfPillagerCMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_pillager_captain.png")){
+            private final ItemStack BOW = new ItemStack(Items.CROSSBOW);
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                if (model instanceof ItemUsageMT mt){
+                    for(ModelPart part : mt.getModelList()){
+                        part.translateAndRotate(stack);
+                    }
+                    stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                    stack.translate(0.15,0.35,-0.15);
+                    itemInHandRenderer.renderItem(living,BOW, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
+                }
+                stack.popPose();
+            }
+        });
+        put(9,new BodyBit(new InfHazmatMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_hazmat.png")));
+        put(10,new BodyBit(new InfHazmatTMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_hazmat.png")));
+        put(11,new BodyBit(new InfHazmatCMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inebriater.png")));
+        put(12,new BodyBit(new InfBairnMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/bairn/bairn_human.png.png")));
+        put(13,new BodyBit(new InfDrownMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_drowned.png")));
     }};
 
 
@@ -70,6 +110,10 @@ public class MatriarchMobPartsMap {
     public static class BodyBit{
         protected final EntityModel<LivingEntity> model;
         protected final RenderType renderType;
+        protected static final int TINT = -10092442;
+        protected static final float r = (float) (TINT >> 16 & 255) / 255.0F;
+        protected static final float g = (float) (TINT >> 8 & 255) / 255.0F;
+        protected static final float b = (float) (TINT & 255) / 255.0F;
         public BodyBit(EntityModel<LivingEntity> model, ResourceLocation textureLocation) {
             this.model = model;
             this.renderType = RenderType.entityCutout(textureLocation);
@@ -78,7 +122,7 @@ public class MatriarchMobPartsMap {
         public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer){
             stack.pushPose();
             model.setupAnim(living,0,0,ticks,0,0);
-            model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
+            model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, r,g,b,1);
             stack.popPose();
         }
     }

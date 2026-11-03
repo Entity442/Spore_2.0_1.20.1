@@ -227,11 +227,12 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
                 stack.mulPose(Axis.XP.rotationDegrees( 90));
                 stack.translate(0,-length/2,0);
                 stack.scale(size,1,size);
-                if (MatriarchMobPartsMap.RENDERING_PARTS.containsKey(vectorHelper.id())){
-                    MatriarchMobPartsMap.RENDERING_PARTS.get(vectorHelper.id()).render(parent,stack,buffer,light,ticks,itemInHandRenderer);
-                }
                 VertexConsumer segmentConsumer  = buffer.getBuffer(RenderType.entityCutoutNoCull(MATRIARCH_TIPS));
                 entityModel.renderToBuffer(stack,segmentConsumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);
+                if (MatriarchMobPartsMap.RENDERING_PARTS.containsKey(vectorHelper.id())){
+                    stack.scale(1,size,1);
+                    MatriarchMobPartsMap.RENDERING_PARTS.get(vectorHelper.id()).render(parent,stack,buffer,light,ticks,itemInHandRenderer);
+                }
             }
             stack.popPose();
         }
