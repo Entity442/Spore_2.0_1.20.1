@@ -121,8 +121,8 @@ public class MatriarchMobPartsMap {
                 stack.popPose();
             }
         });
-        ////Need to find the exploding busser Model for 23
-        put(24,new BodyBit(new ToxicBusserMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/toxic_busser.png")));
+        put(23,new BodyBit(new ToxicBusserMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/toxic_busser.png")));
+        put(24,new BodyBit(new BusserBomberMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/busserbomber.png")));
         put(25,new BodyBit(new TransportBusserTMPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/transported_bussy.png")));
     }};
 
