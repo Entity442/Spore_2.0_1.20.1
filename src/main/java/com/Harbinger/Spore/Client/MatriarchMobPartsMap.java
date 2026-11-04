@@ -103,6 +103,27 @@ public class MatriarchMobPartsMap {
         put(11,new BodyBit(new InfHazmatCMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inebriater.png")));
         put(12,new BodyBit(new InfBairnMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/bairn/bairn_human.png")));
         put(13,new BodyBit(new InfDrownMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_drowned.png")));
+        put(14,new BodyBit(new KnightMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/knight.png")));
+        put(15,new BodyBit(new BraiomilMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/baio.png")));
+        put(16,new BodyBit(new GrieferMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/griefer.png")));
+        put(17,new BodyBit(new GrieferMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/griefer_toxic.png")));
+        put(18,new BodyBit(new GrieferMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/griefer_radioactive.png")));
+        put(19,new BodyBit(new GrieferMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/griefer_bile.png")));
+        put(20,new BodyBit(new GrieferMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/griefer_napalm.png")));
+        put(21,new BodyBit(new BusserMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/busser.png")));
+        put(22,new BodyBit(new BusserMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/busser_aggressive.png")){
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                stack.pushPose();
+                stack.scale(1.2f,1.2f,1.2f);
+                model.setupAnim(living,0,0,ticks,0,0);
+                model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, r,g,b,1);
+                stack.popPose();
+            }
+        });
+        ////Need to find the exploding busser Model for 23
+        put(24,new BodyBit(new ToxicBusserMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/toxic_busser.png")));
+        put(25,new BodyBit(new TransportBusserTMPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/transported_bussy.png")));
     }};
 
 

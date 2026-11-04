@@ -5,6 +5,7 @@ import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Calamities.Verfalldrachen;
@@ -42,7 +43,7 @@ import org.joml.Vector3f;
 
 import java.util.*;
 
-public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
+public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, ArmorPersentageBypass {
     private static final double GRAB_RANGE    = 64.0;
     private static final double RANGED_RANGE  = 48.0;
     private static final double CRASH_RANGE   = 32.0;
@@ -658,5 +659,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob {
     @Override
     public int chunkLifeTicks() {
         return 20 * 60 * 10;
+    }
+
+    @Override
+    public float amountOfDamage(float value) {
+        return (float) (MatriarchConfig.SERVER.matriarch_melee_damage.get() * SConfig.SERVER.global_damage.get() * 0.2f);
     }
 }

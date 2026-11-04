@@ -375,6 +375,8 @@
   "item.spore.charger_spawnegg": "Charger",
   "item.spore.berserker_spawnegg": "Berserker",
 
+  "item.spore.matriarch_spawnegg": "Matriarch",
+
   "entity.spore.knight": "Knight",
   "entity.spore.griefer": "Griefer",
   "entity.spore.inf_human": "Infected Human",
@@ -469,6 +471,8 @@
   "entity.spore.echo": "Echo",
   "entity.spore.berserker": "Berserker",
 
+  "entity.spore.matriarch": "Matriarch",
+
   "spore.entity.variant.kidnapper" : "Kidnapper Mutation",
   "spore.entity.variant.kamikaze": "Kamikaze Mutation",
   "spore.entity.variant.noxious": "Noxious Mutation",
@@ -523,6 +527,8 @@
   "spore.entity.variant.chainer" : "Chainer Mutation",
   "spore.entity.variant.magneto" : "Magnetic Mutation",
 
+
+  "spore.scanner.danger.matriarch" : "God Help us....",
   "spore.scanner.danger.calamity" : "RUN",
   "spore.scanner.danger.hyper" : "Very High",
   "spore.scanner.danger.evolved" : "Medium-High",
@@ -648,6 +654,7 @@
   "spore.name.hyper": "Hyper Evolved",
   "spore.name.organoid": "Organoid",
   "spore.name.calamity": "Calamity",
+  "spore.name.divinity": "Divinity",
   "spore.name.experiment": "Experiment",
   "spore.name.unknown": "Abnormal",
   "spore.name.reagent_type1": "Any type",

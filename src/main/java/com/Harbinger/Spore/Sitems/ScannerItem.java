@@ -6,6 +6,7 @@ import com.Harbinger.Spore.ExtremelySusThings.Package.AdvancementGivingPackage;
 import com.Harbinger.Spore.ExtremelySusThings.SporePacketHandler;
 import com.Harbinger.Spore.Sentities.BaseEntities.*;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Scamper;
+import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.Harbinger.Spore.Sentities.Utility.Illusion;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -125,6 +126,9 @@ public class ScannerItem extends BaseItem2 {
     }
 
     public String showThreatLevel(LivingEntity living) {
+        if (living instanceof Matriarch) {
+            return "spore.scanner.danger.matriarch";
+        }
         if (living instanceof Calamity) {
             return "spore.scanner.danger.calamity";
         }

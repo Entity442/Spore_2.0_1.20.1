@@ -269,8 +269,18 @@ public class MatriarchOffensiveTentacles {
 
             if (attackType == ATTACK_TYPE.RANGED && lockedTarget != null) {
                 commitRangedAttack(lockedTarget);
+                return;
             }
+            for (int i = 1;i<entities.size();i++){
+                int idx = entities.size() - i;
+                MatriarchValueMaps.AbsorbedMobEffects fx = getEffectForSegment(idx);
+                if (fx == null || !fx.hasTheCapacityForAOEAttacks()) continue;
 
+                Vec3 origin = entities.get(idx);
+                if (fx.canCast(matriarch.level(),origin)) {
+                    fx.castAttack(matriarch, origin);
+                }
+            }
             if (attackType == ATTACK_TYPE.GRAB
                     && lockedTarget != null && lockedTarget.isAlive()
                     && !entities.isEmpty()
