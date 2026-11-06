@@ -114,9 +114,6 @@ public class MatriarchOffensiveTentacles {
     }
 
     private int pickEffectFor(ATTACK_TYPE type, int authoredIndex) {
-        if (authoredIndex % 2 == 0){
-            return -1;
-        }
         List<Integer> candidates = new ArrayList<>();
         for (Map.Entry<Integer, MatriarchValueMaps.AbsorbedMobEffects> e
                 : MatriarchValueMaps.MOBS_MAP.entrySet()) {
