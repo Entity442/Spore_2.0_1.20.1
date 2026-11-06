@@ -24,7 +24,7 @@ public class SegmentTip<T extends LivingEntity> extends EntityModel<T> {
 
 		PartDefinition segment = partdefinition.addOrReplaceChild("segment", CubeListBuilder.create().texOffs(0, 0).addBox(-5.0F, -8.0F, -5.0F, 10.0F, 16.0F, 10.0F, new CubeDeformation(0.0F))
 				.texOffs(44, -1).addBox(0.0F, -8.0F, 5.0F, 0.0F, 8.0F, 2.0F, new CubeDeformation(0.0F))
-				.texOffs(40, -1).addBox(0.0F, -8.0F, -7.0F, 0.0F, 8.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 16.0F, 0.0F));
+				.texOffs(40, -1).addBox(0.0F, -8.0F, -7.0F, 0.0F, 8.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 16.0F, 0.0F, 3.1416F, 0.0F, 0.0F));
 
 		PartDefinition cube_r1 = segment.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(11, 42).addBox(-7.0F, -9.0F, 0.0F, 14.0F, 22.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, 0.0F, 1.3963F, 0.0F));
 

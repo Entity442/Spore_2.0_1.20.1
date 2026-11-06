@@ -124,6 +124,12 @@ public class MatriarchMobPartsMap {
         put(23,new BodyBit(new ToxicBusserMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/toxic_busser.png")));
         put(24,new BodyBit(new BusserBomberMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/busserbomber.png")));
         put(25,new BodyBit(new TransportBusserTMPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/transported_bussy.png")));
+        put(26,new BodyBit(new LeaperMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/leaper.png")));
+        put(27,new BodyBit(new SpitterMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/spitter.png")));
+        put(28,new BodyBit(new SpitterMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/exploding_spitter.png")));
+        put(29,new BodyBit(new SpitterMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/spitter_bile.png")));
+        put(30,new BodyBit(new SpitterDMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/spitter_dual.png")));
+        put(31,new BodyBit(new SpitterSMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/sniper_spitter.png")));
     }};
 
 

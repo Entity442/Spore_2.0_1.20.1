@@ -1,11 +1,8 @@
 package com.Harbinger.Spore.Sentities.Matriarch;
 
-import com.Harbinger.Spore.Core.SConfig;
-import com.Harbinger.Spore.Core.Sblocks;
-import com.Harbinger.Spore.Core.Seffects;
+import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
-import com.Harbinger.Spore.Sentities.Projectile.StingerProjectile;
-import com.Harbinger.Spore.Sentities.Projectile.ThrownBlockProjectile;
+import com.Harbinger.Spore.Sentities.Projectile.*;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -61,6 +58,12 @@ public class MatriarchValueMaps {
         put("spore:busser|2",23);
         put("spore:busser|3",24);
         put("spore:busser|4",25);
+        put("spore:leaper|-1",26);
+        put("spore:spitter|0",27);
+        put("spore:spitter|1",28);
+        put("spore:spitter|2",29);
+        put("spore:spitter|3",30);
+        put("spore:spitter|4",31);
     }};
 
 
@@ -350,6 +353,86 @@ public class MatriarchValueMaps {
                 double dz = victim.getZ() - vec3.z;
                 thrownBlockProjectile.shoot(dx, dy - thrownBlockProjectile.getY() + Math.hypot(dx, dz) * 0.05F, dz, 2f, 12.0F);
                 Matriarch.level().addFreshEntity(thrownBlockProjectile);
+            }
+        });
+        put(26,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.leap_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(27,new AbsorbedMobEffects(true,false,40,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                float dmg = (float) (SConfig.SERVER.spit_damage_l.get() * SConfig.SERVER.global_damage.get());
+                AcidBall entityarrow = new AcidBall(Sentities.ACID_BALL.get(), Matriarch, Matriarch.level());
+                double dx = victim.getX() - vec3.x();
+                double dy = victim.getY() - vec3.y();
+                double dz = victim.getZ() - vec3.z();
+                entityarrow.shoot(dx, dy, dz, 1f * 2, 12.0F);
+                entityarrow.setBaseDamage(dmg);
+                entityarrow.setKnockback(1);
+                Matriarch.level().addFreshEntity(entityarrow);
+                Matriarch.playSound(Ssounds.SPITTER_SPIT.get());
+            }
+        });
+        put(28,new AbsorbedMobEffects(true,false,60,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                double dx = victim.getX() - vec3.x();
+                double dy = victim.getY() - vec3.y();
+                double dz = victim.getZ() - vec3.z();
+                ThrownTumor tumor = new ThrownTumor(Matriarch.level(), Matriarch);
+                tumor.setMobEffect(Seffects.CORROSION.get());
+                tumor.setExplode(Level.ExplosionInteraction.NONE);
+                tumor.moveTo(vec3);
+                tumor.shoot(dx, dy, dz, 2f, 12.0F);
+                Matriarch.level().addFreshEntity(tumor);
+            }
+        });
+        put(29,new AbsorbedMobEffects(true,false,50,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                double dx = victim.getX() - vec3.x();
+                double dy = victim.getY() - vec3.y();
+                double dz = victim.getZ() - vec3.z();
+                BileProjectile bile = new BileProjectile(Matriarch.level(), Matriarch, Utilities.TARGET_SELECTOR_PREDICATE);
+                bile.setDamage((float) (SConfig.SERVER.spit_damage_l.get() * SConfig.SERVER.global_damage.get()));
+                bile.moveTo(vec3);
+                bile.shoot(dx, dy, dz, 2f, 12.0F);
+                Matriarch.level().addFreshEntity(bile);
+            }
+        });
+        put(30,new AbsorbedMobEffects(true,false,40,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                float dmg = (float) (SConfig.SERVER.spit_damage_l.get() * SConfig.SERVER.global_damage.get());
+                for (int e = 0;e<2;e++){
+                    AcidBall entityarrow = new AcidBall(Sentities.ACID_BALL.get(), Matriarch, Matriarch.level());
+                    double dx = victim.getX() - vec3.x();
+                    double dy = victim.getY() - vec3.y();
+                    double dz = victim.getZ() - vec3.z();
+                    entityarrow.shoot(dx, dy, dz, 1f * 2, 12.0F);
+                    entityarrow.setBaseDamage(dmg);
+                    entityarrow.setKnockback(1);
+                    Matriarch.level().addFreshEntity(entityarrow);
+                    Matriarch.playSound(Ssounds.SPITTER_SPIT.get());
+                }
+            }
+        });
+        put(31,new AbsorbedMobEffects(true,false,40,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                float dmg = (float) (SConfig.SERVER.spit_damage_l.get() * SConfig.SERVER.global_damage.get()  * 1.5f);
+                AcidBall entityarrow = new AcidBall(Sentities.ACID_BALL.get(), Matriarch, Matriarch.level());
+                double dx = victim.getX() - vec3.x();
+                double dy = victim.getY() - vec3.y();
+                double dz = victim.getZ() - vec3.z();
+                entityarrow.shoot(dx, dy , dz, 1f * 2, 12.0F);
+                entityarrow.setBaseDamage(dmg);
+                entityarrow.setKnockback(1);
+                Matriarch.level().addFreshEntity(entityarrow);
+                Matriarch.playSound(Ssounds.SPITTER_SPIT.get());
             }
         });
     }};

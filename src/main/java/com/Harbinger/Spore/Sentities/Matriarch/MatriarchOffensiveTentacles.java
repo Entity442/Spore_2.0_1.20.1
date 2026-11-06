@@ -18,9 +18,20 @@ import org.joml.Vector3f;
 
 import java.util.*;
 
+/**
+ * Tentacle chain is stored TIP-FIRST:
+ *   entities.get(0)                  = tip  (the end that whips/strikes)
+ *   entities.get(size - 1)           = base (the end attached to the Matriarch)
+ *
+ * segmentEffectIds is aligned to that same order, so segmentEffectIds.get(0)
+ * is the effect at the tip, with no reversal step anywhere.
+ *
+ * The IK propagation below runs FROM the base end (last index) TOWARD the tip
+ * (index 0), which mirrors the original solver while keeping tip at index 0.
+ */
 public class MatriarchOffensiveTentacles {
     protected final Matriarch matriarch;
-    protected final int slot;                        // this tentacle's array index
+    protected final int slot;
     protected final List<Vec3> entities = new ArrayList<>();
     protected final Map<Integer, Integer> segmentEffectIds = new HashMap<>();
 
@@ -38,8 +49,8 @@ public class MatriarchOffensiveTentacles {
     private int lockedTargetId = -1;
     private Vec3 lockedStrikePos = null;
 
-    private Vec3 smoothedBasePos = null;
-    private Vec3 smoothedTipPos  = null;
+    private Vec3 smoothedBasePos = null;   // base end (last index)
+    private Vec3 smoothedTipPos  = null;   // tip end  (index 0)
 
     private ATTACK_TYPE attackType = null;
     private int attackDelay = 0;
@@ -54,6 +65,7 @@ public class MatriarchOffensiveTentacles {
     private Vec3 attackCenter;
     private Vec3 attackSide;
 
+    /** Authored effect list, index 0 = tip. Same length/alignment as entities. */
     private final List<Integer> activeEffectId = new ArrayList<>();
 
     private static final float CRASH_HEIGHT    = 8.0f;
@@ -61,10 +73,8 @@ public class MatriarchOffensiveTentacles {
     private static final double SWIPE_RADIUS   = 15.0;
 
     private static final float BASE_LERP    = 0.25f;
-    private static final float TIP_LERP     = 0.35f;
     private static final float REBUILD_LERP = 0.30f;
     private static final float SEGMENT_LENGTH = 1.0f;
-
 
     private enum TIP_MODE {
         IDLE, WINDUP, STRIKE, RECOVER
@@ -86,11 +96,6 @@ public class MatriarchOffensiveTentacles {
     public int getSlot() { return slot; }
     public List<Vec3> getEntities() { return entities; }
 
-    public Map<Integer, Integer> getSegmentEffectIds() {
-        return Collections.unmodifiableMap(segmentEffectIds);
-    }
-
-
 
     public boolean isAvailable() {
         return attackType == null && attackDelay <= 0;
@@ -101,62 +106,19 @@ public class MatriarchOffensiveTentacles {
         return offset.yRot(-yawRad - Mth.HALF_PI);
     }
 
-    public Vec3 getTipBasePos() {
-        return matriarch.position().add(applyYaw(tipOffset));
-    }
-
-    public Vec3 getBodyOffset() {
+    /** World-space position of the tentacle's base (attached end). */
+    public Vec3 getBaseWorldPos() {
         return matriarch.position().add(applyYaw(bodyOffset));
     }
 
-
-    /** Picks an effect id for a target segment count, growing the list if needed. */
-    private int effectIdForSegment(int segmentIndex, int totalSegments) {
-        // Fill with a fallback if the list is somehow empty so we never OOB.
-        if (activeEffectId.isEmpty()) {
-            int id = pickEffectFor(attackType != null ? attackType : ATTACK_TYPE.STAND,segmentIndex);
-            activeEffectId.add(id);
-        }
-        // Map a segment index in [0, totalSegments) to an index in activeEffectId.
-        int src;
-        if (totalSegments <= 1) {
-            src = 0;
-        } else {
-            double t = (double) segmentIndex / (totalSegments - 1);
-            src = Mth.clamp((int) Math.round(t * (activeEffectId.size() - 1)),
-                    0, activeEffectId.size() - 1);
-        }
-        return activeEffectId.get(src);
+    /** World-space idle tip position (the free end). */
+    public Vec3 getTipWorldPos() {
+        return matriarch.position().add(applyYaw(tipOffset));
     }
 
+    public Vec3 getTipBasePos() { return getTipWorldPos(); }
+    public Vec3 getBodyOffset() { return getBaseWorldPos(); }
 
-    // ------------------------------------------------------------------
-    // Effect assignment
-    // ------------------------------------------------------------------
-    public void applyEffectIdToAllSegments(int id) {
-        segmentEffectIds.clear();
-        for (int i = 0; i < entities.size(); i++)
-            segmentEffectIds.put(i, id);
-        activeEffectId.clear();
-        for (int i = 0; i < Math.max(1, entities.size()); i++)
-            activeEffectId.add(id);
-    }
-
-    public void applyEffectIdToAllSegments(List<Integer> ids) {
-        segmentEffectIds.clear();
-        // FAILSAFE: tolerate null/empty input by delegating to the sentinel form.
-        if (ids == null || ids.isEmpty()) {
-            applyEffectIdToAllSegments(-1);
-            return;
-        }
-        for (int i = 0; i < entities.size(); i++) {
-            // FAILSAFE: clamp index into ids instead of assuming equal length.
-            int src = (i < ids.size()) ? i : ids.size() - 1;
-            segmentEffectIds.put(i, ids.get(src));
-        }
-        activeEffectId.clear();
-        activeEffectId.addAll(ids);
-    }
 
     public MatriarchValueMaps.AbsorbedMobEffects getEffectForSegment(int segmentIndex) {
         int id = segmentEffectIds.getOrDefault(segmentIndex, -1);
@@ -164,7 +126,10 @@ public class MatriarchOffensiveTentacles {
         return MatriarchValueMaps.MOBS_MAP.get(id);
     }
 
-    private int pickEffectFor(ATTACK_TYPE type,int index) {
+    private int pickEffectFor(ATTACK_TYPE type, int authoredIndex) {
+        if (authoredIndex % 2 == 0){
+            return -1;
+        }
         List<Integer> candidates = new ArrayList<>();
         for (Map.Entry<Integer, MatriarchValueMaps.AbsorbedMobEffects> e
                 : MatriarchValueMaps.MOBS_MAP.entrySet()) {
@@ -176,14 +141,27 @@ public class MatriarchOffensiveTentacles {
             };
             if (ok) candidates.add(e.getKey());
         }
-        if (index % 2 == 0) return -1;
         if (candidates.isEmpty()) return -1;
-        return Math.random() < getChance(index) ? candidates.get(matriarch.getRandom().nextInt(candidates.size())) : -1;
+
+        // Fisher-Yates with entity RNG.
+        for (int i = candidates.size() - 1; i > 0; i--) {
+            int j = matriarch.getRandom().nextInt(i + 1);
+            int tmp = candidates.get(i);
+            candidates.set(i, candidates.get(j));
+            candidates.set(j, tmp);
+        }
+
+        if (matriarch.getRandom().nextFloat() >= getChance(authoredIndex, entities.size())) {
+            return -1;
+        }
+        return candidates.get(matriarch.getRandom().nextInt(candidates.size()));
     }
-    public float getChance(int index) {
-        float progress = (float) index / Math.max(1, entities.size() - 1);
-        return Mth.lerp(progress, 0.1f, 0.75f);
+
+    public float getChance(int authoredIndex, int total) {
+        float progress = (float) authoredIndex / Math.max(1, total - 1);
+        return Mth.lerp(progress, 1.0f, 0.1f);
     }
+
     // ------------------------------------------------------------------
     // Attack lifecycle
     // ------------------------------------------------------------------
@@ -202,16 +180,19 @@ public class MatriarchOffensiveTentacles {
         this.attackImpactFired = false;
 
         this.activeEffectId.clear();
-        for (int i = 1; i < entities.size(); i++) {
-            int primary = pickEffectFor(type,i);
-            this.activeEffectId.add(primary);
+        this.segmentEffectIds.clear();
+        int nominal = matriarch.getRandom().nextInt(10,17);
+        for (int authored = 0; authored < nominal; authored++) {
+            this.activeEffectId.add(pickEffectFor(type, authored));
         }
-        applyEffectIdToAllSegments(this.activeEffectId);
+        for (int i = 0;i<activeEffectId.size();i++){
+            segmentEffectIds.put(i,activeEffectId.get(i));
+        }
 
         Vec3 victimCenter = victim.position().add(0, victim.getBbHeight() * 0.5, 0);
-        Vec3 outDir = victim.position().subtract(getBodyOffset());
+        Vec3 outDir = victim.position().subtract(getBaseWorldPos());
         if (outDir.lengthSqr() > 1.0E-6) outDir = outDir.normalize();
-        Vec3 forward = victim.position().subtract(getBodyOffset());
+        Vec3 forward = victim.position().subtract(getBaseWorldPos());
 
         switch (type) {
             case SWIPE -> {
@@ -232,7 +213,7 @@ public class MatriarchOffensiveTentacles {
                 this.tipMode = TIP_MODE.WINDUP;
             }
             case RANGED -> {
-                this.stagingPos = getBodyOffset().add(0, RANGED_HEIGHT, 0).add(outDir.scale(-2));
+                this.stagingPos = getBaseWorldPos().add(0, RANGED_HEIGHT, 0).add(outDir.scale(-2));
                 this.lockedStrikePos = victimCenter.add(0, RANGED_HEIGHT, 0).add(outDir.scale(-1));
                 this.tipMode = TIP_MODE.WINDUP;
             }
@@ -242,7 +223,7 @@ public class MatriarchOffensiveTentacles {
                 this.tipMode = TIP_MODE.WINDUP;
             }
             case STAND -> {
-                this.stagingPos = getTipBasePos();
+                this.stagingPos = getTipWorldPos();
                 this.lockedStrikePos = this.stagingPos;
                 this.tipMode = TIP_MODE.IDLE;
             }
@@ -271,13 +252,13 @@ public class MatriarchOffensiveTentacles {
                 commitRangedAttack(lockedTarget);
                 return;
             }
-            for (int i = 1;i<entities.size();i++){
-                int idx = entities.size() - i;
+            // Fire AOE effects from every segment that carries one.
+            // Now iterates forward — index 0 is the tip, index size-1 is the base.
+            for (int idx = 0; idx < entities.size(); idx++) {
                 MatriarchValueMaps.AbsorbedMobEffects fx = getEffectForSegment(idx);
                 if (fx == null || !fx.hasTheCapacityForAOEAttacks()) continue;
-
                 Vec3 origin = entities.get(idx);
-                if (fx.canCast(matriarch.level(),origin)) {
+                if (fx.canCast(matriarch.level(), origin)) {
                     fx.castAttack(matriarch, origin);
                 }
             }
@@ -285,7 +266,8 @@ public class MatriarchOffensiveTentacles {
                     && lockedTarget != null && lockedTarget.isAlive()
                     && !entities.isEmpty()
                     && !matriarch.hasPassenger(lockedTarget)) {
-                Vec3 tip = entities.get(entities.size() - 1);
+                // Tip is index 0 now.
+                Vec3 tip = entities.get(0);
                 if (lockedTarget.position().distanceToSqr(tip) < 32.0D) {
                     matriarch.setGrabbedTarget(lockedTarget.getId());
                     matriarch.setGrabbedSlot(new Vector3f((float) tip.x, (float) tip.y, (float) tip.z));
@@ -306,11 +288,10 @@ public class MatriarchOffensiveTentacles {
 
         if (attackType == ATTACK_TYPE.GRAB) {
             if (lockedTarget != null && matriarch.hasPassenger(lockedTarget)) {
-                Vec3 drop = entities.isEmpty()
-                        ? getTipBasePos()
-                        : entities.get(entities.size() - 1);
+                // Tip is index 0.
+                Vec3 drop = entities.isEmpty() ? getTipWorldPos() : entities.get(0);
                 lockedTarget.stopRiding();
-                lockedTarget.teleportTo(drop.x,drop.y,drop.z);
+                lockedTarget.teleportTo(drop.x, drop.y, drop.z);
             }
             matriarch.setGrabbedTarget(-1);
             matriarch.setGrabbedSlot(new Vector3f());
@@ -327,7 +308,7 @@ public class MatriarchOffensiveTentacles {
         attackImpactFired = false;
         hitEntities.clear();
 
-        applyEffectIdToAllSegments(-1);
+        activeEffectId.clear();
     }
 
     public List<AABB> getHitboxes() { return hitboxes; }
@@ -337,10 +318,8 @@ public class MatriarchOffensiveTentacles {
         if (entities.isEmpty()) return;
 
         Level level = matriarch.level();
-        int val = entities.size()-2;
-
-        for (int i = 1; i < val; i++) {
-            int idx = entities.size() - i;
+        // Iterate from tip (0) to base, skip the last segment (attached end).
+        for (int idx = 0; idx < entities.size() - 1; idx++) {
             MatriarchValueMaps.AbsorbedMobEffects fx = getEffectForSegment(idx);
             if (fx == null || !fx.hasTheCapacityForRangedAttacks()) continue;
 
@@ -382,7 +361,7 @@ public class MatriarchOffensiveTentacles {
     private void applySegmentImpacts() {
         if (matriarch.level().isClientSide) return;
         if (attackType == null || tipMode != TIP_MODE.STRIKE) return;
-        if (attackType == ATTACK_TYPE.RANGED || attackType == ATTACK_TYPE.STAND|| attackType == ATTACK_TYPE.GRAB) return;
+        if (attackType == ATTACK_TYPE.RANGED || attackType == ATTACK_TYPE.STAND || attackType == ATTACK_TYPE.GRAB) return;
 
         float baseDamage = (float) (MatriarchConfig.SERVER.matriarch_melee_damage.get()
                 * SConfig.SERVER.global_damage.get());
@@ -399,9 +378,7 @@ public class MatriarchOffensiveTentacles {
                     LivingEntity.class, box, this::isValidVictim);
 
             for (LivingEntity victim : victims) {
-                // Track by (segment, victim) so each segment can hit once.
-                UUID key = UUID.nameUUIDFromBytes(
-                        (victim.getUUID() + ":" + i).getBytes());
+                UUID key = UUID.nameUUIDFromBytes((victim.getUUID() + ":" + i).getBytes());
                 if (hitEntities.contains(key)) continue;
 
                 if (fx != null) {
@@ -414,8 +391,9 @@ public class MatriarchOffensiveTentacles {
         }
     }
 
+    /** Returns the world-space position the TIP should be at this tick. */
     private Vec3 computeRawTip() {
-        Vec3 defaultTip = getTipBasePos();
+        Vec3 defaultTip = getTipWorldPos();
         if (attackType == null) return defaultTip;
 
         Vec3 strikePos = lockedStrikePos != null ? lockedStrikePos : defaultTip;
@@ -443,7 +421,7 @@ public class MatriarchOffensiveTentacles {
                 }
 
                 if (matriarch.hasPassenger(lockedTarget) && !entities.isEmpty()) {
-                    Vec3 tip = entities.get(entities.size() - 1);
+                    Vec3 tip = entities.get(0); // tip
                     Vec3[] bodyChain = matriarch.getMatriarchBody().getEntities();
                     Vec3 face = bodyChain[bodyChain.length - 1];
 
@@ -484,7 +462,9 @@ public class MatriarchOffensiveTentacles {
     }
 
     // ------------------------------------------------------------------
-    // Chain maintenance — keep segmentEffectIds in sync with entity count
+    // Chain maintenance — entities is TIP-FIRST.
+    //   index 0          = tip  (driven by computeRawTip)
+    //   index size - 1   = base (driven by getBaseWorldPos)
     // ------------------------------------------------------------------
     private void maintainChain(Vec3 rawBase, Vec3 rawTip) {
         if (smoothedBasePos == null) smoothedBasePos = rawBase;
@@ -495,22 +475,21 @@ public class MatriarchOffensiveTentacles {
         int desiredSegments = Math.max(3, (int) Math.ceil(distance / SEGMENT_LENGTH * 1.25));
 
         if (entities.isEmpty()) {
+            // Build tip-first: index 0 = tip, last = base.
             for (int i = 0; i < desiredSegments; i++) {
                 double t = (double) i / (desiredSegments - 1);
-                entities.add(smoothedBasePos.lerp(smoothedTipPos, t));
-                segmentEffectIds.put(i, effectIdForSegment(i, desiredSegments));
+                entities.add(smoothedTipPos.lerp(smoothedBasePos, t));
             }
             return;
         }
 
         if (desiredSegments != entities.size()) {
-            int oldCount = entities.size();
-
             List<Vec3> resampled = resampleChain(desiredSegments);
-            Map<Integer, Integer> remapped = remapSegmentEffectIds(oldCount, desiredSegments);
+            Map<Integer, Integer> remapped = remapSegmentEffectIds(desiredSegments);
 
             while (entities.size() < desiredSegments) {
-                entities.add(entities.get(entities.size() - 1).lerp(smoothedTipPos, 0.5));
+                // Grow at the base end.
+                entities.add(entities.get(entities.size() - 1).lerp(smoothedBasePos, 0.5));
             }
             while (entities.size() > desiredSegments) {
                 entities.remove(entities.size() - 1);
@@ -526,24 +505,19 @@ public class MatriarchOffensiveTentacles {
         segmentEffectIds.keySet().removeIf(k -> k < 0 || k >= entities.size());
     }
 
-    private Map<Integer, Integer> remapSegmentEffectIds(int oldCount, int newCount) {
+    /** No flip: index 0 = tip already. */
+    private Map<Integer, Integer> remapSegmentEffectIds(int newCount) {
         Map<Integer, Integer> out = new HashMap<>();
-
-        if (oldCount <= 0) {
-            for (int k = 0; k < newCount; k++) {
-                out.put(k, effectIdForSegment(k, newCount));
-            }
+        if (activeEffectId.isEmpty()) {
+            for (int k = 0; k < newCount; k++) out.put(k, -1);
             return out;
         }
         for (int k = 0; k < newCount; k++) {
             double t = newCount == 1 ? 0.0 : (double) k / (newCount - 1);
-            int srcIdx = Mth.clamp((int) Math.round(t * (oldCount - 1)), 0, oldCount - 1);
-            int id = segmentEffectIds.getOrDefault(srcIdx, -1);
-            // FAILSAFE: only fall back to activeEffectId if the remap yielded nothing valid.
-            if (id < 0) {
-                id = effectIdForSegment(k, newCount);
-            }
-            out.put(k, id);
+            int src = Mth.clamp(
+                    (int) Math.round(t * (activeEffectId.size() - 1)),
+                    0, activeEffectId.size() - 1);
+            out.put(k, activeEffectId.get(src));
         }
         return out;
     }
@@ -580,8 +554,9 @@ public class MatriarchOffensiveTentacles {
         idleTime += idleSpeed;
         if (entities.size() < 3) return;
 
-        Vec3 base = entities.get(0);
-        Vec3 tip  = entities.get(entities.size() - 1);
+        // Axis from base (last) to tip (0).
+        Vec3 base = entities.get(entities.size() - 1);
+        Vec3 tip  = entities.get(0);
         Vec3 axis = tip.subtract(base);
         if (axis.lengthSqr() < 1e-6) return;
         axis = axis.normalize();
@@ -591,8 +566,10 @@ public class MatriarchOffensiveTentacles {
         Vec3 up   = axis.cross(side).normalize();
 
         int count = entities.size();
+        // Middle segments only — tip and base are pinned by the solver.
         for (int i = 1; i < count - 1; i++) {
             Vec3 point = entities.get(i);
+            // Envelope peaks in the middle, zero at both ends.
             double progress = (double) i / (count - 1);
             double envelope = Math.sin(progress * Math.PI);
 
@@ -607,10 +584,21 @@ public class MatriarchOffensiveTentacles {
         entities.set(index, target);
     }
 
+    /**
+     * IK tick.
+     *
+     * Chain is TIP-FIRST:
+     *   entities.get(0)            = tip  (driven by smoothedTipPos)
+     *   entities.get(size - 1)     = base (driven by smoothedBasePos)
+     *
+     * Propagation: base is pinned, then we walk from base toward tip so the
+     * tip inherits the base's orientation and the segment lengths are enforced
+     * outward-to-inward. This mirrors the original solver, just flipped in index.
+     */
     public void applyIK() {
         tickAttack();
 
-        Vec3 basePos = getBodyOffset();
+        Vec3 basePos = getBaseWorldPos();
         Vec3 rawTip  = computeRawTip();
 
         if (smoothedTipPos == null) smoothedTipPos = rawTip;
@@ -619,32 +607,33 @@ public class MatriarchOffensiveTentacles {
         maintainChain(basePos, smoothedTipPos);
         if (entities.size() < 3) return;
 
-        // FAILSAFE: cheap tripwire — should never fire; enable asserts when tuning.
-        assert !activeEffectId.isEmpty()
-                : "activeEffectId empty while chain has " + entities.size() + " segments";
-
         applyIdleMovement();
 
-        Vec3 tipTarget = smoothedTipPos;
-        int tipIdx = entities.size() - 1;
-        entities.set(tipIdx, entities.get(tipIdx).lerp(tipTarget, TIP_LERP));
+        int last = entities.size() - 1;
 
-        for (int i = entities.size() - 2; i >= 0; i--) {
-            Vec3 nextPos = entities.get(i + 1);
-            Vec3 dir = entities.get(i).subtract(nextPos);
+        // Step 1: pin base to smoothedBasePos.
+        entities.set(last, smoothedBasePos);
+
+        // Step 2: walk from base toward tip enforcing segment length.
+        //   For index i (i from last-1 down to 0), place it at parent + dir*SEG.
+        for (int i = last - 1; i >= 0; i--) {
+            Vec3 parent = entities.get(i + 1);
+            Vec3 dir = entities.get(i).subtract(parent);
             if (dir.lengthSqr() < 1e-6) dir = new Vec3(SEGMENT_LENGTH, 0, 0);
             dir = dir.normalize().scale(SEGMENT_LENGTH);
-            moveSegmentTowards(i, nextPos.add(dir));
+            moveSegmentTowards(i, parent.add(dir));
         }
 
-        entities.set(0, smoothedBasePos);
+        // Step 3: pin tip to smoothedTipPos.
+        entities.set(0, smoothedTipPos);
 
-        for (int i = 1; i < entities.size(); i++) {
-            Vec3 prevPos = entities.get(i - 1);
-            Vec3 dir = entities.get(i).subtract(prevPos);
+        // Step 4: walk back from tip toward base, enforcing length again.
+        for (int i = 1; i <= last; i++) {
+            Vec3 parent = entities.get(i - 1);
+            Vec3 dir = entities.get(i).subtract(parent);
             if (dir.lengthSqr() < 1e-6) dir = new Vec3(SEGMENT_LENGTH, 0, 0);
             dir = dir.normalize().scale(SEGMENT_LENGTH);
-            moveSegmentTowards(i, prevPos.add(dir));
+            moveSegmentTowards(i, parent.add(dir));
         }
 
         updateSegmentHitboxes();
@@ -659,8 +648,8 @@ public class MatriarchOffensiveTentacles {
         List<ServerPlayer> players = serverLevel.players();
         if (players.isEmpty()) return;
         List<TentacleVectorHelper> helpers = new ArrayList<>();
-        for (int i = 0;i<entities.size();i++){
-            helpers.add(new TentacleVectorHelper(entities.get(i),segmentEffectIds.getOrDefault(i, -1)));
+        for (int i = 0; i < entities.size(); i++) {
+            helpers.add(new TentacleVectorHelper(entities.get(i), segmentEffectIds.getOrDefault(i, -1)));
         }
         for (ServerPlayer player : players) {
             if (player.position().distanceTo(matriarch.position()) < 1024) {

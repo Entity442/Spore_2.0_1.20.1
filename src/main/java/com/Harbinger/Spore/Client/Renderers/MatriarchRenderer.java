@@ -133,7 +133,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     }
     public float getSegmentThickness(int index,int size) {
         float progress = (float) index / Math.max(1, size - 1);
-        return Mth.lerp(progress, 4.0f, 0.5f);
+        return Mth.lerp(progress, 0.5f, 4f);
     }
     private void renderOffensiveTentacle(PoseStack stack, T type, int light, MultiBufferSource buffer, List<TentacleVectorHelper> tendrils, float partial) {
         if (tendrils.size() < 2) return;
@@ -149,7 +149,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         float g = Mth.lerp(flash, baseG, 0.2f);
         float b = Mth.lerp(flash, baseB, 0.2f);
         for (int i = 0; i < tendrils.size(); i++) {
-            boolean last = i == tendrils.size()-1;
+            boolean last = i == 1;
             Vec3 currentPos = tendrils.get(i).vec3();
             renderOffensive(origin, currentPos,type ,light,getSegmentThickness(i,tendrils.size()),tendrils.get(i),i,buffer, stack,partial,1,g,b,last);
             origin = currentPos;
@@ -222,15 +222,20 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
             stack.translate(from.x, from.y, from.z);
             stack.mulPose(Axis.YP.rotation(yaw));
             stack.mulPose(Axis.XP.rotation(pitch));
+
             stack.pushPose();
             {
                 stack.mulPose(Axis.XP.rotationDegrees( 90));
                 stack.translate(0,-length/2,0);
+                stack.pushPose();
                 stack.scale(size,1,size);
                 VertexConsumer segmentConsumer  = buffer.getBuffer(RenderType.entityCutoutNoCull(MATRIARCH_TIPS));
                 entityModel.renderToBuffer(stack,segmentConsumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);
+                stack.popPose();
                 if (MatriarchMobPartsMap.RENDERING_PARTS.containsKey(vectorHelper.id())){
-                    stack.scale(1,size,1);
+                    float range = (size * 0.75f);
+                    stack.scale(range,range,range);
+                    stack.mulPose(Axis.ZP.rotationDegrees(180));
                     MatriarchMobPartsMap.RENDERING_PARTS.get(vectorHelper.id()).render(parent,stack,buffer,light,ticks,itemInHandRenderer);
                 }
             }
