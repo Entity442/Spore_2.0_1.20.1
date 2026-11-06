@@ -148,7 +148,7 @@ public class MatriarchMobPartsMap {
         protected static final float b = (float) (TINT & 255) / 255.0F;
         public BodyBit(EntityModel<LivingEntity> model, ResourceLocation textureLocation) {
             this.model = model;
-            this.renderType = RenderType.entityCutout(textureLocation);
+            this.renderType = RenderType.entityCutoutNoCull(textureLocation);
         }
 
         public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer){
