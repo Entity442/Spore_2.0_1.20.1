@@ -167,8 +167,8 @@ public class MatriarchOffensiveTentacles {
         this.attackImpactFired = false;
 
         this.segmentEffectIds.clear();
-        int nominal = matriarch.getRandom().nextInt(10,17);
-        for (int authored = 0; authored < nominal; authored++) {
+        int nominal = matriarch.getRandom().nextInt(12,21);
+        for (int authored = 2; authored < nominal; authored++) {
             segmentEffectIds.put(authored,pickEffectFor(type, authored));
         }
 
