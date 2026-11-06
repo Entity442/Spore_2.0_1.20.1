@@ -18,17 +18,6 @@ import org.joml.Vector3f;
 
 import java.util.*;
 
-/**
- * Tentacle chain is stored TIP-FIRST:
- *   entities.get(0)                  = tip  (the end that whips/strikes)
- *   entities.get(size - 1)           = base (the end attached to the Matriarch)
- *
- * segmentEffectIds is aligned to that same order, so segmentEffectIds.get(0)
- * is the effect at the tip, with no reversal step anywhere.
- *
- * The IK propagation below runs FROM the base end (last index) TOWARD the tip
- * (index 0), which mirrors the original solver while keeping tip at index 0.
- */
 public class MatriarchOffensiveTentacles {
     protected final Matriarch matriarch;
     protected final int slot;
@@ -65,8 +54,6 @@ public class MatriarchOffensiveTentacles {
     private Vec3 attackCenter;
     private Vec3 attackSide;
 
-    /** Authored effect list, index 0 = tip. Same length/alignment as entities. */
-    private final List<Integer> activeEffectId = new ArrayList<>();
 
     private static final float CRASH_HEIGHT    = 8.0f;
     private static final float RANGED_HEIGHT   = 12.0f;
@@ -179,14 +166,10 @@ public class MatriarchOffensiveTentacles {
         this.attackDelay  = 0;
         this.attackImpactFired = false;
 
-        this.activeEffectId.clear();
         this.segmentEffectIds.clear();
         int nominal = matriarch.getRandom().nextInt(10,17);
         for (int authored = 0; authored < nominal; authored++) {
-            this.activeEffectId.add(pickEffectFor(type, authored));
-        }
-        for (int i = 0;i<activeEffectId.size();i++){
-            segmentEffectIds.put(i,activeEffectId.get(i));
+            segmentEffectIds.put(authored,pickEffectFor(type, authored));
         }
 
         Vec3 victimCenter = victim.position().add(0, victim.getBbHeight() * 0.5, 0);
@@ -308,7 +291,6 @@ public class MatriarchOffensiveTentacles {
         attackImpactFired = false;
         hitEntities.clear();
 
-        activeEffectId.clear();
     }
 
     public List<AABB> getHitboxes() { return hitboxes; }
@@ -475,7 +457,6 @@ public class MatriarchOffensiveTentacles {
         int desiredSegments = Math.max(3, (int) Math.ceil(distance / SEGMENT_LENGTH * 1.25));
 
         if (entities.isEmpty()) {
-            // Build tip-first: index 0 = tip, last = base.
             for (int i = 0; i < desiredSegments; i++) {
                 double t = (double) i / (desiredSegments - 1);
                 entities.add(smoothedTipPos.lerp(smoothedBasePos, t));
@@ -485,8 +466,6 @@ public class MatriarchOffensiveTentacles {
 
         if (desiredSegments != entities.size()) {
             List<Vec3> resampled = resampleChain(desiredSegments);
-            Map<Integer, Integer> remapped = remapSegmentEffectIds(desiredSegments);
-
             while (entities.size() < desiredSegments) {
                 // Grow at the base end.
                 entities.add(entities.get(entities.size() - 1).lerp(smoothedBasePos, 0.5));
@@ -497,30 +476,9 @@ public class MatriarchOffensiveTentacles {
             for (int i = 0; i < desiredSegments; i++) {
                 entities.set(i, entities.get(i).lerp(resampled.get(i), REBUILD_LERP));
             }
-
-            segmentEffectIds.clear();
-            segmentEffectIds.putAll(remapped);
         }
-
-        segmentEffectIds.keySet().removeIf(k -> k < 0 || k >= entities.size());
     }
 
-    /** No flip: index 0 = tip already. */
-    private Map<Integer, Integer> remapSegmentEffectIds(int newCount) {
-        Map<Integer, Integer> out = new HashMap<>();
-        if (activeEffectId.isEmpty()) {
-            for (int k = 0; k < newCount; k++) out.put(k, -1);
-            return out;
-        }
-        for (int k = 0; k < newCount; k++) {
-            double t = newCount == 1 ? 0.0 : (double) k / (newCount - 1);
-            int src = Mth.clamp(
-                    (int) Math.round(t * (activeEffectId.size() - 1)),
-                    0, activeEffectId.size() - 1);
-            out.put(k, activeEffectId.get(src));
-        }
-        return out;
-    }
 
     private List<Vec3> resampleChain(int targetCount) {
         List<Vec3> out = new ArrayList<>(targetCount);
