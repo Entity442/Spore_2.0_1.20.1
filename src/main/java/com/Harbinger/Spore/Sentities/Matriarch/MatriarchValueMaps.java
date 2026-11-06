@@ -1,17 +1,22 @@
 package com.Harbinger.Spore.Sentities.Matriarch;
 
 import com.Harbinger.Spore.Core.*;
+import com.Harbinger.Spore.Damage.SdamageTypes;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.Projectile.*;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
@@ -64,6 +69,11 @@ public class MatriarchValueMaps {
         put("spore:spitter|2",29);
         put("spore:spitter|3",30);
         put("spore:spitter|4",31);
+        put("spore:slasher|0",32);
+        put("spore:slasher|1",33);
+        put("spore:slasher|2",34);
+        put("spore:slasher|3",35);
+        put("spore:slasher|4",36);
     }};
 
 
@@ -433,6 +443,55 @@ public class MatriarchValueMaps {
                 entityarrow.setKnockback(1);
                 Matriarch.level().addFreshEntity(entityarrow);
                 Matriarch.playSound(Ssounds.SPITTER_SPIT.get());
+            }
+        });
+        put(32,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.sla_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                victim.knockback(2F, -Mth.sin(Matriarch.getYRot() * ((float) Math.PI / 180F)), Mth.cos(Matriarch.getYRot() * ((float) Math.PI / 180F)));
+            }
+        });
+        put(33,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.sla_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                if (victim instanceof Player player){
+                    player.getInventory().hurtArmor(SdamageTypes.slasher_piercing_damage(Matriarch),35.0f, Inventory.ALL_ARMOR_SLOTS);
+                }
+            }
+        });
+        put(34,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.sla_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                victim.hurtMarked = true;
+                victim.knockback((2f),  Mth.sin(Matriarch.getYRot() * ((float) Math.PI / 180F)), (double) (-Mth.cos(Matriarch.getYRot() * ((float) Math.PI / 180F))));
+
+            }
+        });
+        put(35,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.sla_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                if (Math.random() <0.15){
+                    dropItems(victim,Math.random() < 0.5f ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND,victim.getOnPos());
+                }
+            }
+            private void dropItems(LivingEntity living, InteractionHand hand, BlockPos pos){
+                ItemStack stack = living.getItemInHand(hand);
+                if (stack == ItemStack.EMPTY){
+                    return;
+                }
+                ItemEntity entity = new ItemEntity(living.level(),pos.getX(),pos.getY(),pos.getZ(),stack);
+                living.level().addFreshEntity(entity);
+                living.setItemInHand(hand,ItemStack.EMPTY);
+            }
+        });
+        put(36,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.sla_damage.get() * SConfig.SERVER.global_damage.get() * 2) + amount));
             }
         });
     }};

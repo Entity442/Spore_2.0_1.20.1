@@ -235,7 +235,6 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
                 if (MatriarchMobPartsMap.RENDERING_PARTS.containsKey(vectorHelper.id())){
                     float range = (size * 0.75f);
                     stack.scale(range,range,range);
-                    stack.mulPose(Axis.ZP.rotationDegrees(180));
                     MatriarchMobPartsMap.RENDERING_PARTS.get(vectorHelper.id()).render(parent,stack,buffer,light,ticks,itemInHandRenderer);
                 }
             }

@@ -130,6 +130,11 @@ public class MatriarchMobPartsMap {
         put(29,new BodyBit(new SpitterMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/spitter_bile.png")));
         put(30,new BodyBit(new SpitterDMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/spitter_dual.png")));
         put(31,new BodyBit(new SpitterSMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/sniper_spitter.png")));
+        put(32,new BodyBit(new SlasherMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/slasher.png")));
+        put(33,new BodyBit(new SlasherMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/piercer.png")));
+        put(34,new BodyBit(new SlasherMMPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/smasher_slasher.png")));
+        ///35 for the grabber
+        put(36,new BodyBit(new ScrewSlasherMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/screwer.png")));
     }};
 
 
