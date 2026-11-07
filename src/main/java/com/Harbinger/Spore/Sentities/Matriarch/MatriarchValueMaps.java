@@ -557,14 +557,19 @@ public class MatriarchValueMaps {
                         1.0F
                 );
                 if (Matriarch.level() instanceof ServerLevel serverLevel) {
-                    double dx = victim.getX() - vec3.x();
-                    double dy = victim.getY(0.5) - vec3.y();
-                    double dz = victim.getZ() - vec3.z();
-                    for (int i = 0; i < 10; i++) {
-                        double px = victim.getX() + dx * i / 10.0D;
-                        double py = victim.getEyeY() + dy * i / 10.0D;
-                        double pz = victim.getZ() + dz * i / 10.0D;
-                        serverLevel.sendParticles(ParticleTypes.SONIC_BOOM, px, py, pz, 1, 0, 0, 0, 0);
+                    Vec3 end = victim.position().add(0, victim.getEyeHeight() * 0.5, 0);
+                    Vec3 direction = end.subtract(vec3);
+                    for (int i = 0; i <= 10; i++) {
+                        double progress = i / 10.0;
+                        double px = vec3.x + direction.x * progress;
+                        double py = vec3.y + direction.y * progress;
+                        double pz = vec3.z + direction.z * progress;
+
+                        serverLevel.sendParticles(
+                                ParticleTypes.SONIC_BOOM,
+                                px, py, pz,
+                                1, 0, 0, 0, 0
+                        );
                     }
                     victim.hurt(Matriarch.damageSources().sonicBoom(Matriarch), (float)(SConfig.SERVER.how_damage.get() * SConfig.SERVER.global_damage.get()));
                 }
