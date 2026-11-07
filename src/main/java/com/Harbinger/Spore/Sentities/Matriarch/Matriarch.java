@@ -407,6 +407,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                     mobDist, bodyDist
             );
             tentacle.beginAttack(type, bestTarget);
+            if (type == MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB){
+                break;
+            }
         }
     }
     public boolean isGrabbing(){

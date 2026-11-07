@@ -135,6 +135,21 @@ public class MatriarchMobPartsMap {
         put(34,new BodyBit(new SlasherMMPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/smasher_slasher.png")));
         put(35,new BodyBit(new SlasherGMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/grabber.png")));
         put(36,new BodyBit(new ScrewSlasherMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/screwer.png")));
+        put(37,new BodyBit(new StalkerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/stalker/stalker.png")));
+        put(38,new BodyBit(new ScavengerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/scavenger.png")));
+        put(39,new BodyBit(new HowlerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/howler.png")));
+        put(40,new BodyBit(new HowlerBMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/freaky_howler.png")));
+        put(41,new BodyBit(new HowlerSMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/sculkhowler.png")){
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                stack.pushPose();
+                model.setupAnim(living,0,0,ticks,0,0);
+                model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
+                stack.popPose();
+            }
+        });
+        put(42,new BodyBit(new HowlerFMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/forlorn_howler.png")));
+        put(43,new BodyBit(new HowlerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/swarmer_howler.png")));
     }};
 
 

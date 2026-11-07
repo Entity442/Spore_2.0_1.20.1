@@ -287,7 +287,7 @@ public class MatriarchOffensiveTentacles {
         tipMode = TIP_MODE.IDLE;
         attackImpactFired = false;
         hitEntities.clear();
-
+        this.segmentEffectIds.clear();
     }
 
     public List<AABB> getHitboxes() { return hitboxes; }
