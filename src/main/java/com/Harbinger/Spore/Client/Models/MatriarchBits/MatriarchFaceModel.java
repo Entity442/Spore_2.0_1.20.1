@@ -1809,10 +1809,10 @@ public class MatriarchFaceModel<T extends Matriarch> extends EntityModel<T> impl
 				opening--;
 			}
 		}
-		float smallMovement1 = Mth.cos(ageInTicks/10)/6;
-		float smallMovement2 = Mth.sin(ageInTicks/10)/7;
-		float smallMovement3 = Mth.cos(ageInTicks/10)/8;
-		float smallMovement4 = Mth.sin(ageInTicks/10)/9;
+		float smallMovement1 = Mth.cos(ageInTicks/10)/16;
+		float smallMovement2 = Mth.sin(ageInTicks/10)/15;
+		float smallMovement3 = Mth.cos(ageInTicks/10)/14;
+		float smallMovement4 = Mth.sin(ageInTicks/10)/13;
 		animateTentacleX(bottomJaw,mawOpening+smallMovement1);
 		animateTentacleX(bottomJaw2,secondOp+smallMovement2);
 		animateTentacleZ(rightJaw,mawOpening+smallMovement3);
