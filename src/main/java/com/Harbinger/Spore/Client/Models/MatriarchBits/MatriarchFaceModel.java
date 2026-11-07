@@ -1809,16 +1809,20 @@ public class MatriarchFaceModel<T extends Matriarch> extends EntityModel<T> impl
 				opening--;
 			}
 		}
-		animateTentacleX(bottomJaw,mawOpening);
-		animateTentacleX(bottomJaw2,secondOp);
-		animateTentacleZ(rightJaw,mawOpening);
-		animateTentacleZ(rightJaw2,secondOp);
-		animateTentacleZ(leftJaw,mawOpening);
-		animateTentacleZ(leftJaw2,secondOp);
-		animateTentacleZ(rightJawTop,mawOpening);
-		animateTentacleZ(rightJawTop2,secondOp);
-		animateTentacleZ(leftJawTop,mawOpening);
-		animateTentacleZ(leftJawTop2,secondOp);
+		float smallMovement1 = Mth.cos(ageInTicks/10)/6;
+		float smallMovement2 = Mth.sin(ageInTicks/10)/7;
+		float smallMovement3 = Mth.cos(ageInTicks/10)/8;
+		float smallMovement4 = Mth.sin(ageInTicks/10)/9;
+		animateTentacleX(bottomJaw,mawOpening+smallMovement1);
+		animateTentacleX(bottomJaw2,secondOp+smallMovement2);
+		animateTentacleZ(rightJaw,mawOpening+smallMovement3);
+		animateTentacleZ(rightJaw2,secondOp+smallMovement4);
+		animateTentacleZ(leftJaw,mawOpening+smallMovement1);
+		animateTentacleZ(leftJaw2,secondOp+smallMovement2);
+		animateTentacleZ(rightJawTop,mawOpening+smallMovement3);
+		animateTentacleZ(rightJawTop2,secondOp+smallMovement4);
+		animateTentacleZ(leftJawTop,mawOpening+smallMovement1);
+		animateTentacleZ(leftJawTop2,secondOp+smallMovement2);
 		AnimateBrain(Brain1,ageInTicks);
 		AnimateBrain(Brain2,-ageInTicks);
 		AnimateBrain(Brain3,ageInTicks);
