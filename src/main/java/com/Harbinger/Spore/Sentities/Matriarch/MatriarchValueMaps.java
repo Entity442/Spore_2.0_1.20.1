@@ -666,7 +666,7 @@ public class MatriarchValueMaps {
                 }
             }
         });
-        put(46,new AbsorbedMobEffects(true,false,80,0){
+        put(46,new AbsorbedMobEffects(true,false,40,0){
 
             @Override
             public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
