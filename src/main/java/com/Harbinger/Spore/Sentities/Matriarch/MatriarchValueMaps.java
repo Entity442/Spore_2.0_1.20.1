@@ -77,8 +77,7 @@ public class MatriarchValueMaps {
         put("spore:slasher|3",35);
         put("spore:slasher|4",36);
         put("spore:stalker|-1",37);
-        ///Add the brute here instead at 38 not the scavenger retard
-        put("spore:scavenger|-1",38);
+        put("spore:brute|-1",38);
         put("spore:howler|0",39);
         put("spore:howler|1",40);
         put("spore:howler|2",41);
@@ -87,6 +86,7 @@ public class MatriarchValueMaps {
         put("spore:volatile|-1",44);
         put("spore:gorgon|-1",45);
         put("spore:mephitic|-1",46);
+        put("spore:scavenger|-1",47);
     }};
 
 
@@ -518,7 +518,7 @@ public class MatriarchValueMaps {
         put(38,new AbsorbedMobEffects(false,false,0,0){
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
-                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.scavenger_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.brute_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
             }
         });
         put(39,new AbsorbedMobEffects(false,true,0,80){
@@ -690,7 +690,12 @@ public class MatriarchValueMaps {
                 }
             }
         });
-
+        put(47,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.scavenger_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+            }
+        });
     }};
 
 

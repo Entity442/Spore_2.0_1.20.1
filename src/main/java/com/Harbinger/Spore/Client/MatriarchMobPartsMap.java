@@ -138,7 +138,7 @@ public class MatriarchMobPartsMap {
         put(35,new BodyBit(new SlasherGMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/grabber.png")));
         put(36,new BodyBit(new ScrewSlasherMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/screwer.png")));
         put(37,new BodyBit(new StalkerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/stalker/stalker.png")));
-        put(38,new BodyBit(new ScavengerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/scavenger.png")));
+        put(38,new BodyBit(new BruteMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/brute.png")));
         put(39,new BodyBit(new HowlerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/howler.png")));
         put(40,new BodyBit(new HowlerBMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/freaky_howler.png")));
         put(41,new BodyBit(new HowlerSMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/sculkhowler.png")){
@@ -204,6 +204,7 @@ public class MatriarchMobPartsMap {
                 stack.popPose();
             }
         });
+        put(47,new BodyBit(new ScavengerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/scavenger.png")));
     }};
 
 
