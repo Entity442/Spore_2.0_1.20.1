@@ -77,12 +77,16 @@ public class MatriarchValueMaps {
         put("spore:slasher|3",35);
         put("spore:slasher|4",36);
         put("spore:stalker|-1",37);
+        ///Add the brute here instead at 38 not the scavenger retard
         put("spore:scavenger|-1",38);
         put("spore:howler|0",39);
         put("spore:howler|1",40);
         put("spore:howler|2",41);
         put("spore:howler|3",42);
         put("spore:howler|4",43);
+        put("spore:volatile|-1",44);
+        put("spore:gorgon|-1",45);
+        put("spore:mephitic|-1",46);
     }};
 
 
@@ -617,6 +621,76 @@ public class MatriarchValueMaps {
                 }
             }
         });
+        put(44,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.vola_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                List<? extends String> ev = SConfig.SERVER.vola_debuffs.get();
+                int randomIndex = Matriarch.getRandom().nextInt(ev.size());
+                ResourceLocation randomElement1 = new ResourceLocation(ev.get(randomIndex));
+                MobEffect randomElement = ForgeRegistries.MOB_EFFECTS.getValue(randomElement1);
+                if (randomElement != null){
+                    victim.addEffect(new MobEffectInstance(randomElement,600,0));
+                }
+            }
+        });
+        put(45,new AbsorbedMobEffects(true,false,5,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                if (Matriarch.level() instanceof ServerLevel serverLevel) {
+                    Vec3 end = victim.position().add(0, victim.getEyeHeight() * 0.5, 0);
+                    Vec3 direction = end.subtract(vec3);
+                    for (int i = 0; i <= 10; i++) {
+                        double progress = i / 10.0;
+                        double px = vec3.x + direction.x * progress;
+                        double py = vec3.y + direction.y * progress;
+                        double pz = vec3.z + direction.z * progress;
+
+                        serverLevel.sendParticles(
+                                Sparticles.SPORE_PARTICLE.get(),
+                                px, py, pz,
+                                1, 0, 0, 0, 0
+                        );
+                    }
+                    if (!victim.isBlocking() && victim.hurt(Matriarch.level().damageSources().mobAttack(Matriarch),
+                            (float)(SConfig.SERVER.gorgon_ranged_damage.get() * 1f))) {
+                        tryToApply(victim, MobEffects.MOVEMENT_SLOWDOWN, 400, 2);
+                        tryToApply(victim, Seffects.MYCELIUM.get(), 400, 1);
+                        tryToApply(victim, MobEffects.BLINDNESS, 80, 0);
+                    }
+                }
+            }
+            private void tryToApply(LivingEntity living, MobEffect effect, int duration, int amp) {
+                if (!living.hasEffect(effect)) {
+                    living.addEffect(new MobEffectInstance(effect, duration, amp));
+                }
+            }
+        });
+        put(46,new AbsorbedMobEffects(true,false,80,0){
+
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY()  - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                List<? extends String> ev = SConfig.SERVER.harming_potions.get();
+                for (int i = 0;i<3;i++){
+                    int randomIndex = Matriarch.getRandom().nextInt(ev.size());
+                    ResourceLocation randomElement1 = new ResourceLocation(ev.get(randomIndex));
+                    Potion potion =  ForgeRegistries.POTIONS.getValue(randomElement1);
+                    if (potion == null){
+                        return;
+                    }
+                    ThrownPotion thrownpotion = new ThrownPotion(Matriarch.level(), Matriarch);
+                    thrownpotion.setItem(PotionUtils.setPotion(new ItemStack(Math.random() < 0.2 ? Items.LINGERING_POTION : Items.SPLASH_POTION), potion));
+                    thrownpotion.moveTo(vec3);
+                    thrownpotion.shoot(d0, d1 + d3 * 0.1D, d2, 1.5F, 8.0F);
+                    Matriarch.level().addFreshEntity(thrownpotion);
+                }
+            }
+        });
+
     }};
 
 

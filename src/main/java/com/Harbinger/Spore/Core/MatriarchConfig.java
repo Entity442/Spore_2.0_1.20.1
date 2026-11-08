@@ -53,7 +53,7 @@ public class MatriarchConfig {
                             ,"spore:chemist|1|7","spore:chemist|2|7","spore:chemist|3|8","spore:chemist|4|7","spore:conductor|0|7","spore:conductor|1|7"
                             ,"spore:conductor|2|7","spore:conductor|3|7","spore:conductor|4|7"
                             ,"spore:gargoyle|0|5","spore:gargoyle|1|6","spore:gargoyle|2|7","spore:gargoyle|3|6","spore:gargoyle|4|7"
-                            ,"spore:naiad|0|3","spore:naiad|1|4"), o -> o instanceof String);
+                            ,"spore:naiad|0|3","spore:naiad|1|4","spore:mephitic|-1|8","spore:gorgon|-1|7"), o -> o instanceof String);
             this.extreme = builder.defineList("Extreme units",
                     Lists.newArrayList("spore:wendigo|-1|8","spore:inquisitor|-1|12","spore:hollen|-1|6","spore:grober|-1|12"
                             ,"spore:berserker|-1|16","spore:hevoker|-1|20","spore:brot|-1|8","spore:ogre|-1|10","spore:hvindicator|-1|14"), o -> o instanceof String);
@@ -73,7 +73,8 @@ public class MatriarchConfig {
                     Lists.newArrayList("spore:braurei|1|4","spore:inf_diseased_villager|-1|2","spore:griefer|1|4","spore:griefer|2|3","spore:griefer|3|3"
                             ,"spore:braiomil|-1|3","spore:biobloob|-1|8","spore:gargoyle|1|6","spore:gargoyle|4|7","spore:volatile|-1|8"
                             ,"spore:thorn|1|6","spore:brot|-1|8","spore:reaper|-1|8","spore:plagued|-1|7","spore:mephitic|-1|4","spore:howler|0|6","spore:howler|1|7"
-                            ,"spore:howler|2|7","spore:howler|3|5","spore:howler|4|6","spore:busser|3|7","spore:gastgaber|-1|6","spore:conductor|2|7"), o -> o instanceof String);
+                            ,"spore:howler|2|7","spore:howler|3|5","spore:howler|4|6","spore:busser|3|7","spore:gastgaber|-1|6","spore:conductor|2|7","spore:mephitic|-1|8"
+                            ,"spore:mephitic|-1|8","spore:gorgon|-1|7"), o -> o instanceof String);
             this.fire_users = builder.defineList("Fire Using units",
                     Lists.newArrayList("spore:griefer|1|4","spore:chemist|0|6","spore:chemist|1|7","spore:chemist|2|7","spore:chemist|3|8","spore:chemist|4|7"
                             ,"spore:conductor|0|7","spore:conductor|1|7","spore:conductor|2|7","spore:umarmed|1|2","spore:usurper|0|4","spore:usurper|1|4"), o -> o instanceof String);

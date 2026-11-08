@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.Client;
 
+import com.Harbinger.Spore.Client.Layers.SporeRenderTypes;
 import com.Harbinger.Spore.Client.Models.MatriarchBits.MobBits.*;
 import com.Harbinger.Spore.Core.Spotion;
 import com.Harbinger.Spore.Spore;
@@ -13,6 +14,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -150,6 +152,58 @@ public class MatriarchMobPartsMap {
         });
         put(42,new BodyBit(new HowlerFMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/forlorn_howler.png")));
         put(43,new BodyBit(new HowlerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/swarmer_howler.png")));
+        put(44,new BodyBit(new VolatileTMPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/volatile.png")){
+            private static final ResourceLocation GLOW = new ResourceLocation(Spore.MODID,
+                    "textures/entity/volatile_pulsation.png");
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                VertexConsumer type = buffer.getBuffer(SporeRenderTypes.glowingTranslucent(GLOW));
+                float alpha = 0.5F + 0.5F * Mth.sin(ticks * 0.1F);
+                model.renderToBuffer(stack,type,light, OverlayTexture.NO_OVERLAY, 1,1,1,alpha);
+                stack.popPose();
+            }
+        });
+        put(45,new BodyBit(new GorgonMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/gorgon.png")){
+            private static final ResourceLocation GLOW = new ResourceLocation(Spore.MODID,
+                    "textures/entity/gorgon_light.png");
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                VertexConsumer type = buffer.getBuffer(SporeRenderTypes.glowingTranslucent(GLOW));
+                float alpha = 0.5F + 0.5F * Mth.sin(ticks * 0.1F);
+                model.renderToBuffer(stack,type,light, OverlayTexture.NO_OVERLAY, 1,1,1,alpha);
+                stack.popPose();
+            }
+        });
+        put(46,new BodyBit(new MephiticMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/mephitic.png")){
+            private final ItemStack Potion = PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), Spotion.MYCELIUM_POTION.get());
+            private static final ResourceLocation GLOW = new ResourceLocation(Spore.MODID,
+                    "textures/entity/eyes/mephitic_glow.png");
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                VertexConsumer type = buffer.getBuffer(SporeRenderTypes.glowingTranslucent(GLOW));
+                float alpha = 0.5F + 0.5F * Mth.sin(ticks * 0.1F);
+                model.renderToBuffer(stack,type,light, OverlayTexture.NO_OVERLAY, 1,1,1,alpha);
+                stack.popPose();
+                stack.pushPose();
+                if (model instanceof ItemUsageMT mt){
+                    for(ModelPart part : mt.getModelList()){
+                        part.translateAndRotate(stack);
+                    }
+                    stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                    itemInHandRenderer.renderItem(living,Potion, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
+                }
+                stack.popPose();
+            }
+        });
     }};
 
 
