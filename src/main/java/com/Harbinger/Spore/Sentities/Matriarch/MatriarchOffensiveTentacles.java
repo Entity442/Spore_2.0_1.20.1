@@ -610,7 +610,7 @@ public class MatriarchOffensiveTentacles {
         for (int i = 0; i < entities.size(); i++) {
             Vec3 vec3P = entities.get(i);
             Vec3 vec3Old = entitiesOld.get(i);
-            Vec3 finalVec3 = vec3Old.lerp(vec3P,0.5);
+            Vec3 finalVec3 = vec3Old.lerp(vec3P,0.25);
             helpers.add(new TentacleVectorHelper(finalVec3, segmentEffectIds.getOrDefault(i, -1)));
         }
         for (ServerPlayer player : players) {
