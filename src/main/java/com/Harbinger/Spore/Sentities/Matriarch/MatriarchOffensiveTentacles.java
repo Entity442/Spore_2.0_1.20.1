@@ -595,7 +595,6 @@ public class MatriarchOffensiveTentacles {
         applySegmentImpacts();
         syncTentacles();
     }
-
     public void syncTentacles() {
         Level level = matriarch.level();
         if (!(level instanceof ServerLevel serverLevel)) return;

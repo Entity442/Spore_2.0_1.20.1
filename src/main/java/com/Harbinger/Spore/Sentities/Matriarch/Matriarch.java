@@ -72,6 +72,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     protected final IkMatriarchCoolingTendrils[] coolingTendrils;
     protected final MatriarchOffensiveTentacles[] matriarchOffensiveTentacles;
     protected final Map<Integer, List<TentacleVectorHelper>> clientTentacleVectors = new HashMap<>();
+    protected final List<Vec3> bodyRendering = new ArrayList<>();
 
     public Matriarch(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -136,6 +137,13 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
 
         clientTentacleVectors.put(slot, new ArrayList<>(vectors));
     }
+    public void addBodyVectors(List<Vec3> vec3List){
+        bodyRendering.clear();
+        bodyRendering.addAll(vec3List);
+    }
+    public List<Vec3> getBodyRendering(){
+        return bodyRendering;
+    }
 
     @Override
     public net.minecraftforge.entity.PartEntity<?>[] getParts() {
@@ -143,8 +151,6 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
 
 
-
-    
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ROTATION, 0f);
