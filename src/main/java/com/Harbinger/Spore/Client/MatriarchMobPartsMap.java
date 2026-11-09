@@ -36,9 +36,9 @@ public class MatriarchMobPartsMap {
            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks,ItemInHandRenderer handRenderer) {
                stack.pushPose();
                stack.scale(1.2f,1.2f,1.2f);
-               VertexConsumer consumer = buffer.getBuffer(renderType);
                model.setupAnim(living,0,0,ticks,0,0);
-               model.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, r,g,b,1);
+               model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
+               model.renderToBuffer(stack,buffer.getBuffer(overlay),light, OverlayTexture.NO_OVERLAY, r,g,b,0.25f);
                stack.popPose();
            }
        });
@@ -118,8 +118,8 @@ public class MatriarchMobPartsMap {
             public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
                 stack.pushPose();
                 stack.scale(1.2f,1.2f,1.2f);
-                model.setupAnim(living,0,0,ticks,0,0);
-                model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, r,g,b,1);
+                model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
+                model.renderToBuffer(stack,buffer.getBuffer(overlay),light, OverlayTexture.NO_OVERLAY, r,g,b,0.25f);
                 stack.popPose();
             }
         });
@@ -205,6 +205,7 @@ public class MatriarchMobPartsMap {
             }
         });
         put(47,new BodyBit(new ScavengerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/scavenger.png")));
+        put(48,new BodyBit(new JagdMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/jagdhund.png")));
     }};
 
 
@@ -212,6 +213,7 @@ public class MatriarchMobPartsMap {
     public static class BodyBit{
         protected final EntityModel<LivingEntity> model;
         protected final RenderType renderType;
+        protected final RenderType overlay;
         protected static final int TINT = -10092442;
         protected static final float r = (float) (TINT >> 16 & 255) / 255.0F;
         protected static final float g = (float) (TINT >> 8 & 255) / 255.0F;
@@ -219,12 +221,14 @@ public class MatriarchMobPartsMap {
         public BodyBit(EntityModel<LivingEntity> model, ResourceLocation textureLocation) {
             this.model = model;
             this.renderType = RenderType.entityCutoutNoCull(textureLocation);
+            this.overlay = RenderType.entityTranslucent(textureLocation);
         }
 
         public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer){
             stack.pushPose();
             model.setupAnim(living,0,0,ticks,0,0);
-            model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, r,g,b,1);
+            model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
+            model.renderToBuffer(stack,buffer.getBuffer(overlay),light, OverlayTexture.NO_OVERLAY, r,g,b,0.5f);
             stack.popPose();
         }
     }

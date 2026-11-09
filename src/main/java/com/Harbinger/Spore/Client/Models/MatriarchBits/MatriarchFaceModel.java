@@ -1,6 +1,8 @@
 package com.Harbinger.Spore.Client.Models.MatriarchBits;// Made with Blockbench 5.2.2
 // Exported for Minecraft version 1.17 or later with Mojang mappings
 // Paste this class into your mod and generate all required imports
+
+
 import com.Harbinger.Spore.Client.Models.TentacledModel;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,8 +12,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 
-public class MatriarchFaceModel<T extends Matriarch> extends EntityModel<T> implements TentacledModel {
+public class MatriarchFaceModel<T extends LivingEntity> extends EntityModel<T> implements TentacledModel {
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	private final ModelPart body;
 	private final ModelPart toothMount;
@@ -1031,7 +1034,7 @@ public class MatriarchFaceModel<T extends Matriarch> extends EntityModel<T> impl
 
 		PartDefinition Center_r9 = Brain5.addOrReplaceChild("Center_r9", CubeListBuilder.create().texOffs(112, 978).addBox(-4.0F, -3.0F, -4.0F, 7.0F, 5.0F, 8.0F, new CubeDeformation(0.2F)), PartPose.offsetAndRotation(0.9876F, -1.3679F, 0.0F, 0.0F, -0.3491F, 0.0F));
 
-		PartDefinition angleJoint2 = body.addOrReplaceChild("angleJoint2", CubeListBuilder.create(), PartPose.offsetAndRotation(-52.0F, -46.0F, -19.0F, 0.0F, 2.5307F, 0.0F));
+		PartDefinition angleJoint2 = body.addOrReplaceChild("angleJoint2", CubeListBuilder.create(), PartPose.offsetAndRotation(-52.0F, -46.0F, -19.0F, -3.1111F, 0.6102F, -3.0883F));
 
 		PartDefinition leftJaw = angleJoint2.addOrReplaceChild("leftJaw", CubeListBuilder.create().texOffs(0, 474).addBox(-9.0F, -72.0F, -16.0F, 16.0F, 80.0F, 32.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
@@ -1529,7 +1532,7 @@ public class MatriarchFaceModel<T extends Matriarch> extends EntityModel<T> impl
 
 		PartDefinition cube_r208 = teeth5.addOrReplaceChild("cube_r208", CubeListBuilder.create().texOffs(292, 848).addBox(-15.0F, -16.0F, -1.0F, 16.0F, 16.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-43.0F, -21.0F, 5.0F, 0.2618F, 0.3491F, 0.0F));
 
-		PartDefinition angleJoint4 = body.addOrReplaceChild("angleJoint4", CubeListBuilder.create(), PartPose.offsetAndRotation(-30.0F, -46.0F, 46.0F, 0.0F, -2.2689F, 0.0F));
+		PartDefinition angleJoint4 = body.addOrReplaceChild("angleJoint4", CubeListBuilder.create(), PartPose.offsetAndRotation(-30.0F, -46.0F, 46.0F, -3.1416F, -0.8727F, 3.1416F));
 
 		PartDefinition leftJawTop = angleJoint4.addOrReplaceChild("leftJawTop", CubeListBuilder.create().texOffs(332, 379).addBox(-9.0F, -72.0F, -23.0F, 16.0F, 80.0F, 39.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
@@ -1541,13 +1544,13 @@ public class MatriarchFaceModel<T extends Matriarch> extends EntityModel<T> impl
 
 		PartDefinition cube_r212 = leftJawTop.addOrReplaceChild("cube_r212", CubeListBuilder.create().texOffs(345, 877).addBox(-17.0F, -23.0F, -25.0F, 16.0F, 35.0F, 30.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(21.0F, -46.0F, 6.0F, -0.4378F, 0.0791F, -0.037F));
 
-		PartDefinition leftJawTop2 = leftJawTop.addOrReplaceChild("leftJawTop2", CubeListBuilder.create().texOffs(160, 453).addBox(-9.0F, -79.0F, -16.0F, 16.0F, 80.0F, 32.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -73.0F, 0.0F, 0.0F, 0.0F, -0.3491F));
+		PartDefinition leftJawTop2 = leftJawTop.addOrReplaceChild("leftJawTop2", CubeListBuilder.create().texOffs(160, 453).addBox(-9.0F, -79.0F, -16.0F, 16.0F, 80.0F, 32.0F, new CubeDeformation(0.1F)), PartPose.offsetAndRotation(0.0F, -73.0F, 0.0F, 0.0F, 0.0F, -0.3491F));
 
 		PartDefinition cube_r213 = leftJawTop2.addOrReplaceChild("cube_r213", CubeListBuilder.create().texOffs(256, 498).addBox(-17.0F, -80.0F, -22.0F, 15.0F, 80.0F, 32.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(8.0F, 1.0F, -29.0F, -0.3491F, 0.0F, 0.0F));
 
-		PartDefinition cube_r214 = leftJawTop2.addOrReplaceChild("cube_r214", CubeListBuilder.create().texOffs(442, 480).addBox(-17.0F, -80.0F, -22.0F, 15.0F, 80.0F, 32.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(8.0F, -3.0F, 37.0F, 0.1745F, 0.0F, 0.0F));
+		PartDefinition cube_r214 = leftJawTop2.addOrReplaceChild("cube_r214", CubeListBuilder.create().texOffs(442, 480).addBox(-17.0F, -80.0F, -22.0F, 15.0F, 80.0F, 32.0F, new CubeDeformation(0.001F)), PartPose.offsetAndRotation(8.0F, -3.0F, 37.0F, 0.1745F, 0.0F, 0.0F));
 
-		PartDefinition cube_r215 = leftJawTop2.addOrReplaceChild("cube_r215", CubeListBuilder.create().texOffs(302, 678).addBox(-17.0F, -20.0F, -17.0F, 13.0F, 38.0F, 33.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(8.0F, -79.0F, 3.0F, -0.9163F, 0.0F, 0.0F));
+		PartDefinition cube_r215 = leftJawTop2.addOrReplaceChild("cube_r215", CubeListBuilder.create().texOffs(302, 678).addBox(-17.0F, -20.0F, -17.0F, 13.0F, 38.0F, 33.0F, new CubeDeformation(-0.01F)), PartPose.offsetAndRotation(8.0F, -79.0F, 3.0F, -0.9163F, 0.0F, 0.0F));
 
 		PartDefinition cube_r216 = leftJawTop2.addOrReplaceChild("cube_r216", CubeListBuilder.create().texOffs(361, 879).addBox(-17.0F, -21.0F, -22.0F, 13.0F, 21.0F, 32.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(18.0F, 3.0F, -9.0F, -0.2182F, 0.0F, 0.0F));
 
@@ -1800,7 +1803,7 @@ public class MatriarchFaceModel<T extends Matriarch> extends EntityModel<T> impl
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
 		float mawOpening = opening * 0.01f;
 		float secondOp = mawOpening * 0.25f;
-		if (entity.getTargetSync() != -1){
+		if (entity instanceof Matriarch matriarch && matriarch.getTargetSync() != -1){
 			if (opening < 80){
 				opening++;
 			}

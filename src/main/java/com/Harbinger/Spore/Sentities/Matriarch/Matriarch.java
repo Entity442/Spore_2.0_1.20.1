@@ -454,7 +454,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         double dz = (pos.getZ() + 0.5) - this.getZ();
         float targetRotation = (float) (Mth.atan2(-dx, -dz) * (180F / Math.PI));
         float delta = Mth.wrapDegrees(targetRotation - getRotation());
-        float step = Mth.clamp(delta, -0.5F, 0.5F);
+        float step = Mth.clamp(delta, -0.25F, 0.25F);
         setRotation(getRotation() + step);
     }
     public boolean noInfected(LivingEntity living){

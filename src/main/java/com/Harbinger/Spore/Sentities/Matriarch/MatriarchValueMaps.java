@@ -87,6 +87,7 @@ public class MatriarchValueMaps {
         put("spore:gorgon|-1",45);
         put("spore:mephitic|-1",46);
         put("spore:scavenger|-1",47);
+        put("spore:jagd|-1",48);
     }};
 
 
@@ -694,6 +695,12 @@ public class MatriarchValueMaps {
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
                 victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.scavenger_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+            }
+        });
+        put(48,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.jagd_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
             }
         });
     }};
