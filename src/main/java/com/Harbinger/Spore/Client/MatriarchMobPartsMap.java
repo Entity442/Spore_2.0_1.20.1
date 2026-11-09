@@ -233,7 +233,7 @@ public class MatriarchMobPartsMap {
             stack.pushPose();
             model.setupAnim(living,0,0,ticks,0,0);
             model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
-            model.renderToBuffer(stack,buffer.getBuffer(overlay),light, OverlayTexture.NO_OVERLAY, r,g,b,0.5f);
+            model.renderToBuffer(stack,buffer.getBuffer(overlay),light, OverlayTexture.NO_OVERLAY, r,g,b,0.75f);
             stack.popPose();
         }
     }
