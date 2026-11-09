@@ -88,6 +88,11 @@ public class MatriarchValueMaps {
         put("spore:mephitic|-1",46);
         put("spore:scavenger|-1",47);
         put("spore:jagd|-1",48);
+        put("spore:thorn|0",49);
+        put("spore:thorn|1",50);
+        put("spore:thorn|2",51);
+        put("spore:thorn|3",52);
+        put("spore:thorn|4",53);
     }};
 
 
@@ -701,6 +706,45 @@ public class MatriarchValueMaps {
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
                 victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.jagd_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+            }
+        });
+        put(49,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().thorns(Matriarch), (float) ((SConfig.SERVER.thorn_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+            }
+        });
+        put(50,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().thorns(Matriarch), (float) ((SConfig.SERVER.thorn_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+                victim.addEffect(new MobEffectInstance(MobEffects.POISON,200,0));
+                victim.addEffect(new MobEffectInstance(Seffects.CORROSION.get(),200,0));
+            }
+        });
+        put(51,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().thorns(Matriarch), (float) ((SConfig.SERVER.thorn_damage.get() * SConfig.SERVER.global_damage.get() * 1.4f) + amount));
+            }
+        });
+        put(52,new AbsorbedMobEffects(true,false,20,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                StingerProjectile stinger = new StingerProjectile(Matriarch.level(), Matriarch, 5);
+                stinger.moveTo(vec3);
+                stinger.setPoison(false);
+                double dx = victim.getX() - vec3.x;
+                double dy = victim.getY() + vec3.y;
+                double dz = victim.getZ() - vec3.z;
+                stinger.shoot(dx, dy - stinger.getY() + Math.hypot(dx, dz) * 0.2F, dz, 2f, 12.0F);
+                Matriarch.level().addFreshEntity(stinger);
+            }
+        });
+        put(53,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().thorns(Matriarch), (float) ((SConfig.SERVER.thorn_damage.get() * SConfig.SERVER.global_damage.get() * 1.4f) + amount));
             }
         });
     }};

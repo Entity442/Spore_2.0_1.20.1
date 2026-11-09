@@ -206,6 +206,11 @@ public class MatriarchMobPartsMap {
         });
         put(47,new BodyBit(new ScavengerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/scavenger.png")));
         put(48,new BodyBit(new JagdMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/jagdhund.png")));
+        put(49,new BodyBit(new ThornMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/vervathorn.png")));
+        put(50,new BodyBit(new ThornMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/toxic_vervathorn.png")));
+        put(51,new BodyBit(new ThornCMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/cactus_verva.png")));
+        put(52,new BodyBit(new ThornMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/verdathorn_skewerer.png")));
+        put(53,new BodyBit(new ThornMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/roller_verva.png")));
     }};
 
 
