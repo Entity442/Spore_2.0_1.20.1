@@ -585,6 +585,14 @@ public class Naiad extends EvolvedInfected implements WaterInfected, VariantKeep
         super.aiStep();
         if (this.singTicks > 0) {
             --this.singTicks;
+            for (int i = 0;i< random.nextInt(3,8);i++){
+                double val = (random.nextDouble() - random.nextDouble()) * 4;
+                Vec3 vec3 = this.position().add(val,0.5,val);
+                level().addParticle(
+                        ParticleTypes.NOTE,
+                        vec3.x, vec3.y, vec3.z, 0, 0.01, 0
+                );
+            }
         }
     }
     public void handleEntityEvent(byte value) {
@@ -611,14 +619,6 @@ public class Naiad extends EvolvedInfected implements WaterInfected, VariantKeep
             serverLevel.sendParticles(
                     ParticleTypes.BUBBLE,
                     px, py, pz,1,0, 0, 0, 0
-            );
-        }
-        for (int i = 0;i< random.nextInt(3,8);i++){
-            double val = random.nextDouble() - random.nextDouble();
-            vec3.add(val,0.5,val);
-            serverLevel.sendParticles(
-                    ParticleTypes.NOTE,
-                    vec3.x, vec3.y, vec3.z,1,0, 0, 0.01, 0
             );
         }
     }
