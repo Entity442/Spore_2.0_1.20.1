@@ -1,8 +1,4 @@
-package com.Harbinger.Spore.Client.Models.MatriarchBits;// Made with Blockbench 5.2.2
-// Exported for Minecraft version 1.17 or later with Mojang mappings
-// Paste this class into your mod and generate all required imports
-
-
+package com.Harbinger.Spore.Client.Models.MatriarchBits;
 import com.Harbinger.Spore.Client.Models.TentacledModel;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -1794,6 +1790,7 @@ public class MatriarchFaceModel<T extends LivingEntity> extends EntityModel<T> i
 
 		return LayerDefinition.create(meshdefinition, 1024, 1024);
 	}
+
 	private void AnimateBrain(ModelPart part , float v){
 		part.xScale = 1 + Mth.sin(v/8)/8;
 		part.yScale = 1 + Mth.cos(v/8)/7;
