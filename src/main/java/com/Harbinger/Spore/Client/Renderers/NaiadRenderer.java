@@ -1,14 +1,15 @@
 package com.Harbinger.Spore.Client.Renderers;
 
-import com.Harbinger.Spore.Client.Models.NaiadModel;
-import com.Harbinger.Spore.Client.Models.NaiadTritonModel;
-import com.Harbinger.Spore.Client.Models.TridentNaiadCharge;
+import com.Harbinger.Spore.Client.Models.*;
 import com.Harbinger.Spore.Client.Special.BaseInfectedRenderer;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Naiad;
 import com.Harbinger.Spore.Sentities.Variants.NaiadVariants;
+import com.Harbinger.Spore.Sentities.Variants.ProtectorVariants;
 import com.Harbinger.Spore.Spore;
+import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.Util;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -20,24 +21,50 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Map;
+
 @OnlyIn(Dist.CLIENT)
 public class NaiadRenderer<Type extends Naiad> extends BaseInfectedRenderer<Type , EntityModel<Type>> {
     private final EntityModel<Type> defaultModel = this.getModel();
     private final EntityModel<Type> triton;
-    private static final ResourceLocation TEXTURE =new ResourceLocation(Spore.MODID,
-            "textures/entity/naiad.png");
-    private static final ResourceLocation NAIAD_TRITON =new ResourceLocation(Spore.MODID,
-            "textures/entity/naiad_triton.png");
+    private final EntityModel<Type> hippo;
+    private final EntityModel<Type> turtle;
+    private final EntityModel<Type> blowing;
     private static final ResourceLocation EYES_TEXTURE =new ResourceLocation(Spore.MODID,
             "textures/entity/eyes/naiad.png");
+    public static final Map<NaiadVariants, ResourceLocation> TEXTURE =
+            Util.make(Maps.newEnumMap(NaiadVariants.class), (p_114874_) -> {
+                p_114874_.put(NaiadVariants.DEFAULT,
+                        new ResourceLocation(Spore.MODID, "textures/entity/naiad.png"));
+                p_114874_.put(NaiadVariants.TRITON,
+                        new ResourceLocation(Spore.MODID, "textures/entity/naiad_triton.png"));
+                p_114874_.put(NaiadVariants.TURTLE,
+                        new ResourceLocation(Spore.MODID, "textures/entity/turtle_naiad.png"));
+                p_114874_.put(NaiadVariants.HIPPO,
+                        new ResourceLocation(Spore.MODID, "textures/entity/hippo_naiad.png"));
+                p_114874_.put(NaiadVariants.BLOWING,
+                        new ResourceLocation(Spore.MODID, "textures/entity/naiad_sing.png"));
+            });
 
 
     public NaiadRenderer(EntityRendererProvider.Context context) {
         super(context, new NaiadModel<>(context.bakeLayer(NaiadModel.LAYER_LOCATION)), 1f);
         triton = new NaiadTritonModel<>(context.bakeLayer(NaiadTritonModel.LAYER_LOCATION));
+        hippo = new HippocampusNaiadModel<>(context.bakeLayer(HippocampusNaiadModel.LAYER_LOCATION));
+        turtle = new TurtleNaiadModel<>(context.bakeLayer(TurtleNaiadModel.LAYER_LOCATION));
+        blowing = new BlowingNaiadModel<>(context.bakeLayer(BlowingNaiadModel.LAYER_LOCATION));
         addLayer(new NaiadChargeRenderer<>(this));
     }
 
+    public EntityModel<Type> getModel(int var){
+        return switch (var) {
+            case 1 -> triton;
+            case 2 -> turtle;
+            case 3 -> hippo;
+            case 4 -> blowing;
+            default -> defaultModel;
+        };
+    }
 
     @Override
     protected void scale(Type type, PoseStack poseStack, float p_115316_) {
@@ -48,7 +75,7 @@ public class NaiadRenderer<Type extends Naiad> extends BaseInfectedRenderer<Type
 
     @Override
     public ResourceLocation getTextureLocation(Type entity) {
-        return entity.getVariant() == NaiadVariants.TRITON ? NAIAD_TRITON : TEXTURE;
+        return TEXTURE.get(entity.getVariant());
     }
 
     @Override
@@ -58,11 +85,11 @@ public class NaiadRenderer<Type extends Naiad> extends BaseInfectedRenderer<Type
 
     @Override
     public void render(Type type, float value1, float value2, PoseStack stack, MultiBufferSource bufferSource, int light) {
-        this.model = type.getVariant() == NaiadVariants.TRITON ? triton : defaultModel;
+        this.model = getModel(type.getTypeVariant());
         super.render(type, value1, value2, stack, bufferSource, light);
     }
 
-    public class NaiadChargeRenderer<T extends Naiad> extends RenderLayer<T,EntityModel<T>> {
+    public static class NaiadChargeRenderer<T extends Naiad> extends RenderLayer<T,EntityModel<T>> {
         private final TridentNaiadCharge<T> model;
         public static final ResourceLocation TEXTURE = new ResourceLocation("minecraft:textures/entity/trident_riptide.png");
         public NaiadChargeRenderer(RenderLayerParent<T, EntityModel<T>> renderer) {

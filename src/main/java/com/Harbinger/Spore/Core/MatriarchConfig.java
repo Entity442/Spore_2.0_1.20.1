@@ -53,7 +53,7 @@ public class MatriarchConfig {
                             ,"spore:chemist|1|7","spore:chemist|2|7","spore:chemist|3|8","spore:chemist|4|7","spore:conductor|0|7","spore:conductor|1|7"
                             ,"spore:conductor|2|7","spore:conductor|3|7","spore:conductor|4|7"
                             ,"spore:gargoyle|0|5","spore:gargoyle|1|6","spore:gargoyle|2|7","spore:gargoyle|3|6","spore:gargoyle|4|7"
-                            ,"spore:naiad|0|3","spore:naiad|1|4","spore:mephitic|-1|8","spore:gorgon|-1|7"), o -> o instanceof String);
+                            ,"spore:naiad|0|3","spore:naiad|1|4","spore:naiad|2|4","spore:naiad|3|4","spore:naiad|4|4","spore:mephitic|-1|8","spore:gorgon|-1|7"), o -> o instanceof String);
             this.extreme = builder.defineList("Extreme units",
                     Lists.newArrayList("spore:wendigo|-1|8","spore:inquisitor|-1|12","spore:hollen|-1|6","spore:grober|-1|12"
                             ,"spore:berserker|-1|16","spore:hevoker|-1|20","spore:brot|-1|8","spore:ogre|-1|10","spore:hvindicator|-1|14"), o -> o instanceof String);
@@ -68,7 +68,7 @@ public class MatriarchConfig {
                             ,"spore:umarmed|0|1","spore:umarmed|1|2","spore:umarmed|2|2","spore:umarmed|3|2","spore:usurper|0|4","spore:usurper|1|4","spore:usurper|2|4"
                             ,"spore:braurei|0|4","spore:braurei|1|4"), o -> o instanceof String);
             this.support_buffs = builder.defineList("Support units",
-                    Lists.newArrayList("spore:braurei|0|4","spore:inf_witch|-1|3","spore:inebriater|-1|5" ,"spore:howler|0|6"), o -> o instanceof String);
+                    Lists.newArrayList("spore:braurei|0|4","spore:inf_witch|-1|3","spore:inebriater|-1|5" ,"spore:howler|0|6","spore:naiad|2|4"), o -> o instanceof String);
             this.support_debuffs = builder.defineList("Debuffs units",
                     Lists.newArrayList("spore:braurei|1|4","spore:inf_diseased_villager|-1|2","spore:griefer|1|4","spore:griefer|2|3","spore:griefer|3|3"
                             ,"spore:braiomil|-1|3","spore:biobloob|-1|8","spore:gargoyle|1|6","spore:gargoyle|4|7","spore:volatile|-1|8"
@@ -79,7 +79,7 @@ public class MatriarchConfig {
                     Lists.newArrayList("spore:griefer|1|4","spore:chemist|0|6","spore:chemist|1|7","spore:chemist|2|7","spore:chemist|3|8","spore:chemist|4|7"
                             ,"spore:conductor|0|7","spore:conductor|1|7","spore:conductor|2|7","spore:umarmed|1|2","spore:usurper|0|4","spore:usurper|1|4"), o -> o instanceof String);
             this.water_users = builder.defineList("Water units",
-                    Lists.newArrayList("spore:inf_drowned|-1|1","spore:bloater|-1|4","spore:naiad|0|3","spore:naiad|1|4"), o -> o instanceof String);
+                    Lists.newArrayList("spore:inf_drowned|-1|1","spore:bloater|-1|4","spore:naiad|0|3","spore:naiad|1|4","spore:naiad|2|4","spore:naiad|3|4","spore:naiad|4|4"), o -> o instanceof String);
             this.ranged_users = builder.defineList("Ranged Attack Using units",
                     Lists.newArrayList("spore:inf_pillager|0|2","spore:inf_pillager|1|2","spore:chemist|1|7","spore:chemist|2|7","spore:chemist|3|8","spore:chemist|4|7"
                             ,"spore:conductor|-1|7","spore:usurper|0|4","spore:usurper|1|4","spore:usurper|2|4","spore:spitter|0|3","spore:spitter|1|3",
