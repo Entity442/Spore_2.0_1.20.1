@@ -72,7 +72,12 @@ public class Naiad extends EvolvedInfected implements WaterInfected, VariantKeep
     @Override
     protected void addRegularGoals() {
         super.addRegularGoals();
-        this.goalSelector.addGoal(1,new TransportInfected<>(this,Mob.class, 1.1, List.of(MatriarchConfig.SERVER.basic.get())));
+        this.goalSelector.addGoal(1,new TransportInfected<>(this,Mob.class, 1.1, List.of(MatriarchConfig.SERVER.basic.get())){
+            @Override
+            public boolean canUse() {
+                return getVariant() == NaiadVariants.HIPPO && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(1, new NaiadChargeGoal(this));
         this.goalSelector.addGoal(3, new BreakBoatsGoal(this,1.2));
         this.goalSelector.addGoal(4, new CustomMeleeAttackGoal(this, 1, false) {
