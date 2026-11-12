@@ -211,6 +211,12 @@ public class MatriarchMobPartsMap {
         put(51,new BodyBit(new ThornCMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/cactus_verva.png")));
         put(52,new BodyBit(new ThornMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/verdathorn_skewerer.png")));
         put(53,new BodyBit(new ThornMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/roller_verva.png")));
+        put(54,new BodyBit(new BloaterMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/bloater.png")));
+        put(55,new BodyBit(new NaiadMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/naiad.png")));
+        put(56,new BodyBit(new NaiadTMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/naiad_triton.png")));
+        put(57,new BodyBit(new NaiadTTMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/turtle_naiad.png")));
+        put(58,new BodyBit(new NaiadHMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/hippo_naiad.png")));
+        put(59,new BodyBit(new NaiadBMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/naiad_sing.png")));
     }};
 
 

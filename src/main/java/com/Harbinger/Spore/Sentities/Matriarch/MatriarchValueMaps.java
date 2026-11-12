@@ -93,6 +93,12 @@ public class MatriarchValueMaps {
         put("spore:thorn|2",51);
         put("spore:thorn|3",52);
         put("spore:thorn|4",53);
+        put("spore:bloater|-1",54);
+        put("spore:naiad|0",55);
+        put("spore:naiad|1",56);
+        put("spore:naiad|2",57);
+        put("spore:naiad|3",58);
+        put("spore:naiad|4",59);
     }};
 
 
@@ -745,6 +751,60 @@ public class MatriarchValueMaps {
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
                 victim.hurt(Matriarch.damageSources().thorns(Matriarch), (float) ((SConfig.SERVER.thorn_damage.get() * SConfig.SERVER.global_damage.get() * 1.4f) + amount));
+            }
+        });
+        put(54,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                Matriarch.level().explode(Matriarch,victim.getX(),victim.getY()+(victim.getBbHeight() * 0.5),victim.getZ(),2, Level.ExplosionInteraction.NONE);
+                victim.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),200,2));
+                victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,200,0));
+            }
+        });
+        put(55,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.naiad_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+            }
+        });
+        put(56,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.naiad_damage.get() * SConfig.SERVER.global_damage.get() * 1.5f) + amount));
+            }
+        });
+        put(57,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.naiad_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+            }
+        });
+        put(58,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.naiad_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+            }
+        });
+        put(59,new AbsorbedMobEffects(true,false,40,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                if (!(Matriarch.level() instanceof ServerLevel serverLevel)){
+                    return;
+                }
+                victim.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),100,1));
+                Vec3 end = victim.position().add(0, victim.getEyeHeight() * 0.5, 0);
+                Vec3 direction = end.subtract(vec3);
+                for (int i = 0; i <= 20; i++) {
+                    double progress = i / 20.0;
+                    double px = vec3.x + direction.x * progress;
+                    double py = vec3.y + direction.y * progress;
+                    double pz = vec3.z + direction.z * progress;
+
+                    serverLevel.sendParticles(
+                            ParticleTypes.BUBBLE,
+                            px, py, pz,1,0, 0, 0, 0
+                    );
+                }
             }
         });
     }};
