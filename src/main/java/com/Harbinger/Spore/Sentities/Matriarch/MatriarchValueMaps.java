@@ -807,6 +807,18 @@ public class MatriarchValueMaps {
                 }
             }
         });
+        put(60,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.inf_evo_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+            }
+        });
+        put(61,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.inf_vin_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+            }
+        });
     }};
 
 

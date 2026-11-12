@@ -217,6 +217,42 @@ public class MatriarchMobPartsMap {
         put(57,new BodyBit(new NaiadTTMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/turtle_naiad.png")));
         put(58,new BodyBit(new NaiadHMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/hippo_naiad.png")));
         put(59,new BodyBit(new NaiadBMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/naiad_sing.png")));
+        put(60,new BodyBit(new EvokerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_evoker.png")){
+            private final ItemStack TOTEM = new ItemStack(Items.TOTEM_OF_UNDYING);
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                if (model instanceof ItemUsageMT mt){
+                    for(ModelPart part : mt.getModelList()){
+                        part.translateAndRotate(stack);
+                    }
+                    stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                    stack.translate(0.15,0.35,-0.15);
+                    itemInHandRenderer.renderItem(living,TOTEM, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
+                }
+                stack.popPose();
+            }
+        });
+        put(61,new BodyBit(new VindicatorMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inf_vindicator.png")){
+            private final ItemStack AXE = new ItemStack(Items.IRON_AXE);
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                if (model instanceof ItemUsageMT mt){
+                    for(ModelPart part : mt.getModelList()){
+                        part.translateAndRotate(stack);
+                    }
+                    stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                    stack.translate(0.15,0.35,-0.15);
+                    itemInHandRenderer.renderItem(living,AXE, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
+                }
+                stack.popPose();
+            }
+        });
     }};
 
 

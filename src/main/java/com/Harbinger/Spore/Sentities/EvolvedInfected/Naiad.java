@@ -603,7 +603,15 @@ public class Naiad extends EvolvedInfected implements WaterInfected, VariantKeep
         }
     }
 
-    void handleSirenNaiad(LivingEntity target,ServerLevel serverLevel){
+    @Override
+    protected void positionRider(Entity entity, MoveFunction p_19958_) {
+        super.positionRider(entity, p_19958_);
+        if (tickCount % 200 == 0 && entity instanceof LivingEntity living){
+            living.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING,600,0,false,false));
+        }
+    }
+
+    void handleSirenNaiad(LivingEntity target, ServerLevel serverLevel){
         this.singTicks = 10;
         this.level().broadcastEntityEvent(this, (byte)4);
         target.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),100,1));
