@@ -3,7 +3,10 @@ package com.Harbinger.Spore.Sentities.Matriarch;
 import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.Damage.SdamageTypes;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
+import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Projectile.*;
+import com.Harbinger.Spore.Sentities.Variants.ChemistVariants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -11,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -36,6 +40,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 public class MatriarchValueMaps {
     public static final Map<String,Integer> ID_MAP = new HashMap<>(){{
@@ -102,6 +107,11 @@ public class MatriarchValueMaps {
         put("spore:inf_evoker|-1",60);
         put("spore:inf_vindicator|-1",61);
         put("spore:inebriater|-1",62);
+        put("spore:chemist|0",63);
+        put("spore:chemist|1",64);
+        put("spore:chemist|2",65);
+        put("spore:chemist|3",66);
+        put("spore:chemist|4",67);
     }};
 
 
@@ -828,6 +838,111 @@ public class MatriarchValueMaps {
                 victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.ineb_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
             }
         });
+        put(63,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.chemist_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+                victim.setRemainingFireTicks(200);
+            }
+        });
+        put(64,new AbsorbedMobEffects(true,false,20,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                TarBall projectile = new TarBall(Matriarch, Matriarch.level(), Utilities.TARGET_SELECTOR_PREDICATE,1f,1);
+                double dx = victim.getX() - vec3.x;
+                double dy = victim.getY() - vec3.y;
+                double dz = victim.getZ() - vec3.z;
+                projectile.moveTo(vec3);
+                projectile.shoot(dx, dy - projectile.getY() + Math.hypot(dx, dz) * 0.05F, dz, 1f * 2, 12.0F);
+                Matriarch.level().addFreshEntity(projectile);
+            }
+        });
+        put(65,new AbsorbedMobEffects(true,false,20,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                TarBall projectile = new TarBall(Matriarch, Matriarch.level(), Utilities.TARGET_SELECTOR_PREDICATE,1f,1);
+                double dx = victim.getX() - vec3.x;
+                double dy = victim.getY() - vec3.y;
+                double dz = victim.getZ() - vec3.z;
+                projectile.setIgnited(true);
+                projectile.moveTo(vec3);
+                projectile.shoot(dx, dy - projectile.getY() + Math.hypot(dx, dz) * 0.05F, dz, 1f * 2, 12.0F);
+                Matriarch.level().addFreshEntity(projectile);
+            }
+        });
+        put(66,new AbsorbedMobEffects(false,true,0,20){
+
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.chemist_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+                victim.setRemainingFireTicks(200);
+            }
+            @Override
+            public boolean canCast(Level level, Vec3 vec3) {
+                if (level instanceof ServerLevel serverLevel){
+                    float randomX = (float) (vec3.x + (random.nextFloat() -random.nextFloat()) * 4);
+                    float randomY = (float) (vec3.y  + (random.nextFloat() -random.nextFloat()) * 4);
+                    float randomZ = (float) (vec3.z + (random.nextFloat() -random.nextFloat()) * 4);
+                    serverLevel.sendParticles(ParticleTypes.SMALL_FLAME,
+                            randomX, randomY, randomZ
+                            ,1,1,0, 0, 0);
+
+                }
+                return super.canCast(level, vec3);
+            }
+
+            @Override
+            public void castAttack(LivingEntity Matriarch, Vec3 vec3) {
+                AABB aabb = new AABB(vec3.x-4,vec3.y-4,vec3.z-4,vec3.x+4,vec3.y+4,vec3.z+4);
+                List<LivingEntity> entities = Matriarch.level().getEntitiesOfClass(LivingEntity.class, aabb,entity -> {return Utilities.TARGET_SELECTOR.Test(entity);
+                });
+                if (entities.isEmpty()){
+                    return;
+                }
+                for (LivingEntity living : entities){
+                    living.setRemainingFireTicks(40);
+                }
+            }
+        });
+        put(67,new AbsorbedMobEffects(false,true,0,40){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.chemist_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+                victim.setRemainingFireTicks(200);
+            }
+            @Override
+            public boolean canCast(Level level, Vec3 vec3) {
+                if (level instanceof ServerLevel serverLevel){
+                    float randomX = (float) (vec3.x + (random.nextFloat() -random.nextFloat()) * 4);
+                    float randomY = (float) (vec3.y  + (random.nextFloat() -random.nextFloat()) * 4);
+                    float randomZ = (float) (vec3.z + (random.nextFloat() -random.nextFloat()) * 4);
+                    serverLevel.sendParticles(ParticleTypes.SOUL,
+                            randomX, randomY, randomZ
+                            ,1,1,0, 0, 0);
+
+                }
+                return super.canCast(level, vec3);
+            }
+
+            @Override
+            public void castAttack(LivingEntity Matriarch, Vec3 vec3) {
+                AABB aabb = new AABB(vec3.x-4,vec3.y-4,vec3.z-4,vec3.x+4,vec3.y+4,vec3.z+4);
+                List<LivingEntity> entities = Matriarch.level().getEntitiesOfClass(LivingEntity.class, aabb);
+                if (entities.isEmpty()){
+                    return;
+                }
+                for (LivingEntity living : entities){
+                    if ((living instanceof UtilityEntity || living instanceof Infected)){
+                        living.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE,600,0));
+                    }else {
+                        if (Utilities.TARGET_SELECTOR.Test(living) && !Utilities.helmetList().contains(living.getItemBySlot(EquipmentSlot.HEAD).getItem())){
+                            living.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),400,1));
+                            living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,600,0));
+                        }
+                    }
+                }
+            }
+        });
     }};
 
 
@@ -842,6 +957,7 @@ public class MatriarchValueMaps {
         public final int castAOE;
         public int shootTick = 0;
         public int castTick = 0;
+        public final RandomSource random = RandomSource.create();
 
         public AbsorbedMobEffects(boolean isRanged, boolean hasAOEEffects, int shoot, int castAOE) {
             this.isRanged = isRanged;
