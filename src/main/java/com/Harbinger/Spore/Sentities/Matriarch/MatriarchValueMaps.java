@@ -753,10 +753,11 @@ public class MatriarchValueMaps {
                 StingerProjectile stinger = new StingerProjectile(Matriarch.level(), Matriarch, 5);
                 stinger.moveTo(vec3);
                 stinger.setPoison(false);
-                double dx = victim.getX() - vec3.x;
-                double dy = victim.getY() + vec3.y;
-                double dz = victim.getZ() - vec3.z;
-                stinger.shoot(dx, dy - stinger.getY() + Math.hypot(dx, dz) * 0.2F, dz, 2f, 12.0F);
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY() - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                stinger.shoot(d0, d1 + d3 * 0.1D, d2, 2F, 8.0F);
                 Matriarch.level().addFreshEntity(stinger);
             }
         });
@@ -849,11 +850,12 @@ public class MatriarchValueMaps {
             @Override
             public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
                 TarBall projectile = new TarBall(Matriarch, Matriarch.level(), Utilities.TARGET_SELECTOR_PREDICATE,1f,1);
-                double dx = victim.getX() - vec3.x;
-                double dy = victim.getY() - vec3.y;
-                double dz = victim.getZ() - vec3.z;
                 projectile.moveTo(vec3);
-                projectile.shoot(dx, dy - projectile.getY() + Math.hypot(dx, dz) * 0.05F, dz, 1f * 2, 12.0F);
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY() - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                projectile.shoot(d0, d1 + d3 * 0.1D, d2, 2F, 8.0F);
                 Matriarch.level().addFreshEntity(projectile);
             }
         });
@@ -861,12 +863,13 @@ public class MatriarchValueMaps {
             @Override
             public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
                 TarBall projectile = new TarBall(Matriarch, Matriarch.level(), Utilities.TARGET_SELECTOR_PREDICATE,1f,1);
-                double dx = victim.getX() - vec3.x;
-                double dy = victim.getY() - vec3.y;
-                double dz = victim.getZ() - vec3.z;
                 projectile.setIgnited(true);
                 projectile.moveTo(vec3);
-                projectile.shoot(dx, dy - projectile.getY() + Math.hypot(dx, dz) * 0.05F, dz, 1f * 2, 12.0F);
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY() - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                projectile.shoot(d0, d1 + d3 * 0.1D, d2, 2F, 8.0F);
                 Matriarch.level().addFreshEntity(projectile);
             }
         });
