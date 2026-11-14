@@ -253,6 +253,20 @@ public class MatriarchMobPartsMap {
                 stack.popPose();
             }
         });
+        put(62,new BodyBit(new VolatileTMPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inebriater.png")){
+            private static final ResourceLocation GLOW = new ResourceLocation(Spore.MODID,
+                    "textures/entity/eyes/inebriater_ef.png");
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                VertexConsumer type = buffer.getBuffer(SporeRenderTypes.glowingTranslucent(GLOW));
+                float alpha = 0.5F + 0.5F * Mth.sin(ticks * 0.1F);
+                model.renderToBuffer(stack,type,light, OverlayTexture.NO_OVERLAY, 1,1,1,alpha);
+                stack.popPose();
+            }
+        });
     }};
 
 

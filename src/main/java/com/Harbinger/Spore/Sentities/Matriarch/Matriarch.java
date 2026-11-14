@@ -294,7 +294,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             this.makeStuckInBlock(Blocks.AIR.defaultBlockState(), new Vec3(0, 1, 0));
         }
         if (!level().isClientSide){
-            if (tickCount % 5 == 0){
+            if (tickCount % 20 == 0){
                 allocateTargetsForTentacles();
             }
             for (MatriarchOffensiveTentacles offensiveTentacles : matriarchOffensiveTentacles){

@@ -99,6 +99,9 @@ public class MatriarchValueMaps {
         put("spore:naiad|2",57);
         put("spore:naiad|3",58);
         put("spore:naiad|4",59);
+        put("spore:inf_evoker|-1",60);
+        put("spore:inf_vindicator|-1",61);
+        put("spore:inebriater|-1",62);
     }};
 
 
@@ -817,6 +820,12 @@ public class MatriarchValueMaps {
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
                 victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.inf_vin_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
+            }
+        });
+        put(62,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.ineb_damage.get() * SConfig.SERVER.global_damage.get()) + amount));
             }
         });
     }};
