@@ -62,9 +62,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
                 for (IkMatriarchCoolingTendrils ikMatriarchCoolingTendrils : type.getCoolingTendril()){
                     renderCoolingTentacle(stack,type,light,bufferSource,ikMatriarchCoolingTendrils,partial);
                 }
-                for (int slot : type.getOffensiveTentacleSlots()) {
-                    renderOffensiveTentacle(stack, type, light, bufferSource, type.getMatriarchOffensiveTentacles(slot), partial);
-                }
+                for (int slot : type.getOffensiveTentacleSlots()) {renderOffensiveTentacle(stack, type, light, bufferSource, type.getMatriarchOffensiveTentacles(slot), partial);}
             }
             stack.popPose();
         }

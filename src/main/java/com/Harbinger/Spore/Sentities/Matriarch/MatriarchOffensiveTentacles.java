@@ -22,7 +22,6 @@ public class MatriarchOffensiveTentacles {
     protected final Matriarch matriarch;
     protected final int slot;
     protected final List<Vec3> entities = new ArrayList<>();
-    protected final List<Vec3> entitiesOld = new ArrayList<>();
     protected final Map<Integer, Integer> segmentEffectIds = new HashMap<>();
 
     protected final List<AABB> hitboxes = new ArrayList<>();
@@ -540,20 +539,9 @@ public class MatriarchOffensiveTentacles {
         entities.set(index, target);
     }
 
-    /**
-     * IK tick.
-     *
-     * Chain is TIP-FIRST:
-     *   entities.get(0)            = tip  (driven by smoothedTipPos)
-     *   entities.get(size - 1)     = base (driven by smoothedBasePos)
-     *
-     * Propagation: base is pinned, then we walk from base toward tip so the
-     * tip inherits the base's orientation and the segment lengths are enforced
-     * outward-to-inward. This mirrors the original solver, just flipped in index.
-     */
+
     public void applyIK() {
         tickAttack();
-
         Vec3 basePos = getBaseWorldPos();
         Vec3 rawTip  = computeRawTip();
         if (smoothedTipPos == null) smoothedTipPos = rawTip;
@@ -561,7 +549,6 @@ public class MatriarchOffensiveTentacles {
 
         maintainChain(basePos, smoothedTipPos);
         if (entities.size() < 3) return;
-        entitiesOld.addAll(entities);
         applyIdleMovement();
 
         int last = entities.size() - 1;
@@ -569,8 +556,6 @@ public class MatriarchOffensiveTentacles {
         // Step 1: pin base to smoothedBasePos.
         entities.set(last, smoothedBasePos);
 
-        // Step 2: walk from base toward tip enforcing segment length.
-        //   For index i (i from last-1 down to 0), place it at parent + dir*SEG.
         for (int i = last - 1; i >= 0; i--) {
             Vec3 parent = entities.get(i + 1);
             Vec3 dir = entities.get(i).subtract(parent);
@@ -594,8 +579,6 @@ public class MatriarchOffensiveTentacles {
         updateSegmentHitboxes();
         applySegmentImpacts();
         syncTentacles();
-
-        entitiesOld.clear();
     }
     public void syncTentacles() {
         Level level = matriarch.level();
@@ -604,14 +587,10 @@ public class MatriarchOffensiveTentacles {
         List<ServerPlayer> players = serverLevel.players();
         if (players.isEmpty()) return;
         List<TentacleVectorHelper> helpers = new ArrayList<>();
-        if (entities.size() != entitiesOld.size()){
-            return;
-        }
+
         for (int i = 0; i < entities.size(); i++) {
             Vec3 vec3P = entities.get(i);
-            Vec3 vec3Old = entitiesOld.get(i);
-            Vec3 finalVec3 = vec3Old.lerp(vec3P,0.25);
-            helpers.add(new TentacleVectorHelper(finalVec3, segmentEffectIds.getOrDefault(i, -1)));
+            helpers.add(new TentacleVectorHelper(vec3P, segmentEffectIds.getOrDefault(i, -1)));
         }
         for (ServerPlayer player : players) {
             if (player.position().distanceTo(matriarch.position()) < 1024) {

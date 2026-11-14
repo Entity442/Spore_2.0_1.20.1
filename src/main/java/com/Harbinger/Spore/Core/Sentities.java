@@ -527,6 +527,6 @@ public class Sentities {
 
 
     public static final Supplier<EntityType<Matriarch>> MATRIARCH = SPORE_ENTITIES.register("matriarch",
-            () -> EntityType.Builder.of(Matriarch::new, ORGANOID).sized(9, 9)
+            () -> EntityType.Builder.of(Matriarch::new, ORGANOID).sized(9, 9).clientTrackingRange(64)
                     .build(new ResourceLocation(Spore.MODID, "matriarch").toString()));
 }

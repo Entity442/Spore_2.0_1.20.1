@@ -26,6 +26,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
@@ -126,15 +127,11 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
 
     public List<TentacleVectorHelper> getMatriarchOffensiveTentacles(int slot) {
-        return clientTentacleVectors.getOrDefault(slot, List.of());
+        return clientTentacleVectors.get(slot);
     }
 
-    public void setClientTentacleVectors(
-            int slot,
-            List<TentacleVectorHelper> vectors
-    ) {
+    public void setClientTentacleVectors(int slot, List<TentacleVectorHelper> vectors) {
         if (slot < 0) return;
-
         clientTentacleVectors.put(slot, new ArrayList<>(vectors));
     }
     public void addBodyVectors(List<Vec3> vec3List){
@@ -294,7 +291,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             this.makeStuckInBlock(Blocks.AIR.defaultBlockState(), new Vec3(0, 1, 0));
         }
         if (!level().isClientSide){
-            if (tickCount % 20 == 0){
+            if (tickCount % 40 == 0){
                 allocateTargetsForTentacles();
             }
             for (MatriarchOffensiveTentacles offensiveTentacles : matriarchOffensiveTentacles){
@@ -320,6 +317,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
 
         if (tickCount % 200 == 0){
+            Difficulty difficulty = level().getDifficulty();
+            if (difficulty.equals(Difficulty.PEACEFUL)){
+                return;
+            }
             List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class,this.getBoundingBox().inflate(128));
             if (targets.isEmpty()){
                 return;
@@ -335,7 +336,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
 
     public void allocateTargetsForTentacles() {
-        AABB aabb = this.getBoundingBox().inflate(128,64,128);
+        AABB aabb = this.getBoundingBox().inflate(96,64,96);
         List<LivingEntity> validTargets = level().getEntitiesOfClass(LivingEntity.class, aabb, entity ->
                 entity != this &&
                         entity.isAlive() &&
@@ -403,7 +404,6 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             assigned[ti]++;
 
             if (!tentacle.isAvailable()) continue;
-            if (tickCount % 20 != 0) continue;
             if (Math.random() > 0.20) continue;
 
             double mobDist = bestTarget.distanceTo(this);
