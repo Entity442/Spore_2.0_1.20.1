@@ -268,7 +268,8 @@ public class MatriarchMobPartsMap {
             }
         });
         put(63,new BodyBit(new ChemistMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/chemist.png")));
-        //64 65
+        put(64,new BodyBit(new ChemistMMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/chemist_mechanic.png")));
+        put(65,new BodyBit(new ChemistPMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/pyro_chemist.png")));
         put(66,new BodyBit(new ChemistMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/burst_chemist.png")));
         put(67,new BodyBit(new ChemistMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/spreader_chemist.png")));
     }};
