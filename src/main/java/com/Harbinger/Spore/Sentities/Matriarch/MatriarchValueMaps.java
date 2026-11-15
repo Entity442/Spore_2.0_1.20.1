@@ -2,15 +2,17 @@ package com.Harbinger.Spore.Sentities.Matriarch;
 
 import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.Damage.SdamageTypes;
+import com.Harbinger.Spore.ExtremelySusThings.Package.MatriarchElectricityPackage;
+import com.Harbinger.Spore.ExtremelySusThings.SporePacketHandler;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Projectile.*;
-import com.Harbinger.Spore.Sentities.Variants.ChemistVariants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -21,6 +23,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -37,10 +40,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 
 public class MatriarchValueMaps {
     public static final Map<String,Integer> ID_MAP = new HashMap<>(){{
@@ -112,6 +115,11 @@ public class MatriarchValueMaps {
         put("spore:chemist|2",65);
         put("spore:chemist|3",66);
         put("spore:chemist|4",67);
+        put("spore:conductor|0",68);
+        put("spore:conductor|1",69);
+        put("spore:conductor|2",70);
+        put("spore:conductor|3",71);
+        put("spore:conductor|4",72);
     }};
 
 
@@ -946,6 +954,59 @@ public class MatriarchValueMaps {
                 }
             }
         });
+        put(68,new AbsorbedMobEffects(true,false,30,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                int voltageModifier = victim instanceof IronGolem ? 3 : 1;
+                float dmg = (float) (SConfig.SERVER.conductor_el_discharge_damage.get() * SConfig.SERVER.global_damage.get() * voltageModifier);
+                sendSparkToClient(Matriarch,vec3,victim.position().add(0,victim.getBbHeight() * 0.5f,0));
+                if (victim.hurt(Matriarch.damageSources().lightningBolt(), dmg)) {
+                    victim.setRemainingFireTicks(100);
+                    Matriarch.level().playSound((Player)null, vec3.x(), vec3.y(), vec3.z(), Ssounds.ELECTRIC_DISCHARGE.get(), Matriarch.getSoundSource(), 1f, 1f);
+                }
+            }
+        });
+        put(69,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().lightningBolt(), (float) (SConfig.SERVER.conductor_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(70,new AbsorbedMobEffects(true,false,60,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                int voltageModifier = victim instanceof IronGolem ? 3 : 1;
+                float dmg = (float) (SConfig.SERVER.conductor_el_discharge_damage.get() * SConfig.SERVER.global_damage.get() * voltageModifier * 2);
+                sendSparkToClient(Matriarch,vec3,victim.position().add(0,victim.getBbHeight() * 0.5f,0));
+                if (victim.hurt(Matriarch.damageSources().lightningBolt(), dmg)) {
+                    victim.setRemainingFireTicks(100);
+                    Matriarch.level().playSound((Player)null, vec3.x(), vec3.y(), vec3.z(), Ssounds.ELECTRIC_DISCHARGE.get(), Matriarch.getSoundSource(), 1f, 1f);
+                }
+            }
+        });
+        put(71,new AbsorbedMobEffects(true,false,30,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                List<LivingEntity> victims = victim.level().getEntitiesOfClass(
+                        LivingEntity.class, victim.getBoundingBox().inflate(6, 1, 6),
+                        entity -> entity != victim && Utilities.TARGET_SELECTOR.Test(entity));
+                victims.sort(Comparator.comparingDouble(victim::distanceToSqr));
+                float voltageModifier = victim instanceof IronGolem ? 1.5f : 0.5f;
+                float dmg = (float) (SConfig.SERVER.conductor_el_discharge_damage.get() * SConfig.SERVER.global_damage.get() * voltageModifier);
+                int chains = Math.min(victims.size(), 3);
+                Vec3 vec4 = vec3;
+                for (int i = 0; i < chains; i++) {
+                    LivingEntity living = victims.get(i);
+                    Vec3 vec5 = living.position().add(0,living.getBbHeight() * 0.5f,0);
+                    sendSparkToClient(Matriarch,vec4,vec5);
+                    vec4 = vec5;
+                    if (living.hurt(Matriarch.damageSources().lightningBolt(), dmg)) {
+                        living.setRemainingFireTicks(40);
+                        Matriarch.level().playSound((Player)null, vec3.x(), vec3.y(), vec3.z(), Ssounds.ELECTRIC_DISCHARGE.get(), Matriarch.getSoundSource(), 1f, 1f);
+                    }
+                }
+            }
+        });
     }};
 
 
@@ -997,6 +1058,19 @@ public class MatriarchValueMaps {
                 castTick++;
             }
             return false;
+        }
+        public void sendSparkToClient(LivingEntity matriarch,Vec3 start,Vec3 end){
+            Level level = matriarch.level();
+            if (!(level instanceof ServerLevel serverLevel)) return;
+
+            List<ServerPlayer> players = serverLevel.players();
+            if (players.isEmpty()) return;
+            for (ServerPlayer player : players) {
+                if (player.position().distanceTo(matriarch.position()) < 64) {
+                    SporePacketHandler.sendToClient(
+                            new MatriarchElectricityPackage(matriarch.getId(),start,end), player);
+                }
+            }
         }
 
         public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3){

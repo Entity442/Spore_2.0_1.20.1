@@ -5,6 +5,7 @@ import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.Sentities.AmbientSparks;
 import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
@@ -73,7 +74,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     protected final IkMatriarchCoolingTendrils[] coolingTendrils;
     protected final MatriarchOffensiveTentacles[] matriarchOffensiveTentacles;
     protected final Map<Integer, List<TentacleVectorHelper>> clientTentacleVectors = new HashMap<>();
-    protected final List<Vec3> bodyRendering = new ArrayList<>();
+    protected List<AmbientSparks> clientSparks = new ArrayList<>();
 
     public Matriarch(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -125,6 +126,12 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 clientTentacleVectors.keySet()
         );
     }
+    public List<AmbientSparks> getSparks(){
+        return clientSparks;
+    }
+    public void addSpark(Vec3 start, Vec3 end){
+        clientSparks.add(new AmbientSparks(start,null,this,end,20));
+    }
 
     public List<TentacleVectorHelper> getMatriarchOffensiveTentacles(int slot) {
         return clientTentacleVectors.get(slot);
@@ -133,13 +140,6 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public void setClientTentacleVectors(int slot, List<TentacleVectorHelper> vectors) {
         if (slot < 0) return;
         clientTentacleVectors.put(slot, new ArrayList<>(vectors));
-    }
-    public void addBodyVectors(List<Vec3> vec3List){
-        bodyRendering.clear();
-        bodyRendering.addAll(vec3List);
-    }
-    public List<Vec3> getBodyRendering(){
-        return bodyRendering;
     }
 
     @Override
@@ -296,6 +296,17 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             }
             for (MatriarchOffensiveTentacles offensiveTentacles : matriarchOffensiveTentacles){
                 offensiveTentacles.applyIK();
+            }
+        }else {
+            if (!clientSparks.isEmpty()) {
+                Iterator<AmbientSparks> it = clientSparks.iterator();
+                while (it.hasNext()) {
+                    AmbientSparks spark = it.next();
+                    spark.TickSpark();
+                    if (spark.life >= spark.maxLife) {
+                        it.remove();
+                    }
+                }
             }
         }
         matriarchBody.applyIK();

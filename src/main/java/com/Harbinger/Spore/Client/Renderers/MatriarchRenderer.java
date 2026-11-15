@@ -2,6 +2,7 @@ package com.Harbinger.Spore.Client.Renderers;
 
 import com.Harbinger.Spore.Client.MatriarchMobPartsMap;
 import com.Harbinger.Spore.Client.Models.MatriarchBits.*;
+import com.Harbinger.Spore.Sentities.AmbientSparks;
 import com.Harbinger.Spore.Sentities.Matriarch.IkMatriarchBody;
 import com.Harbinger.Spore.Sentities.Matriarch.IkMatriarchCoolingTendrils;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
@@ -34,6 +35,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     private final MatriarchSegment3<T> preEndSegModel = new MatriarchSegment3<>();
     private final Segment<T> segment = new Segment<>();
     private final SegmentTip<T> segmentTip = new SegmentTip<>();
+    private final EntityModel<T> chains = new ConductorRenderer.BoltBit<>();
     private static final ResourceLocation COOLING_TENTACLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/cooling_tentacle.png");
     private static final ResourceLocation MATRIARCH_TIPS = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/segment.png");
     private static final ResourceLocation MATRIARCH_MIDDLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_seg_1.png");
@@ -63,11 +65,53 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
                     renderCoolingTentacle(stack,type,light,bufferSource,ikMatriarchCoolingTendrils,partial);
                 }
                 for (int slot : type.getOffensiveTentacleSlots()) {renderOffensiveTentacle(stack, type, light, bufferSource, type.getMatriarchOffensiveTentacles(slot), partial);}
+
+                for (AmbientSparks sparks : type.getSparks()){
+                    renderChain(sparks.getConnections(),stack,light,bufferSource,false);
+                }
             }
             stack.popPose();
         }
     }
+    private void renderChain(List<Vec3> entities, PoseStack stack, int light, MultiBufferSource buffer,boolean extra) {
+        if (entities == null || entities.size() < 2) return;
+        Vec3 origin = null;
 
+        for (Vec3 currentPos : entities) {
+            renderConnection(origin, currentPos, light, stack, buffer,extra);
+            origin = currentPos;
+        }
+    }
+    private void renderConnection(Vec3 from, Vec3 to,int light, PoseStack stack, MultiBufferSource buffer,boolean extra) {
+        if (from == null || to == null) return;
+        Vec3 direction = to.subtract(from);
+        float length = (float) direction.length();
+        if (length < 0.0001f) return;
+        float thickness = extra ? 2 : 1;
+        direction = direction.normalize();
+
+        float yaw = (float) Math.atan2(direction.x, direction.z);
+        float pitch = (float) -Math.asin(direction.y);
+        stack.pushPose();
+        {
+            stack.translate(from.x, from.y, from.z);
+            stack.mulPose(Axis.YP.rotation(yaw));
+            stack.mulPose(Axis.XP.rotation(pitch));
+            stack.pushPose();
+            {
+                stack.mulPose(Axis.XP.rotationDegrees(90));
+                stack.translate(0,-length/2,0);
+                stack.scale(thickness,length*1.05f,thickness);
+                VertexConsumer consumer = buffer.getBuffer(RenderType.lightning());
+                renderBit(stack,light,consumer);
+            }
+            stack.popPose();
+        }
+        stack.popPose();
+    }
+    public void renderBit(PoseStack stack,int light,VertexConsumer consumer){
+        chains.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
+    }
 
     @Override
     public boolean shouldRender(

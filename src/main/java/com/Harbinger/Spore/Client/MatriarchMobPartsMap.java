@@ -1,6 +1,7 @@
 package com.Harbinger.Spore.Client;
 
 import com.Harbinger.Spore.Client.Layers.SporeRenderTypes;
+import com.Harbinger.Spore.Client.Models.ConductorBrain;
 import com.Harbinger.Spore.Client.Models.MatriarchBits.MobBits.*;
 import com.Harbinger.Spore.Core.Spotion;
 import com.Harbinger.Spore.Spore;
@@ -272,6 +273,58 @@ public class MatriarchMobPartsMap {
         put(65,new BodyBit(new ChemistPMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/pyro_chemist.png")));
         put(66,new BodyBit(new ChemistMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/burst_chemist.png")));
         put(67,new BodyBit(new ChemistMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/spreader_chemist.png")));
+        put(68,new BodyBit(new ConductorMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/conductor.png")){
+            private static final ResourceLocation POWER_LOCATION = new ResourceLocation("textures/entity/creeper/creeper_armor.png");
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                if (!(model instanceof ConductorBrain brain)){
+                    return;
+                }
+                ModelPart part = brain.getBrain();
+                VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.energySwirl(POWER_LOCATION, living.tickCount * 0.01F % 1.0F, ticks * 0.01F % 1.0F));
+                part.render(stack, vertexconsumer, light, OverlayTexture.NO_OVERLAY, -8355712,1,1,1);
+            }
+        });
+        put(69,new BodyBit(new ConductorMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/chained_conductor.png")){
+            private static final ResourceLocation POWER_LOCATION = new ResourceLocation("textures/entity/creeper/creeper_armor.png");
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                if (!(model instanceof ConductorBrain brain)){
+                    return;
+                }
+                ModelPart part = brain.getBrain();
+                VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.energySwirl(POWER_LOCATION, living.tickCount * 0.01F % 1.0F, ticks * 0.01F % 1.0F));
+                part.render(stack, vertexconsumer, light, OverlayTexture.NO_OVERLAY, -8355712,1,1,1);
+            }
+        });
+        put(70,new BodyBit(new ConductorSMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/surge_conductor.png")){
+            private static final ResourceLocation POWER_LOCATION = new ResourceLocation("textures/entity/creeper/creeper_armor.png");
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                if (!(model instanceof ConductorBrain brain)){
+                    return;
+                }
+                ModelPart part = brain.getBrain();
+                VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.energySwirl(POWER_LOCATION, living.tickCount * 0.01F % 1.0F, ticks * 0.01F % 1.0F));
+                part.render(stack, vertexconsumer, light, OverlayTexture.NO_OVERLAY, -8355712,1,1,1);
+            }
+        });
+        put(71,new BodyBit(new ConductorCMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/chainer_conductor.png")){
+            private static final ResourceLocation POWER_LOCATION = new ResourceLocation("textures/entity/creeper/creeper_armor.png");
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                if (!(model instanceof ConductorBrain brain)){
+                    return;
+                }
+                ModelPart part = brain.getBrain();
+                VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.energySwirl(POWER_LOCATION, living.tickCount * 0.01F % 1.0F, ticks * 0.01F % 1.0F));
+                part.render(stack, vertexconsumer, light, OverlayTexture.NO_OVERLAY, -8355712,1,1,1);
+            }
+        });
     }};
 
 

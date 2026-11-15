@@ -12,55 +12,29 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-public record MatriarchBodyPackage(
-        int id,
-        List<Vec3> vec3List
-) {
-    public MatriarchBodyPackage {
-        vec3List = new ArrayList<>(vec3List);
-    }
+public record MatriarchElectricityPackage(int id, Vec3 start,Vec3 end) {
 
-    public MatriarchBodyPackage(FriendlyByteBuf buffer) {
+    public MatriarchElectricityPackage(FriendlyByteBuf buffer) {
         this(
                 buffer.readInt(),
-                readHelpers(buffer)
+                new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()),
+                new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble())
         );
     }
 
     public void encode(FriendlyByteBuf buffer) {
         buffer.writeInt(id);
+        buffer.writeDouble(start.x);
+        buffer.writeDouble(start.y);
+        buffer.writeDouble(start.z);
+        buffer.writeDouble(end.x);
+        buffer.writeDouble(end.y);
+        buffer.writeDouble(end.z);    }
 
-        buffer.writeVarInt(vec3List.size());
 
-        for (Vec3 helper : vec3List) {
-            buffer.writeDouble(helper.x);
-            buffer.writeDouble(helper.y);
-            buffer.writeDouble(helper.z);
-        }
-    }
-
-    private static List<Vec3> readHelpers(FriendlyByteBuf buffer) {
-        int size = buffer.readVarInt();
-
-        if (size < 0 || size > 4096) {
-            throw new IllegalArgumentException(
-                    "Invalid tentacle vector count: " + size
-            );
-        }
-
-        List<Vec3> list = new ArrayList<>(size);
-
-        for (int i = 0; i < size; i++) {
-            double x = buffer.readDouble();
-            double y = buffer.readDouble();
-            double z = buffer.readDouble();
-            list.add(new Vec3(x, y, z));
-        }
-        return list;
-    }
 
     public static void handle(
-            MatriarchBodyPackage message,
+            MatriarchElectricityPackage message,
             Supplier<NetworkEvent.Context> contextSupplier
     ) {
         NetworkEvent.Context context = contextSupplier.get();
@@ -79,9 +53,7 @@ public record MatriarchBodyPackage(
 
             if (!(entity instanceof Matriarch matriarch)) return;
 
-            matriarch.addBodyVectors(
-                    message.vec3List()
-            );
+            matriarch.addSpark(message.start,message.end);
         });
 
         context.setPacketHandled(true);
