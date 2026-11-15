@@ -72,6 +72,11 @@ public class SporePacketHandler {
                 .decoder(MatriarchSyncTentaclesPackage::new)
                 .consumerMainThread(MatriarchSyncTentaclesPackage::handle)
                 .add();
+        INSTANCE.messageBuilder(MatriarchElectricityPackage.class, packetId.getAndIncrement())
+                .encoder(MatriarchElectricityPackage::encode)
+                .decoder(MatriarchElectricityPackage::new)
+                .consumerMainThread(MatriarchElectricityPackage::handle)
+                .add();
     }
     public static <T> void sendToServer(T packet) {
         INSTANCE.sendToServer(packet);
