@@ -325,6 +325,7 @@ public class MatriarchMobPartsMap {
                 part.render(stack, vertexconsumer, light, OverlayTexture.NO_OVERLAY, -8355712,1,1,1);
             }
         });
+        put(72,new BodyBit(new ConductorMMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/magnetic_conductor.png")));
     }};
 
 

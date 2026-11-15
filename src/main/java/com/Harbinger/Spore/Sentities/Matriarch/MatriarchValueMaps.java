@@ -31,6 +31,7 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
@@ -1005,6 +1006,21 @@ public class MatriarchValueMaps {
                         Matriarch.level().playSound((Player)null, vec3.x(), vec3.y(), vec3.z(), Ssounds.ELECTRIC_DISCHARGE.get(), Matriarch.getSoundSource(), 1f, 1f);
                     }
                 }
+            }
+        });
+        put(72,new AbsorbedMobEffects(true,false,40,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                Item item = Math.random() < 0.5f ? Items.IRON_AXE : Math.random() < 0.5f ? Items.IRON_SWORD : Items.IRON_PICKAXE;
+                ThrownItemProjectile thrownItemProjectile = new ThrownItemProjectile(Matriarch.level(),Matriarch, 5f,new ItemStack(item));
+                thrownItemProjectile.setLivingEntityPredicate(Utilities.TARGET_SELECTOR_PREDICATE);
+                thrownItemProjectile.moveTo(vec3);
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY() - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                thrownItemProjectile.shoot(d0, d1 + d3 * 0.1D, d2, 2F, 8.0F);
+                Matriarch.level().addFreshEntity(thrownItemProjectile);
             }
         });
     }};
