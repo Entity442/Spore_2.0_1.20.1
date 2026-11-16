@@ -23,17 +23,9 @@ public class ProtectorBMTPart<T extends LivingEntity> extends EntityModel<T> imp
 	private final ModelPart rightArm;
 	private final ModelPart rightForArm;
 	private final ModelPart shield;
-	private final ModelPart ShieldFoliage3;
-	private final ModelPart ShieldFoliage2;
-	private final ModelPart ShieldFoliage;
-	private final ModelPart tumors;
 	private final ModelPart Head;
-	private final ModelPart Jaw;
-	private final ModelPart headWear;
-	private final ModelPart morearmor;
 	private final ModelPart LeftArm;
 	private final ModelPart minishield;
-	private final ModelPart ShieldFoliage4;
 
 	public ProtectorBMTPart() {
 		ModelPart root = createBodyLayer().bakeRoot();
@@ -42,17 +34,9 @@ public class ProtectorBMTPart<T extends LivingEntity> extends EntityModel<T> imp
 		this.rightArm = this.ShieldArm.getChild("rightArm");
 		this.rightForArm = this.rightArm.getChild("rightForArm");
 		this.shield = this.rightForArm.getChild("shield");
-		this.ShieldFoliage3 = this.shield.getChild("ShieldFoliage3");
-		this.ShieldFoliage2 = this.shield.getChild("ShieldFoliage2");
-		this.ShieldFoliage = this.shield.getChild("ShieldFoliage");
-		this.tumors = this.shield.getChild("tumors");
 		this.Head = this.segment.getChild("Head");
-		this.Jaw = this.Head.getChild("Jaw");
-		this.headWear = this.Head.getChild("headWear");
-		this.morearmor = this.Head.getChild("morearmor");
 		this.LeftArm = this.segment.getChild("LeftArm");
 		this.minishield = this.LeftArm.getChild("minishield");
-		this.ShieldFoliage4 = this.minishield.getChild("ShieldFoliage4");
 	}
 
 	public static LayerDefinition createBodyLayer() {

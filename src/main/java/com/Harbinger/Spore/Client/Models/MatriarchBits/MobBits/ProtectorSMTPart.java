@@ -19,21 +19,9 @@ public class ProtectorSMTPart<T extends LivingEntity> extends EntityModel<T> imp
 	private final ModelPart RightArm;
 	private final ModelPart RightArmLower;
 	private final ModelPart BoneShield;
-	private final ModelPart Thorn1;
-	private final ModelPart Thorn2;
-	private final ModelPart Thorn3;
-	private final ModelPart Thorn4;
-	private final ModelPart Thorn5;
-	private final ModelPart Thorn6;
-	private final ModelPart Thorn7;
-	private final ModelPart Thorn8;
-	private final ModelPart Thorn9;
 	private final ModelPart LeftArm;
 	private final ModelPart LeftArmLower;
-	private final ModelPart LeftArmTumor;
 	private final ModelPart Head;
-	private final ModelPart Jaw;
-	private final ModelPart headWear;
 
 	public ProtectorSMTPart() {
 		ModelPart root = createBodyLayer().bakeRoot();
@@ -41,21 +29,9 @@ public class ProtectorSMTPart<T extends LivingEntity> extends EntityModel<T> imp
 		this.RightArm = this.segment.getChild("RightArm");
 		this.RightArmLower = this.RightArm.getChild("RightArmLower");
 		this.BoneShield = this.RightArmLower.getChild("BoneShield");
-		this.Thorn1 = this.BoneShield.getChild("Thorn1");
-		this.Thorn2 = this.BoneShield.getChild("Thorn2");
-		this.Thorn3 = this.BoneShield.getChild("Thorn3");
-		this.Thorn4 = this.BoneShield.getChild("Thorn4");
-		this.Thorn5 = this.BoneShield.getChild("Thorn5");
-		this.Thorn6 = this.BoneShield.getChild("Thorn6");
-		this.Thorn7 = this.BoneShield.getChild("Thorn7");
-		this.Thorn8 = this.BoneShield.getChild("Thorn8");
-		this.Thorn9 = this.BoneShield.getChild("Thorn9");
 		this.LeftArm = this.segment.getChild("LeftArm");
 		this.LeftArmLower = this.LeftArm.getChild("LeftArmLower");
-		this.LeftArmTumor = this.LeftArmLower.getChild("LeftArmTumor");
 		this.Head = this.segment.getChild("Head");
-		this.Jaw = this.Head.getChild("Jaw");
-		this.headWear = this.Head.getChild("headWear");
 	}
 
 	public static LayerDefinition createBodyLayer() {
