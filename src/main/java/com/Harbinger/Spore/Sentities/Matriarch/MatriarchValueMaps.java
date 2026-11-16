@@ -1238,7 +1238,7 @@ public class MatriarchValueMaps {
             List<ServerPlayer> players = serverLevel.players();
             if (players.isEmpty()) return;
             for (ServerPlayer player : players) {
-                if (player.position().distanceTo(matriarch.position()) < 64) {
+                if (player.position().distanceTo(matriarch.position()) < 128) {
                     SporePacketHandler.sendToClient(
                             new MatriarchElectricityPackage(matriarch.getId(),start,end), player);
                 }
