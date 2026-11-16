@@ -320,6 +320,10 @@ public class Sentities {
             EntityType.Builder.<TarBall>of(TarBall::new, MobCategory.MISC).setCustomClientFactory((spawnEntity, level) -> new TarBall(level))
                     .setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.5f, 0.5f));
 
+    public static final RegistryObject<EntityType<ProtectorEnderPearl>> PRO_PEARL = register("pro_pearl",
+            EntityType.Builder.<ProtectorEnderPearl>of(ProtectorEnderPearl::new, MobCategory.MISC).setCustomClientFactory((spawnEntity, level) -> new ProtectorEnderPearl(level))
+                    .setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.5f, 0.5f));
+
     public static final RegistryObject<EntityType<Echo>> ECHO = SPORE_ENTITIES.register("echo",
             () -> EntityType.Builder.of(Echo::new, MobCategory.MISC).sized(0.4f, 0.4f)
                     .build(new ResourceLocation(Spore.MODID, "echo").toString()));

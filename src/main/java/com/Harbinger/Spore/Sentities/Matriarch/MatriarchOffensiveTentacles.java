@@ -305,6 +305,9 @@ public class MatriarchOffensiveTentacles {
             Vec3 origin = entities.get(idx);
             if (fx.canShoot()) {
                 fx.rangeAttack(living, matriarch, origin);
+                if (fx.protectorRound()){
+                    segmentEffectIds.put(idx,-1);
+                }
             } else {
                 if (matriarch.tickCount % 40 == 0 && idx <= 12 && Math.random() < 0.25) {
                     Vec3 dir = living.position().add(0, living.getBbHeight() * 0.5, 0)

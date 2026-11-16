@@ -121,6 +121,12 @@ public class MatriarchValueMaps {
         put("spore:conductor|2",70);
         put("spore:conductor|3",71);
         put("spore:conductor|4",72);
+        put("spore:nuclea|-1",73);
+        put("spore:protector|0",74);
+        put("spore:protector|1",75);
+        put("spore:protector|2",76);
+        put("spore:protector|3",77);
+        put("spore:protector|4",78);
     }};
 
 
@@ -1023,6 +1029,108 @@ public class MatriarchValueMaps {
                 Matriarch.level().addFreshEntity(thrownItemProjectile);
             }
         });
+        put(73,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.nuckelave_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(74,new AbsorbedMobEffects(true,false,60,0){
+
+            @Override
+            public boolean protectorRound() {
+                return true;
+            }
+
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                ProtectorEnderPearl enderPearl = new ProtectorEnderPearl(0,Matriarch.level());
+                enderPearl.moveTo(vec3);
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY() - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                enderPearl.shoot(d0, d1 + d3 * 0.2D, d2, 2F, 8.0F);
+                Matriarch.level().addFreshEntity(enderPearl);
+            }
+        });
+        put(75,new AbsorbedMobEffects(true,false,60,0){
+
+            @Override
+            public boolean protectorRound() {
+                return true;
+            }
+
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                ProtectorEnderPearl enderPearl = new ProtectorEnderPearl(1,Matriarch.level());
+                enderPearl.moveTo(vec3);
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY() - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                enderPearl.shoot(d0, d1 + d3 * 0.2D, d2, 2F, 8.0F);
+                Matriarch.level().addFreshEntity(enderPearl);
+            }
+        });
+        put(76,new AbsorbedMobEffects(true,false,60,0){
+
+            @Override
+            public boolean protectorRound() {
+                return true;
+            }
+
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                ProtectorEnderPearl enderPearl = new ProtectorEnderPearl(2,Matriarch.level());
+                enderPearl.moveTo(vec3);
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY() - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                enderPearl.shoot(d0, d1 + d3 * 0.2D, d2, 2F, 8.0F);
+                Matriarch.level().addFreshEntity(enderPearl);
+            }
+        });
+        put(77,new AbsorbedMobEffects(true,false,60,0){
+
+            @Override
+            public boolean protectorRound() {
+                return true;
+            }
+
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                ProtectorEnderPearl enderPearl = new ProtectorEnderPearl(3,Matriarch.level());
+                enderPearl.moveTo(vec3);
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY() - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                enderPearl.shoot(d0, d1 + d3 * 0.2D, d2, 2F, 8.0F);
+                Matriarch.level().addFreshEntity(enderPearl);
+            }
+        });
+        put(78,new AbsorbedMobEffects(true,false,60,0){
+
+            @Override
+            public boolean protectorRound() {
+                return true;
+            }
+
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                ProtectorEnderPearl enderPearl = new ProtectorEnderPearl(4,Matriarch.level());
+                enderPearl.moveTo(vec3);
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY() - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                enderPearl.shoot(d0, d1 + d3 * 0.2D, d2, 2F, 8.0F);
+                Matriarch.level().addFreshEntity(enderPearl);
+            }
+        });
+
     }};
 
 
@@ -1044,6 +1152,9 @@ public class MatriarchValueMaps {
             this.hasAOEEffects = hasAOEEffects;
             this.shoot = shoot;
             this.castAOE = castAOE;
+        }
+        public boolean protectorRound(){
+            return false;
         }
         public boolean hasTheCapacityForRangedAttacks(){
             return isRanged;

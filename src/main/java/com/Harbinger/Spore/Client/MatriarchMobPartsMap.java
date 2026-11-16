@@ -326,6 +326,98 @@ public class MatriarchMobPartsMap {
             }
         });
         put(72,new BodyBit(new ConductorMMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/magnetic_conductor.png")));
+        put(73,new BodyBit(new NucleaMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/nuckelave.png")));
+        put(74,new BodyBit(new ProtectorMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/protector.png")){
+            private final ItemStack BOW = new ItemStack(Items.ENDER_PEARL);
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                if (model instanceof ItemUsageMT mt){
+                    for(ModelPart part : mt.getModelList()){
+                        part.translateAndRotate(stack);
+                    }
+                    stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                    stack.translate(0.15,0.35,-0.15);
+                    itemInHandRenderer.renderItem(living,BOW, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
+                }
+                stack.popPose();
+            }
+        });
+        put(75,new BodyBit(new ProtectorSMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/studded_protector.png")){
+            private final ItemStack BOW = new ItemStack(Items.ENDER_PEARL);
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                if (model instanceof ItemUsageMT mt){
+                    for(ModelPart part : mt.getModelList()){
+                        part.translateAndRotate(stack);
+                    }
+                    stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                    stack.translate(0.15,0.35,-0.15);
+                    itemInHandRenderer.renderItem(living,BOW, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
+                }
+                stack.popPose();
+            }
+        });
+        put(76,new BodyBit(new ProtectorCMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/collector_protector.png")){
+            private final ItemStack BOW = new ItemStack(Items.ENDER_PEARL);
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                if (model instanceof ItemUsageMT mt){
+                    for(ModelPart part : mt.getModelList()){
+                        part.translateAndRotate(stack);
+                    }
+                    stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                    stack.translate(0.15,0.35,-0.15);
+                    itemInHandRenderer.renderItem(living,BOW, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
+                }
+                stack.popPose();
+            }
+        });
+        put(77,new BodyBit(new ProtectorMMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/moss_protector.png")){
+            private final ItemStack BOW = new ItemStack(Items.ENDER_PEARL);
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                if (model instanceof ItemUsageMT mt){
+                    for(ModelPart part : mt.getModelList()){
+                        part.translateAndRotate(stack);
+                    }
+                    stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                    stack.translate(0.15,0.35,-0.15);
+                    itemInHandRenderer.renderItem(living,BOW, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
+                }
+                stack.popPose();
+            }
+        });
+        put(78,new BodyBit(new ProtectorBMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/bulka_protector.png")){
+            private final ItemStack BOW = new ItemStack(Items.ENDER_PEARL);
+
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                if (model instanceof ItemUsageMT mt){
+                    for(ModelPart part : mt.getModelList()){
+                        part.translateAndRotate(stack);
+                    }
+                    stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                    stack.translate(0.15,0.35,-0.15);
+                    itemInHandRenderer.renderItem(living,BOW, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
+                }
+                stack.popPose();
+            }
+        });
+
     }};
 
 
