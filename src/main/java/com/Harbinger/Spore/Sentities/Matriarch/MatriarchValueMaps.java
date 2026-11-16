@@ -5,6 +5,7 @@ import com.Harbinger.Spore.Damage.SdamageTypes;
 import com.Harbinger.Spore.ExtremelySusThings.Package.MatriarchElectricityPackage;
 import com.Harbinger.Spore.ExtremelySusThings.SporePacketHandler;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.Fluids.BileLiquid;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Projectile.*;
@@ -127,6 +128,11 @@ public class MatriarchValueMaps {
         put("spore:protector|2",76);
         put("spore:protector|3",77);
         put("spore:protector|4",78);
+        put("spore:gargoyle|0",79);
+        put("spore:gargoyle|1",80);
+        put("spore:gargoyle|2",81);
+        put("spore:gargoyle|3",82);
+        put("spore:gargoyle|4",83);
     }};
 
 
@@ -1130,7 +1136,46 @@ public class MatriarchValueMaps {
                 Matriarch.level().addFreshEntity(enderPearl);
             }
         });
-
+        put(79,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().fall(), (float) (SConfig.SERVER.gargoyle_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                victim.addDeltaMovement(new Vec3(0,-1,0));
+            }
+        });
+        put(80,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().fall(), (float) (SConfig.SERVER.gargoyle_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                victim.addDeltaMovement(new Vec3(0,-1,0));
+                victim.addEffect(new MobEffectInstance(MobEffects.POISON,400,1));
+            }
+        });
+        put(81,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().fall(), (float) ((SConfig.SERVER.gargoyle_damage.get() * SConfig.SERVER.global_damage.get() * 1.5f) + amount));
+                victim.addDeltaMovement(new Vec3(0,-1,0));
+            }
+        });
+        put(82,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                Matriarch.level().explode(Matriarch,victim.getBlockX(),victim.getBlockY(),victim.getBlockZ(),2, Level.ExplosionInteraction.NONE);
+                victim.addDeltaMovement(new Vec3(0,-1,0));
+            }
+        });
+        put(83,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().fall(), (float) (SConfig.SERVER.gargoyle_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                victim.addDeltaMovement(new Vec3(0,-1,0));
+                victim.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),400,1),Matriarch);
+                for (MobEffectInstance instance : BileLiquid.bileEffects()){
+                    victim.addEffect(instance);
+                }
+            }
+        });
     }};
 
 

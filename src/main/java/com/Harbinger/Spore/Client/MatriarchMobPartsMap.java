@@ -417,7 +417,11 @@ public class MatriarchMobPartsMap {
                 stack.popPose();
             }
         });
-
+        put(79,new BodyBit(new GargoyleMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/gargoyle.png")));
+        put(80,new BodyBit(new GargoyleMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/blooming_gargoyle.png")));
+        put(81,new BodyBit(new GargoyleVMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/valk_gargoyle.png")));
+        put(82,new BodyBit(new GargoyleBMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/bomber_gargoyle.png")));
+        put(83,new BodyBit(new GargoyleIMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/ichor.png")));
     }};
 
 
