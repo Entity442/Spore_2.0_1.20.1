@@ -426,6 +426,17 @@ public class MatriarchMobPartsMap {
         put(85,new BodyBit(new LaceratorMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/lacerator.png")));
         put(86,new BodyBit(new BioBlobMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/biobloob.png")));
         put(87,new BodyBit(new SauglingMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/saugling.png")));
+        put(88,new BodyBit(new ChargerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/charger.png")));
+        put(89,new BodyBit(new InquisitorMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inquisitor.png")));
+        put(90,new BodyBit(new BrotMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/brotkatze.png")));
+        put(91,new BodyBit(new WendigoMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/wendigo.png")));
+        put(92,new BodyBit(new GroberMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/grober.png")));
+        put(93,new BodyBit(new BeserkerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/beserker.png")));
+        put(94,new BodyBit(new HevokerMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/hyper_evoker.png")));
+        put(95,new BodyBit(new HollenMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/hollenhund.png")));
+        put(96,new BodyBit(new AxenMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/hindicator.png")));
+        put(97,new BodyBit(new OgreMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/ogre.png")));
+
     }};
 
 

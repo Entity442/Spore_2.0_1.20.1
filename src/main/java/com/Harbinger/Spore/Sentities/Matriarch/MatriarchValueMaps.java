@@ -137,6 +137,16 @@ public class MatriarchValueMaps {
         put("spore:lacerator|-1",85);
         put("spore:biobloob|-1",86);
         put("spore:saugling|-1",87);
+        put("spore:charger|-1",88);
+        put("spore:inquisitor|-1",89);
+        put("spore:brot|-1",90);
+        put("spore:wendigo|-1",91);
+        put("spore:grober|-1",92);
+        put("spore:berserker|-1",93);
+        put("spore:hevoker|-1",94);
+        put("spore:hollen|-1",95);
+        put("spore:hvindicator|-1",96);
+        put("spore:ogre|-1",97);
     }};
 
 
@@ -1186,7 +1196,7 @@ public class MatriarchValueMaps {
         put(84,new AbsorbedMobEffects(false,false,0,0){
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
-                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.plagued_damage.get() * SConfig.SERVER.global_damage.get() * 2) + amount));
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.plagued_damage.get() * SConfig.SERVER.global_damage.get() + amount));
                 victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,200,1));
                 victim.addEffect(new MobEffectInstance(MobEffects.WITHER,200,1));
                 victim.addEffect(new MobEffectInstance(MobEffects.POISON,200,1));
@@ -1195,7 +1205,7 @@ public class MatriarchValueMaps {
         put(85,new AbsorbedMobEffects(false,false,0,0){
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
-                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.lacerator_damage.get() * SConfig.SERVER.global_damage.get() * 2) + amount));
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.lacerator_damage.get() * SConfig.SERVER.global_damage.get()  + amount));
                 victim.hurtTime = 5;
                 victim.invulnerableTime = 5;
                 if (Math.random() < 0.1f){victim.addEffect(new MobEffectInstance(MobEffects.WITHER,200,0));}
@@ -1228,7 +1238,129 @@ public class MatriarchValueMaps {
         put(87,new AbsorbedMobEffects(false,false,0,0){
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
-                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.sau_damage.get() * SConfig.SERVER.global_damage.get() * 2) + amount));
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.sau_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(88,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.charger_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(89,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.inquisitor_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(90,new AbsorbedMobEffects(false,true,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.brot_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+            @Override
+            public boolean canCast(Level level, Vec3 vec3) {
+                if (level instanceof ServerLevel serverLevel){
+                    for (int i = 0; i < 360; i++) {
+                        if (i % 20 == 0) {
+                            serverLevel.sendParticles(ParticleTypes.SMOKE,
+                                    vec3.x , vec3.y, vec3.z
+                                    ,1,1,Math.cos(i) * 0.15d, Math.sin(i) * Math.cos(i) * 0.15d, Math.sin(i) * 0.15d);
+                        }
+                    }
+                }
+                return super.canCast(level, vec3);
+            }
+
+            @Override
+            public void castAttack(LivingEntity Matriarch, Vec3 vec3) {
+                AABB aabb = new AABB(vec3.x-8,vec3.y-8,vec3.z-8,vec3.x+8,vec3.y+8,vec3.z+8);
+                List<LivingEntity> entities = Matriarch.level().getEntitiesOfClass(LivingEntity.class, aabb,entity -> {return Utilities.TARGET_SELECTOR.Test(entity);
+                });
+                if (entities.isEmpty()){
+                    return;
+                }
+                for (LivingEntity living : entities){
+                    if (!Utilities.helmetList().contains(living.getItemBySlot(EquipmentSlot.HEAD).getItem())){
+                        for (String str : SConfig.SERVER.brot_effects.get()){
+                            String[] string = str.split("\\|" );
+                            MobEffect effect = ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation(string[0]));
+                            if (effect != null && !living.hasEffect(effect)){
+                                int i = Integer.parseUnsignedInt(string[1]);
+                                int e = Integer.parseUnsignedInt(string[2]);
+                                living.addEffect(new MobEffectInstance(effect , i, e));
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        put(91,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.wendigo_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                undressTarget(victim);
+            }
+            private void undressTarget(LivingEntity livingEntity){
+                dropItem(livingEntity,livingEntity.getItemBySlot(EquipmentSlot.HEAD),EquipmentSlot.HEAD);
+                dropItem(livingEntity,livingEntity.getItemBySlot(EquipmentSlot.CHEST),EquipmentSlot.CHEST);
+                dropItem(livingEntity,livingEntity.getItemBySlot(EquipmentSlot.LEGS),EquipmentSlot.LEGS);
+                dropItem(livingEntity,livingEntity.getItemBySlot(EquipmentSlot.FEET),EquipmentSlot.FEET);
+            }
+            private void dropItem(LivingEntity livingEntity,ItemStack stack,EquipmentSlot slot){
+                if (Math.random() < 0.02f && SConfig.SERVER.wendigo_disarmor.get()){
+                    if (livingEntity instanceof Player player){
+                        player.addItem(stack);
+                    }else {
+                        ItemEntity entity = new ItemEntity(livingEntity.level(),livingEntity.getX(),livingEntity.getY(),livingEntity.getZ(),stack);
+                        livingEntity.level().addFreshEntity(entity);
+                        livingEntity.setItemSlot(slot,ItemStack.EMPTY);
+                    }
+                }
+            }
+        });
+        put(92,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.grober_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(93,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.berserker_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(94,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.hevoker_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(95,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.hollen_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                victim.addEffect(new MobEffectInstance(MobEffects.HUNGER, 1200, 0));
+                if (Math.random() < 0.25) {
+                    victim.teleportTo(
+                            victim.getX(),
+                            victim.getY() - victim.getBbHeight() * 1.25,
+                            victim.getZ()
+                    );
+                }
+            }
+        });
+        put(96,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.hindicator_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(97,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.ogre_damage.get() * SConfig.SERVER.global_damage.get() + amount));
             }
         });
     }};
