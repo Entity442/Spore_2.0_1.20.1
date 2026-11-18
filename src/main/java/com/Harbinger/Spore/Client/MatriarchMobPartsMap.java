@@ -422,6 +422,10 @@ public class MatriarchMobPartsMap {
         put(81,new BodyBit(new GargoyleVMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/valk_gargoyle.png")));
         put(82,new BodyBit(new GargoyleBMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/bomber_gargoyle.png")));
         put(83,new BodyBit(new GargoyleIMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/ichor.png")));
+        put(84,new BodyBit(new PlaguedMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/plagued.png")));
+        put(85,new BodyBit(new LaceratorMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/lacerator.png")));
+        put(86,new BodyBit(new BioBlobMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/biobloob.png")));
+        put(87,new BodyBit(new SauglingMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/saugling.png")));
     }};
 
 

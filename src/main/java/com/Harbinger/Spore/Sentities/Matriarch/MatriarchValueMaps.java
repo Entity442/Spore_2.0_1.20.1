@@ -133,6 +133,10 @@ public class MatriarchValueMaps {
         put("spore:gargoyle|2",81);
         put("spore:gargoyle|3",82);
         put("spore:gargoyle|4",83);
+        put("spore:plagued|-1",84);
+        put("spore:lacerator|-1",85);
+        put("spore:biobloob|-1",86);
+        put("spore:saugling|-1",87);
     }};
 
 
@@ -443,6 +447,7 @@ public class MatriarchValueMaps {
                 entityarrow.shoot(dx, dy, dz, 1f * 2, 12.0F);
                 entityarrow.setBaseDamage(dmg);
                 entityarrow.setKnockback(1);
+                entityarrow.moveTo(vec3);
                 Matriarch.level().addFreshEntity(entityarrow);
                 Matriarch.playSound(Ssounds.SPITTER_SPIT.get());
             }
@@ -486,6 +491,7 @@ public class MatriarchValueMaps {
                     entityarrow.shoot(dx, dy, dz, 1f * 2, 12.0F);
                     entityarrow.setBaseDamage(dmg);
                     entityarrow.setKnockback(1);
+                    entityarrow.moveTo(vec3);
                     Matriarch.level().addFreshEntity(entityarrow);
                     Matriarch.playSound(Ssounds.SPITTER_SPIT.get());
                 }
@@ -502,6 +508,7 @@ public class MatriarchValueMaps {
                 entityarrow.shoot(dx, dy , dz, 1f * 2, 12.0F);
                 entityarrow.setBaseDamage(dmg);
                 entityarrow.setKnockback(1);
+                entityarrow.moveTo(vec3);
                 Matriarch.level().addFreshEntity(entityarrow);
                 Matriarch.playSound(Ssounds.SPITTER_SPIT.get());
             }
@@ -1174,6 +1181,54 @@ public class MatriarchValueMaps {
                 for (MobEffectInstance instance : BileLiquid.bileEffects()){
                     victim.addEffect(instance);
                 }
+            }
+        });
+        put(84,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.plagued_damage.get() * SConfig.SERVER.global_damage.get() * 2) + amount));
+                victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,200,1));
+                victim.addEffect(new MobEffectInstance(MobEffects.WITHER,200,1));
+                victim.addEffect(new MobEffectInstance(MobEffects.POISON,200,1));
+            }
+        });
+        put(85,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.lacerator_damage.get() * SConfig.SERVER.global_damage.get() * 2) + amount));
+                victim.hurtTime = 5;
+                victim.invulnerableTime = 5;
+                if (Math.random() < 0.1f){victim.addEffect(new MobEffectInstance(MobEffects.WITHER,200,0));}
+            }
+        });
+        put(86,new AbsorbedMobEffects(true,false,60,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                float dmg = (float) (SConfig.SERVER.biobloob__ranged_damage.get() * SConfig.SERVER.global_damage.get());
+                double dx = victim.getX() - vec3.x();
+                double dy = victim.getY() - vec3.y();
+                double dz = victim.getZ() - vec3.z();
+                if (Math.random() <= 0.5){
+                    BileProjectile bileProjectile = new BileProjectile(Matriarch.level(),Matriarch,Utilities.TARGET_SELECTOR_PREDICATE);
+                    bileProjectile.setDamage(dmg);
+                    bileProjectile.moveTo(vec3);
+                    bileProjectile.shoot(dx, dy - bileProjectile.getY() + Math.hypot(dx, dz) * 0.05F, dz, 1f * 2, 12.0F);
+                    Matriarch.level().addFreshEntity(bileProjectile);
+
+                }else {
+                    AcidBall entityarrow = new AcidBall(Sentities.ACID_BALL.get(), Matriarch, Matriarch.level());
+                    entityarrow.shoot(dx, dy , dz, 2f, 12.0F);
+                    entityarrow.setBaseDamage(dmg);
+                    entityarrow.setKnockback(1);
+                    Matriarch.level().addFreshEntity(entityarrow);
+                    Matriarch.playSound(Ssounds.SPITTER_SPIT.get());
+                }
+            }
+        });
+        put(87,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) ((SConfig.SERVER.sau_damage.get() * SConfig.SERVER.global_damage.get() * 2) + amount));
             }
         });
     }};
