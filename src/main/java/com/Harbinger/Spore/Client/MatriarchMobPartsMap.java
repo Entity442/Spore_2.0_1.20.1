@@ -436,7 +436,29 @@ public class MatriarchMobPartsMap {
         put(95,new BodyBit(new HollenMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/hollenhund.png")));
         put(96,new BodyBit(new AxenMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/hindicator.png")));
         put(97,new BodyBit(new OgreMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/ogre.png")));
+        put(98,new BodyBit(new SpecterMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/specter.png")));
+        put(99,new BodyBit(new VanguardMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/vanguard.png")){
+            private final ItemStack BOW = new ItemStack(Items.CROSSBOW);
 
+            @Override
+            public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
+                super.render(living, stack, buffer, light, ticks, itemInHandRenderer);
+                stack.pushPose();
+                if (model instanceof ItemUsageMT mt){
+                    for(ModelPart part : mt.getModelList()){
+                        part.translateAndRotate(stack);
+                    }
+                    stack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                    stack.translate(0.15,0.35,-0.15);
+                    stack.scale(1.5f,1.5f,1.5f);
+                    itemInHandRenderer.renderItem(living,BOW, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,stack,buffer,light);
+                }
+                stack.popPose();
+            }
+        });
+        put(100,new BodyBit(new ReaperMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/reaper.png")));
+        put(101,new BodyBit(new ScamperMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/scamper.png")));
+        put(102,new BodyBit(new GastgaberMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/gast.png")));
     }};
 
 

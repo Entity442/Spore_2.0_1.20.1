@@ -11,6 +11,8 @@ import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Projectile.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,6 +32,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.Item;
@@ -147,6 +150,11 @@ public class MatriarchValueMaps {
         put("spore:hollen|-1",95);
         put("spore:hvindicator|-1",96);
         put("spore:ogre|-1",97);
+        put("spore:specter|-1",98);
+        put("spore:vanguard|-1",99);
+        put("spore:reaper|-1",100);
+        put("spore:scamper|-1",101);
+        put("spore:gastgaber|-1",102);
     }};
 
 
@@ -1222,7 +1230,7 @@ public class MatriarchValueMaps {
                     BileProjectile bileProjectile = new BileProjectile(Matriarch.level(),Matriarch,Utilities.TARGET_SELECTOR_PREDICATE);
                     bileProjectile.setDamage(dmg);
                     bileProjectile.moveTo(vec3);
-                    bileProjectile.shoot(dx, dy - bileProjectile.getY() + Math.hypot(dx, dz) * 0.05F, dz, 1f * 2, 12.0F);
+                    bileProjectile.shoot(dx, dy, dz, 2f, 12.0F);
                     Matriarch.level().addFreshEntity(bileProjectile);
 
                 }else {
@@ -1361,6 +1369,85 @@ public class MatriarchValueMaps {
             @Override
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
                 victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.ogre_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(98,new AbsorbedMobEffects(false,true,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.specter_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+            @Override
+            public void castAttack(LivingEntity Matriarch, Vec3 vec3) {
+                AABB aabb = new AABB(vec3.x-8,vec3.y-8,vec3.z-8,vec3.x+8,vec3.y+8,vec3.z+8);
+                List<LivingEntity> entities = Matriarch.level().getEntitiesOfClass(LivingEntity.class, aabb,entity -> {return Utilities.TARGET_SELECTOR.Test(entity);
+                });
+                if (entities.isEmpty()){
+                    return;
+                }
+                LivingEntity entity = entities.get(Matriarch.getRandom().nextInt(entities.size()));
+                entity.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,200,0,false,false));
+                Matriarch.level().playSound((Player)null, vec3.x(), vec3.y(), vec3.z(), Ssounds.SPECTER_CLOAK.get(), Matriarch.getSoundSource(), 1f, 1.0F / (Matriarch.getRandom().nextFloat() * 0.4F + 0.8F));
+
+            }
+        });
+        put(99,new AbsorbedMobEffects(true,false,20,0){
+            private ItemStack createExplosiveRocket() {
+                ItemStack rocket = new ItemStack(Items.FIREWORK_ROCKET);
+                CompoundTag fw = rocket.getOrCreateTagElement("Fireworks");
+                fw.putByte("Flight", (byte) 1);
+
+                ListTag list = new ListTag();
+                list.add(makeExplosionNBT(0, new int[]{3887386}, new int[]{4312372}));
+                list.add(makeExplosionNBT(1, new int[]{15435844}, new int[]{14602026}));
+                list.add(makeExplosionNBT(4, new int[]{2437522}, new int[]{2651799}));
+                fw.put("Explosions", list);
+
+                return rocket;
+            }
+
+            private CompoundTag makeExplosionNBT(int shape, int[] colors, int[] fades) {
+                CompoundTag n = new CompoundTag();
+                n.putByte("Type", (byte) shape);
+                n.putIntArray("Colors", colors);
+                n.putIntArray("FadeColors", fades);
+                n.putBoolean("Trail", true);
+                n.putBoolean("Flicker", true);
+                return n;
+            }
+
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY()  - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                ItemStack stack = createExplosiveRocket();
+                FireworkRocketEntity fireworkRocket = new FireworkRocketEntity(Matriarch.level(), stack, vec3.x, vec3.y, vec3.z, false);
+                fireworkRocket.moveTo(vec3);
+                fireworkRocket.shoot(d0, d1, d2, 2, 8.0F);
+                Matriarch.level().playSound((Player)null, vec3.x(), vec3.y(), vec3.z(), Ssounds.VANGUARD_FIREWORKS.get(), Matriarch.getSoundSource(), 1f, 1.0F / (Matriarch.getRandom().nextFloat() * 0.4F + 0.8F));
+                Matriarch.level().addFreshEntity(fireworkRocket);
+            }
+        });
+        put(100,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.reaper_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                victim.addEffect(new MobEffectInstance(MobEffects.POISON,200,0));
+                victim.addEffect(new MobEffectInstance(MobEffects.CONFUSION,200,0));
+                victim.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),200,1));
+            }
+        });
+        put(101,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.scamper_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+            }
+        });
+        put(102,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.scamper_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                victim.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),120,2));
             }
         });
     }};
