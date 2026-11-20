@@ -58,7 +58,7 @@ public class MatriarchEventsReader {
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && livingMatriarch) {
+        if (event.phase == TickEvent.Phase.END) {
             tick++;
             MatriarchDataStorage.tickTesting();
             if (tick % 40 == 0){
