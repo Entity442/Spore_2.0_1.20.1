@@ -88,9 +88,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         Tentacle4 = new IkMatriarchCoolingTendrils(this,matriarchBody,1,31,++o,new Vec3(0,1,0.5),new Vec3(-10,1,6));
         Tentacle5 = new IkMatriarchCoolingTendrils(this,matriarchBody,1,28,++o,new Vec3(0,0,0),new Vec3(-10,2,0));
         Tentacle6 = new IkMatriarchCoolingTendrils(this,matriarchBody,1,29,++o,new Vec3(0,1,-0.25),new Vec3(-10,3,-6));
-        Tentacle7 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,30,++o,new Vec3(2,0,0.5),new Vec3(-4,8,5));
-        Tentacle8 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,34,++o,new Vec3(2,1,0.25),new Vec3(-4,7,-5));
-        Tentacle9 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,36,++o,new Vec3(2,1,0.25),new Vec3(-4,6,4));
+        Tentacle7 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,30,++o,new Vec3(2,0,0.5),new Vec3(2,8,5));
+        Tentacle8 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,34,++o,new Vec3(2,1,0.25),new Vec3(2,7,-5));
+        Tentacle9 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,36,++o,new Vec3(2,1,0.25),new Vec3(2,6,4));
         Tentacle10 = new IkMatriarchCoolingTendrils(this,matriarchBody,3,29,++o,new Vec3(3,-1,0),new Vec3(4,10,0));
         Tentacle11 = new IkMatriarchCoolingTendrils(this,matriarchBody,3,27,++o,new Vec3(3,-1,-0.25),new Vec3(4,10,-4));
         Tentacle12 = new IkMatriarchCoolingTendrils(this,matriarchBody,3,27,++o,new Vec3(3,-1,0.5),new Vec3(4,10,0));

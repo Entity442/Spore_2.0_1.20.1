@@ -83,7 +83,7 @@ public class Decision {
             entryTag.putInt("Reward", entry.getValue());
             rewardList.add(entryTag);
         }
-        tag.put("Mobs", rewardList);
+        tag.put("RewardMap", rewardList);
         return tag;
     }
 

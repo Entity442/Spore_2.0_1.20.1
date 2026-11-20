@@ -54,7 +54,6 @@ import java.util.*;
 public class MatriarchEventsReader {
     public static final TagKey<EntityType<?>> INFECTED = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("spore:fungus_entities"));
     private static int tick = 0;
-    private static final boolean livingMatriarch = MatriarchDataStorage.MATRIARCH_LIST.isEmpty();
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
@@ -71,7 +70,7 @@ public class MatriarchEventsReader {
     }
     @SubscribeEvent
     public static void EffectReader(MobEffectEvent.Applicable event){
-        if (livingMatriarch){
+        if (MatriarchDataStorage.MATRIARCH_LIST.isEmpty()){
             return;
         }
         MobEffectInstance instance = event.getEffectInstance();
@@ -144,7 +143,7 @@ public class MatriarchEventsReader {
 
     @SubscribeEvent
     public static void ProjectileReader(ProjectileImpactEvent event) {
-        if (livingMatriarch){
+        if (MatriarchDataStorage.MATRIARCH_LIST.isEmpty()){
             return;
         }
         Entity living = event.getEntity();
@@ -215,7 +214,7 @@ public class MatriarchEventsReader {
 
     @SubscribeEvent
     public static void DamageReader(LivingDamageEvent event) {
-        if (livingMatriarch){
+        if (MatriarchDataStorage.MATRIARCH_LIST.isEmpty()){
             return;
         }
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
@@ -246,8 +245,7 @@ public class MatriarchEventsReader {
             }
         }
         if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
-            float damageRatio = event.getAmount();
-            int reward = (int) Math.min(10, damageRatio);
+            int reward = (int) event.getAmount();
             findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(),reward,living);
         }
         if (victim instanceof ServerPlayer player){
@@ -282,7 +280,7 @@ public class MatriarchEventsReader {
             }
         }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
-            findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),2,victim);
+            findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(), (int) event.getAmount(),victim);
             if (attacker instanceof ServerPlayer player && victimBuffed(victim)){
                 PlayerTracker playerTracker = tracker(player);
                 if (playerTracker != null){
@@ -313,7 +311,7 @@ public class MatriarchEventsReader {
     }
     @SubscribeEvent
     public static void DeathReader(LivingDeathEvent event) {
-        if (livingMatriarch){
+        if (MatriarchDataStorage.MATRIARCH_LIST.isEmpty()){
             return;
         }
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
