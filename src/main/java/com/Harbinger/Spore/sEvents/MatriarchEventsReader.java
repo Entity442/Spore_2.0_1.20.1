@@ -54,7 +54,7 @@ import java.util.*;
 public class MatriarchEventsReader {
     public static final TagKey<EntityType<?>> INFECTED = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("spore:fungus_entities"));
     private static int tick = 0;
-    private static final boolean livingMatriarch = !MatriarchDataStorage.MATRIARCH_LIST.isEmpty();
+    private static final boolean livingMatriarch = MatriarchDataStorage.MATRIARCH_LIST.isEmpty();
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
@@ -71,7 +71,7 @@ public class MatriarchEventsReader {
     }
     @SubscribeEvent
     public static void EffectReader(MobEffectEvent.Applicable event){
-        if (!livingMatriarch){
+        if (livingMatriarch){
             return;
         }
         MobEffectInstance instance = event.getEffectInstance();
@@ -144,7 +144,7 @@ public class MatriarchEventsReader {
 
     @SubscribeEvent
     public static void ProjectileReader(ProjectileImpactEvent event) {
-        if (!livingMatriarch){
+        if (livingMatriarch){
             return;
         }
         Entity living = event.getEntity();
@@ -215,7 +215,7 @@ public class MatriarchEventsReader {
 
     @SubscribeEvent
     public static void DamageReader(LivingDamageEvent event) {
-        if (!livingMatriarch){
+        if (livingMatriarch){
             return;
         }
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
@@ -313,7 +313,7 @@ public class MatriarchEventsReader {
     }
     @SubscribeEvent
     public static void DeathReader(LivingDeathEvent event) {
-        if (!livingMatriarch){
+        if (livingMatriarch){
             return;
         }
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
@@ -338,7 +338,7 @@ public class MatriarchEventsReader {
             }
         }
         if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
-            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(), (int) victim.getMaxHealth()/2,living);
+            findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(), (int) victim.getMaxHealth(),living);
         }
         if (attacker instanceof LivingEntity living && victim.getType().is(INFECTED)){
             findAndPunishDecision(living.getEncodeId(),victim.getEncodeId(),victim);
