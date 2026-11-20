@@ -2,13 +2,16 @@ package com.Harbinger.Spore.Sentities.Matriarch;
 
 import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
+import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Package.MatriarchSyncTentaclesPackage;
 import com.Harbinger.Spore.ExtremelySusThings.SporePacketHandler;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
 import com.Harbinger.Spore.Sentities.Projectile.ThrownTumor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -114,31 +117,80 @@ public class MatriarchOffensiveTentacles {
     }
 
     private int pickEffectFor(ATTACK_TYPE type, int authoredIndex) {
-        List<Integer> candidates = new ArrayList<>();
-        for (Map.Entry<Integer, MatriarchValueMaps.AbsorbedMobEffects> e
-                : MatriarchValueMaps.MOBS_MAP.entrySet()) {
-            MatriarchValueMaps.AbsorbedMobEffects fx = e.getValue();
-            boolean ok = switch (type) {
-                case RANGED -> fx.hasTheCapacityForRangedAttacks();
-                case SWIPE, CRASH -> !fx.hasTheCapacityForRangedAttacks();
-                default -> false;
-            };
-            if (ok) candidates.add(e.getKey());
-        }
+        List<Integer> candidates = collectCandidates(type);
+
         if (candidates.isEmpty()) return -1;
 
-        // Fisher-Yates with entity RNG.
-        for (int i = candidates.size() - 1; i > 0; i--) {
-            int j = matriarch.getRandom().nextInt(i + 1);
-            int tmp = candidates.get(i);
-            candidates.set(i, candidates.get(j));
-            candidates.set(j, tmp);
-        }
+        shuffle(candidates);
 
         if (matriarch.getRandom().nextFloat() >= getChance(authoredIndex, entities.size())) {
             return -1;
         }
         return candidates.get(matriarch.getRandom().nextInt(candidates.size()));
+    }
+
+    private List<Integer> collectCandidates(ATTACK_TYPE type) {
+        List<Integer> sourceIds = resolveSourceIds();
+        if (sourceIds == null || sourceIds.isEmpty()) {
+            return filterByAttackType(type, MatriarchValueMaps.MOBS_MAP.keySet());
+        }
+        return filterByAttackType(type, sourceIds);
+    }
+
+    private List<Integer> resolveSourceIds() {
+        String entityId = lockedTarget instanceof Player ? null : lockedTarget.getEncodeId();
+        UUID uuid = lockedTarget instanceof Player player ? player.getUUID() : null;
+
+        NeocortexSynapse synapse = uuid == null ? MatriarchDataStorage.getDataForMob(entityId, null) : MatriarchDataStorage.getDataForMob(null, uuid);
+
+        if (synapse == null) return null;
+
+        List<String> values = synapse.getEffectiveMobs();
+        if (values.isEmpty()) return null;
+
+        List<Integer> ids = new ArrayList<>();
+        for (String value : values) {
+            Integer id = parseMobId(value);
+            if (id != null) ids.add(id);
+        }
+        return ids.isEmpty() ? null : ids;
+    }
+
+    private static Integer parseMobId(String value) {
+        String[] parts = value.split("\\|");
+        if (parts.length < 2) return null;
+        String key = parts[0] + "|" + parts[1];
+        System.out.print(key);
+        return MatriarchValueMaps.ID_MAP.get(key);
+    }
+
+    private static List<Integer> filterByAttackType(ATTACK_TYPE type, Collection<Integer> ids) {
+        List<Integer> result = new ArrayList<>();
+        for (int id : ids) {
+            MatriarchValueMaps.AbsorbedMobEffects fx = MatriarchValueMaps.MOBS_MAP.get(id);
+            if (fx != null && matchesAttackType(type, fx)) {
+                result.add(id);
+            }
+        }
+        return result;
+    }
+
+    private static boolean matchesAttackType(ATTACK_TYPE type, MatriarchValueMaps.AbsorbedMobEffects fx) {
+        return switch (type) {
+            case RANGED -> fx.hasTheCapacityForRangedAttacks();
+            case SWIPE, CRASH -> !fx.hasTheCapacityForRangedAttacks();
+            default -> false;
+        };
+    }
+
+    private void shuffle(List<Integer> list) {
+        RandomSource random = matriarch.getRandom();
+        for (int i = list.size() - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            int tmp = list.get(i);
+            list.set(i, list.get(j));
+            list.set(j, tmp);
+        }
     }
 
     public float getChance(int authoredIndex, int total) {

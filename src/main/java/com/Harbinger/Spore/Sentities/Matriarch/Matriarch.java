@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
@@ -328,8 +329,8 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
 
         if (tickCount % 200 == 0){
-            Difficulty difficulty = level().getDifficulty();
-            if (difficulty.equals(Difficulty.PEACEFUL)){
+            DifficultyInstance difficulty = level().getCurrentDifficultyAt(getOnPos());
+            if (difficulty.getDifficulty().equals(Difficulty.PEACEFUL)){
                 return;
             }
             List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class,this.getBoundingBox().inflate(128));
@@ -347,7 +348,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
 
     public void allocateTargetsForTentacles() {
-        AABB aabb = this.getBoundingBox().inflate(96,64,96);
+        AABB aabb = this.getBoundingBox().inflate(64);
         List<LivingEntity> validTargets = level().getEntitiesOfClass(LivingEntity.class, aabb, entity ->
                 entity != this &&
                         entity.isAlive() &&
@@ -439,6 +440,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     private MatriarchOffensiveTentacles.ATTACK_TYPE pickAttack(
             double mobDist, double bodyDist
     ) {
+        if (mobDist > 128){
+            return MatriarchOffensiveTentacles.ATTACK_TYPE.STAND;
+        }
         if (mobDist > GRAB_RANGE && getGrabbedTarget() == -1 && !isGrabbing()) {
             return MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB;
         }
