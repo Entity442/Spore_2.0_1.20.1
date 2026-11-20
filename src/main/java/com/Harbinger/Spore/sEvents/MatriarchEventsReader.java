@@ -37,6 +37,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -51,11 +53,12 @@ import java.util.*;
 @Mod.EventBusSubscriber
 public class MatriarchEventsReader {
     public static final TagKey<EntityType<?>> INFECTED = TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("spore:fungus_entities"));
-    static int tick = 0;
+    private static int tick = 0;
+    private static final boolean livingMatriarch = !MatriarchDataStorage.MATRIARCH_LIST.isEmpty();
 
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) {
+        if (event.phase == TickEvent.Phase.END && livingMatriarch) {
             tick++;
             MatriarchDataStorage.tickTesting();
             if (tick % 40 == 0){
@@ -68,6 +71,9 @@ public class MatriarchEventsReader {
     }
     @SubscribeEvent
     public static void EffectReader(MobEffectEvent.Applicable event){
+        if (!livingMatriarch){
+            return;
+        }
         MobEffectInstance instance = event.getEffectInstance();
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
         MobEffect effect = instance.getEffect();
@@ -123,9 +129,24 @@ public class MatriarchEventsReader {
     public static void eraseData(LevelEvent.Unload event){
         MatriarchDataStorage.clearData();
     }
+    @SubscribeEvent
+    public static void onEntityEnter(EntityJoinLevelEvent event) {
+        if (event.getEntity() instanceof Matriarch matriarch){
+            MatriarchDataStorage.addMatriarch(matriarch);
+        }
+    }
+    @SubscribeEvent
+    public static void onEntityLeave(EntityLeaveLevelEvent event){
+        if (event.getEntity() instanceof Matriarch matriarch){
+            MatriarchDataStorage.removeMatriarch(matriarch);
+        }
+    }
 
     @SubscribeEvent
     public static void ProjectileReader(ProjectileImpactEvent event) {
+        if (!livingMatriarch){
+            return;
+        }
         Entity living = event.getEntity();
         if (living == null){
             return;
@@ -194,6 +215,9 @@ public class MatriarchEventsReader {
 
     @SubscribeEvent
     public static void DamageReader(LivingDamageEvent event) {
+        if (!livingMatriarch){
+            return;
+        }
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
         Entity attacker = event.getSource().getEntity();
         LivingEntity victim = event.getEntity();
@@ -289,6 +313,9 @@ public class MatriarchEventsReader {
     }
     @SubscribeEvent
     public static void DeathReader(LivingDeathEvent event) {
+        if (!livingMatriarch){
+            return;
+        }
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
         LivingEntity victim = event.getEntity();
         Entity attacker = event.getSource().getEntity();

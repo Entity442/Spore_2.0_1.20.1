@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.ExtremelySusThings;
 
+import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import java.util.*;
 
 public class MatriarchDataStorage extends SavedData {
+    public static final List<Matriarch> MATRIARCH_LIST = new ArrayList<>();
     public static final RandomSource random = RandomSource.create();
     public static final String NAME = "matriarch_world_data";
     protected static final Map<UUID, NeocortexSynapse> synapses = new HashMap<>();
@@ -34,6 +36,13 @@ public class MatriarchDataStorage extends SavedData {
         experimentingEnvironmentMap.clear();
         decisions.clear();
         playerTracker.clear();
+        MATRIARCH_LIST.clear();
+    }
+    public static void addMatriarch(Matriarch matriarch){
+        MATRIARCH_LIST.add(matriarch);
+    }
+    public static void removeMatriarch(Matriarch matriarch){
+        MATRIARCH_LIST.remove(matriarch);
     }
 
     public static Collection<Decision> getDecisions() {

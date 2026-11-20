@@ -203,6 +203,9 @@ public class MatriarchExperimentingEnvironment {
             hordeSize = Math.abs(totalExperiments / mobsSummoned);
             hordeSize = Math.max(1, Math.min(7, hordeSize));
         }
+        if (EffectiveMobs.isEmpty() || EffectiveOrganoids.isEmpty()){
+            return;
+        }
 
         NeocortexSynapse neocortexSynapse = new NeocortexSynapse(
                 Math.abs(hordeSize),

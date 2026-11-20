@@ -190,7 +190,7 @@ public class IkMatriarchCoolingTendrils {
     protected void moveTipTowards(Vec3 target) {
         int tip = entities.length - 1;
         Vec3 currentPos = entities[tip];
-        entities[tip] = currentPos.lerp(target, 0.05f);
+        entities[tip] = currentPos.lerp(target, 0.15f);
     }
     protected void moveStartTowards(Vec3 target) {
         if (entities.length < 3){

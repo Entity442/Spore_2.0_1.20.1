@@ -82,18 +82,18 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         int o = 0;
         matriarchBody = new IkMatriarchBody(this,"mainNeck",6,new Vec3(0,8,0),new Vec3(20,16,0));
         tempList.addAll(Arrays.asList(matriarchBody.hitboxes));
-        Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody,0,12,++o,new Vec3(0,1,0),new Vec3(-4,2,3));
-        Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody,0,13,++o,new Vec3(0,0,0.25),new Vec3(-4,2,0));
-        Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody,0,12,++o,new Vec3(0,1,-0.25),new Vec3(-4,2,-3));
-        Tentacle4 = new IkMatriarchCoolingTendrils(this,matriarchBody,1,11,++o,new Vec3(0,1,0.5),new Vec3(-4,1,2));
-        Tentacle5 = new IkMatriarchCoolingTendrils(this,matriarchBody,1,15,++o,new Vec3(0,0,0),new Vec3(-4,2,0));
-        Tentacle6 = new IkMatriarchCoolingTendrils(this,matriarchBody,1,14,++o,new Vec3(0,1,-0.25),new Vec3(-4,3,-2));
-        Tentacle7 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,11,++o,new Vec3(2,0,0.5),new Vec3(-4,8,1));
-        Tentacle8 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,7,++o,new Vec3(2,1,0.25),new Vec3(-4,7,-1));
-        Tentacle9 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,12,++o,new Vec3(2,1,0.25),new Vec3(-4,6,1.5));
-        Tentacle10 = new IkMatriarchCoolingTendrils(this,matriarchBody,3,11,++o,new Vec3(3,-1,0),new Vec3(-4,10,0));
-        Tentacle11 = new IkMatriarchCoolingTendrils(this,matriarchBody,3,12,++o,new Vec3(3,-1,-0.25),new Vec3(-4,10,-1.5));
-        Tentacle12 = new IkMatriarchCoolingTendrils(this,matriarchBody,3,10,++o,new Vec3(3,-1,0.5),new Vec3(-4,10,0));
+        Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody,0,25,++o,new Vec3(0,1,0),new Vec3(-10,2,7));
+        Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody,0,27,++o,new Vec3(0,0,0.25),new Vec3(-10,2,0));
+        Tentacle3 = new IkMatriarchCoolingTendrils(this,matriarchBody,0,26,++o,new Vec3(0,1,-0.25),new Vec3(-10,2,-7));
+        Tentacle4 = new IkMatriarchCoolingTendrils(this,matriarchBody,1,31,++o,new Vec3(0,1,0.5),new Vec3(-10,1,6));
+        Tentacle5 = new IkMatriarchCoolingTendrils(this,matriarchBody,1,28,++o,new Vec3(0,0,0),new Vec3(-10,2,0));
+        Tentacle6 = new IkMatriarchCoolingTendrils(this,matriarchBody,1,29,++o,new Vec3(0,1,-0.25),new Vec3(-10,3,-6));
+        Tentacle7 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,30,++o,new Vec3(2,0,0.5),new Vec3(-4,8,5));
+        Tentacle8 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,34,++o,new Vec3(2,1,0.25),new Vec3(-4,7,-5));
+        Tentacle9 = new IkMatriarchCoolingTendrils(this,matriarchBody,2,36,++o,new Vec3(2,1,0.25),new Vec3(-4,6,4));
+        Tentacle10 = new IkMatriarchCoolingTendrils(this,matriarchBody,3,29,++o,new Vec3(3,-1,0),new Vec3(4,10,0));
+        Tentacle11 = new IkMatriarchCoolingTendrils(this,matriarchBody,3,27,++o,new Vec3(3,-1,-0.25),new Vec3(4,10,-4));
+        Tentacle12 = new IkMatriarchCoolingTendrils(this,matriarchBody,3,27,++o,new Vec3(3,-1,0.5),new Vec3(4,10,0));
 
         coolingTendrils = cooling_tentacles.toArray(new IkMatriarchCoolingTendrils[0]);
         matriarchOffensiveTentacles = new MatriarchOffensiveTentacles[]{
