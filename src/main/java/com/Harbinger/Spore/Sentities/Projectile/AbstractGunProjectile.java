@@ -2,6 +2,7 @@ package com.Harbinger.Spore.Sentities.Projectile;
 
 import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.BaseEntities.CalamityMultipart;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchMultipart;
 import com.Harbinger.Spore.Sitems.BaseWeapons.SporeToolsMutations;
 import com.Harbinger.Spore.Sitems.BaseWeapons.SporeWeaponData;
 import net.minecraft.core.particles.ParticleOptions;
@@ -71,9 +72,14 @@ public abstract class AbstractGunProjectile extends AbstractArrow implements Spo
     protected void onHitEntity(EntityHitResult result) {
         Entity target = result.getEntity();
         CalamityMultipart severedPart = null;
+        MatriarchMultipart matriarchMultipart = null;
         if (target instanceof CalamityMultipart multipart){
             target = multipart.getParent();
             severedPart = multipart;
+        }
+        if (target instanceof MatriarchMultipart multipart){
+            target = multipart.getParent();
+            matriarchMultipart = multipart;
         }
         if (target instanceof LivingEntity living && this.getOwner() instanceof LivingEntity owner) {
             float calculations =  living.getMaxHealth() * getProDamage();
@@ -85,6 +91,11 @@ public abstract class AbstractGunProjectile extends AbstractArrow implements Spo
                 living.hurt(level().damageSources().mobProjectile(this,owner),damage);
             }else {
                 severedPart.hurt(level().damageSources().mobProjectile(this,owner),damage);
+            }
+            if (matriarchMultipart == null){
+                living.hurt(level().damageSources().mobProjectile(this,owner),damage);
+            }else {
+                matriarchMultipart.hurt(level().damageSources().mobProjectile(this,owner),damage);
             }
             doHitAfterEffects(living,owner);
             if (living instanceof Player && owner instanceof Player player){
