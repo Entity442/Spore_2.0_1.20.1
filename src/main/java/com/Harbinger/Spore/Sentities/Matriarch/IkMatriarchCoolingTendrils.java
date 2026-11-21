@@ -32,6 +32,7 @@ public class IkMatriarchCoolingTendrils {
     protected float lastYaw = 0;
     protected float yawDelta = 0;
     protected float pitchDelta;
+    protected int size;
 
     public IkMatriarchCoolingTendrils(Matriarch owner,IkMatriarchBody body,int bodyPart, int amount,int id, Vec3 defaultBodyOffset,
                                       Vec3 defaultLimbOffset) {
@@ -172,6 +173,7 @@ public class IkMatriarchCoolingTendrils {
         float spinRad = (owner.getRotation() - 270) * Mth.DEG_TO_RAD;
         return offset.yRot(spinRad);
     }
+    public int getSize(){return size;}
 
     public Vec3 getHeadBasePos() {
         return body.getCuppleOffsets()[bodyPart].add(applyYaw(defaultLimbOffset));
@@ -317,14 +319,40 @@ public class IkMatriarchCoolingTendrils {
                 rad * relativePos.x * strength
         );
     }
+    public boolean shouldShrink(){
+        if (bodyPart == 0){
+            return owner.getSegment1HP();
+        }
+        if (bodyPart == 1){
+            return owner.getSegment2HP();
+        }
+        if (bodyPart == 2){
+            return owner.getSegment3HP();
+        }
+        if (bodyPart == 3){
+            return owner.getSegment4HP();
+        }
+        return false;
+    }
+    protected void handleShrink(){
+        boolean val = shouldShrink();
+        if (val && size > 0){
+            size--;
+        }else{
+            if (size < entities.length){
+                size++;
+            }
+        }
+    }
 
     public void applyIK() {
         updateOwnerMovementDelta();
         if (entities == null || entities.length == 0) return;
 
+
         Vec3 basePos = getBodyOffset();
         Vec3 defaultTipPos = sitPosition == null ? getHeadBasePos() : sitPosition;
-
+        handleShrink();
         applyBodySpin();
 
         moveTipTowards(defaultTipPos);

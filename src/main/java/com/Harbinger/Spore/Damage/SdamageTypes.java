@@ -42,6 +42,7 @@ public class SdamageTypes {
     public static final ResourceKey<DamageType> SLASHER_DAMAGE = create("slasher_damage");
     public static final ResourceKey<DamageType> SLASHER_PIERCING_DAMAGE = create("slasher_piercing_damage");
     public static final ResourceKey<DamageType> MENTAL_DAMAGE = create("mental_damage");
+    public static final ResourceKey<DamageType> ORGAN_DAMAGE = create("organ_damage");
 
 
     public static DamageSource damageSource(Entity entity, ResourceKey<DamageType> registryKey){
@@ -104,5 +105,8 @@ public class SdamageTypes {
     }
     public static DamageSource mental_damage(LivingEntity entity){
         return damageSource(entity,MENTAL_DAMAGE,entity);
+    }
+    public static DamageSource organ_damage(Entity entity,Entity dealer){
+        return damageSource(entity,ORGAN_DAMAGE,dealer);
     }
 }

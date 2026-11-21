@@ -11,7 +11,7 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 
-public class MatriarchSegment1<T extends Matriarch> extends EntityModel<T> implements TentacledModel {
+public class MatriarchSegment1<T extends Matriarch> extends EntityModel<T> implements TentacledModel ,MatriarchAnimationCommand{
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	private final ModelPart body;
 	private final ModelPart frontJaw;
@@ -136,6 +136,8 @@ public class MatriarchSegment1<T extends Matriarch> extends EntityModel<T> imple
 	private final ModelPart LeftTopHinge;
 	int opening = 0;
 	int brainOp = 0;
+	boolean brainOpen;
+	boolean backOpen;
 	public MatriarchSegment1() {
 		ModelPart root = createBodyLayer().bakeRoot();
 		this.body = root.getChild("body");
@@ -1382,7 +1384,7 @@ public class MatriarchSegment1<T extends Matriarch> extends EntityModel<T> imple
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
 		float mawOpening = opening * 0.02f;
 		float brainOpp = brainOp * 0.05f;
-		if (true){
+		if (backOpen){
 			if (opening < 40){
 				opening++;
 			}
@@ -1391,7 +1393,7 @@ public class MatriarchSegment1<T extends Matriarch> extends EntityModel<T> imple
 				opening--;
 			}
 		}
-		if (true){
+		if (brainOpen){
 			if (brainOp < 40){
 				brainOp++;
 			}
@@ -1487,5 +1489,11 @@ public class MatriarchSegment1<T extends Matriarch> extends EntityModel<T> imple
 	@Override
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
 		body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	}
+
+	@Override
+	public void setOpen(boolean val) {
+		brainOpen = val;
+		backOpen = !val;
 	}
 }

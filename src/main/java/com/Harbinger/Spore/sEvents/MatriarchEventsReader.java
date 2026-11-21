@@ -245,7 +245,7 @@ public class MatriarchEventsReader {
             }
         }
         if (attacker instanceof LivingEntity living && living.getType().is(INFECTED)){
-            int reward = (int) event.getAmount();
+            int reward = (int) Math.min(10,event.getAmount());
             findAndRewardDecision(victim.getEncodeId(),living.getEncodeId(),reward,living);
         }
         if (victim instanceof ServerPlayer player){

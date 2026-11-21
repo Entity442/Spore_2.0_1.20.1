@@ -32,6 +32,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     private final CoolingTentacleTip<T> coolingTipBit = new CoolingTentacleTip<>();
     private final MatriarchSegment1<T> baseSegModel = new MatriarchSegment1<>();
     private final MatriarchSegment2<T> midSegModel = new MatriarchSegment2<>();
+    private final MatriarchSegment2<T> midSegModel2 = new MatriarchSegment2<>();
     private final MatriarchSegment3<T> preEndSegModel = new MatriarchSegment3<>();
     private final Segment<T> segment = new Segment<>();
     private final SegmentTip<T> segmentTip = new SegmentTip<>();
@@ -54,6 +55,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     @Override
     public void render(T type, float yaw, float partial, PoseStack stack, MultiBufferSource bufferSource, int light) {
         super.render(type, yaw, partial, stack, bufferSource, light);
+        handleOpening(type);
         Vec3 entityPos = type.getPosition(partial);
         stack.pushPose();
         {
@@ -112,6 +114,21 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     public void renderBit(PoseStack stack,int light,VertexConsumer consumer){
         chains.renderToBuffer(stack,consumer,light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
     }
+    public EntityModel<T> getModelForBit(int i){
+        return switch (i) {
+            case 1 -> baseSegModel;
+            case 2 -> midSegModel;
+            case 3 -> midSegModel2;
+            case 4 -> preEndSegModel;
+            default -> face;
+        };
+    }
+    public void handleOpening(T type){
+        baseSegModel.setOpen(type.getSegment1HP());
+        midSegModel.setOpen(type.getSegment2HP());
+        midSegModel2.setOpen(type.getSegment3HP());
+        preEndSegModel.setOpen(type.getSegment4HP());
+    }
 
     @Override
     public boolean shouldRender(
@@ -141,12 +158,12 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
 
         for (int i = 0; i < segments.length; i++) {
             Vec3 currentPos = segments[i];
-            renderConnection(origin, currentPos,type,light, body.getSegmentThickness(i), stack, buffer,partial,1,g,b,i == segments.length-1,i == 1,i >= segments.length-3);
+            renderConnection(origin, currentPos,type,light, stack, buffer,partial,1,g,b,i == segments.length-1,i);
             origin = currentPos;
         }
     }
-    private void renderConnection(Vec3 from, Vec3 to, T parent, int light,float i, PoseStack stack, MultiBufferSource buffer, float partial
-            , float r, float g, float b,boolean last,boolean first,boolean preEnd) {
+    private void renderConnection(Vec3 from, Vec3 to, T parent, int light, PoseStack stack, MultiBufferSource buffer, float partial
+            , float r, float g, float b,boolean last,int count) {
         if (from == null || to == null) return;
         Vec3 direction = to.subtract(from);
         float length = (float) direction.length();
@@ -163,7 +180,7 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
             stack.pushPose();
             {
                 VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(last ? MATRIARCH_FACE : MATRIARCH_MIDDLE));
-                EntityModel<T> matriarch = last ? face  : first ? baseSegModel : preEnd ? preEndSegModel : midSegModel;
+                EntityModel<T> matriarch = last ? face  : getModelForBit(count);
                 stack.mulPose(Axis.XP.rotationDegrees( 90));
                 stack.translate(0,length/2,0);
                 matriarch.setupAnim(parent,0,0,parent.tickCount + partial,0,0);
@@ -213,11 +230,14 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         float b = Mth.lerp(flash, baseB, 0.2f);
         VertexConsumer segmentConsumer  = buffer.getBuffer(RenderType.entityTranslucent(COOLING_TENTACLE));
         for (int i = 0; i < segments.length; i++) {
-            boolean last = i == segments.length-1;
+            boolean last = i == tendrils.getSize();
             Vec3 currentPos = segments[i];
             float size = tendrils.getSizes()[i];
             renderConnection(origin, currentPos,type,segmentConsumer ,light,size, stack,partial,1,g,b,last);
             origin = currentPos;
+            if (last){
+                break;
+            }
         }
     }
     private void renderConnection(Vec3 from, Vec3 to, T parent,VertexConsumer consumer, int light,float size, PoseStack stack, float partial
