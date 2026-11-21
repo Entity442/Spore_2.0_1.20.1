@@ -1363,10 +1363,10 @@ public class MatriarchSegment3<T extends Matriarch> extends EntityModel<T> imple
 	}
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		float mawOpening = opening * 0.02f;
+		float mawOpening = opening * 0.01f;
 		float brainOpp = brainOp * 0.05f;
 		if (backOpen){
-			if (opening < 40){
+			if (opening < 80){
 				opening++;
 			}
 		}else {

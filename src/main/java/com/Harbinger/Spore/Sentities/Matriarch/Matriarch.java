@@ -278,32 +278,16 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 heal(1f);
             }
             if (entityData.get(SEGMENT1) < 20){
-                if (entityData.get(SEGMENT1) < -15f){
-                    entityData.set(SEGMENT1,-15f);
-                }else {
-                    entityData.set(SEGMENT1,entityData.get(SEGMENT1)+1);
-                }
+                entityData.set(SEGMENT1,entityData.get(SEGMENT1)+1);
             }
             if (entityData.get(SEGMENT2) < 20){
-                if (entityData.get(SEGMENT2) < -15f){
-                    entityData.set(SEGMENT2,-15f);
-                }else {
-                    entityData.set(SEGMENT2,entityData.get(SEGMENT2)+1);
-                }
+                entityData.set(SEGMENT2,entityData.get(SEGMENT2)+1);
             }
             if (entityData.get(SEGMENT3) < 20){
-                if (entityData.get(SEGMENT3) < -15f){
-                    entityData.set(SEGMENT3,-15f);
-                }else {
-                    entityData.set(SEGMENT3,entityData.get(SEGMENT3)+1);
-                }
+                entityData.set(SEGMENT3,entityData.get(SEGMENT3)+1);
             }
             if (entityData.get(SEGMENT4) < 20){
-                if (entityData.get(SEGMENT4) < -15f){
-                    entityData.set(SEGMENT4,-15f);
-                }else {
-                    entityData.set(SEGMENT4,entityData.get(SEGMENT4)+1);
-                }
+                entityData.set(SEGMENT4,entityData.get(SEGMENT4)+1);
             }
         }
     }
@@ -311,7 +295,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public boolean hurt(MatriarchMultipart multipart, DamageSource source, float val) {
         if (entityData.get(SEGMENT1) > 0){
             if (checkBodyPart(Tentacle1.hitboxes,multipart) || checkBodyPart(Tentacle2.hitboxes,multipart) || checkBodyPart(Tentacle3.hitboxes,multipart)){
-                entityData.set(SEGMENT1,entityData.get(SEGMENT1)-val);
+                entityData.set(SEGMENT1,-15f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }else {
@@ -321,7 +305,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
         if (entityData.get(SEGMENT2) > 0){
             if (checkBodyPart(Tentacle4.hitboxes,multipart) || checkBodyPart(Tentacle5.hitboxes,multipart) || checkBodyPart(Tentacle6.hitboxes,multipart)){
-                entityData.set(SEGMENT2,entityData.get(SEGMENT2)-val);
+                entityData.set(SEGMENT2,-15f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }else {
@@ -331,7 +315,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
         if (entityData.get(SEGMENT3) > 0){
             if (checkBodyPart(Tentacle7.hitboxes,multipart) || checkBodyPart(Tentacle8.hitboxes,multipart) || checkBodyPart(Tentacle9.hitboxes,multipart)){
-                entityData.set(SEGMENT3,entityData.get(SEGMENT3)-val);
+                entityData.set(SEGMENT3,-15f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }else {
@@ -341,7 +325,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
         if (entityData.get(SEGMENT4) > 0){
             if (checkBodyPart(Tentacle10.hitboxes,multipart) || checkBodyPart(Tentacle11.hitboxes,multipart) || checkBodyPart(Tentacle12.hitboxes,multipart)){
-                entityData.set(SEGMENT4,entityData.get(SEGMENT4)-val);
+                entityData.set(SEGMENT4,-15f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }else {
