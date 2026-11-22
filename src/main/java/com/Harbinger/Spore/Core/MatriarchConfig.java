@@ -32,6 +32,7 @@ public class MatriarchConfig {
         public final ForgeConfigSpec.ConfigValue<Double> matriarch_hp;
         public final ForgeConfigSpec.ConfigValue<Double> matriarch_melee_damage;
         public final ForgeConfigSpec.ConfigValue<Double> matriarch_damage_cap;
+        public final ForgeConfigSpec.ConfigValue<Boolean> matriarch_casing;
         public Server(ForgeConfigSpec.Builder builder) {
             builder.push("The Lists for Mobs and their variants that the Matriarch will use").comment("mob:id|variant|biomass_cost");
             this.basic = builder.defineList("Basic units",
@@ -95,6 +96,9 @@ public class MatriarchConfig {
             this.matriarch_melee_damage = builder.comment("Default 15").defineInRange("The Default Damage Value of the Matriarch's tentacles with no modifiers", 15, 1, Double.MAX_VALUE);
             this.matriarch_hp = builder.comment("Default 750").defineInRange("The Health Value of the Matriarch", 750, 1, Double.MAX_VALUE);
             this.matriarch_damage_cap = builder.comment("Default 30").defineInRange("The Damage Cap of the Matriarch", 30, 0, Double.MAX_VALUE);
+            builder.pop();
+            builder.push("Others");
+            this.matriarch_casing = builder.comment("Default true").define("Should the Matriarch generate an arena ?" , true);
             builder.pop();
         }
     }

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -81,10 +82,15 @@ public interface CasingGenerator {
                             if (Math.random() < 0.05 && blockstate.isSolidRender(level,blockpos)){
                                 for (String str : SConfig.DATAGEN.block_infection.get()){
                                     String[] string = str.split("\\|" );
-                                    ItemStack stack = new ItemStack(ForgeRegistries.BLOCKS.getValue(new ResourceLocation(string[0])));
-                                    if (stack != ItemStack.EMPTY && blockstate.getBlock().asItem() == stack.getItem()){
-                                        ItemStack itemStack = new ItemStack(ForgeRegistries.BLOCKS.getValue(new ResourceLocation(string[1])));
-                                        if (itemStack != ItemStack.EMPTY && itemStack.getItem() instanceof BlockItem blockItem){
+                                    Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(string[0]));
+                                    Block block2 = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(string[1]));
+                                    if (block == null || block2 == null){
+                                        continue;
+                                    }
+                                    ItemStack stack = new ItemStack(block);
+                                    if (!stack.equals(ItemStack.EMPTY) && blockstate.getBlock().asItem() == stack.getItem()){
+                                        ItemStack itemStack = new ItemStack(block2);
+                                        if (!itemStack.equals(ItemStack.EMPTY) && itemStack.getItem() instanceof BlockItem blockItem){
                                             level.setBlock(blockpos,blockItem.getBlock().defaultBlockState(),3);
                                         }
                                     }
@@ -96,7 +102,26 @@ public interface CasingGenerator {
             }
         }
     }
-
+    default void generateHardenedChasing(BlockPos pos,Entity entity, int radius,int thickness){
+        Level level = entity.level();
+        RandomSource randomSource = RandomSource.create();
+        for(int i = 0; i <= 2*radius; ++i) {
+            for(int j = 0; j <= 2*radius; ++j) {
+                for(int k = 0; k <= 2*radius; ++k) {
+                    double distance = Mth.sqrt((i-radius)*(i-radius) + (j-radius)*(j-radius) + (k-radius)*(k-radius));
+                    if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
+                        if (distance>radius-(thickness/2d) && distance<radius+(thickness/2d)){
+                            BlockPos blockpos = pos.offset(i-radius,j-radius,k-radius);
+                            BlockState blockstate = level.getBlockState(blockpos);
+                            if (Math.random() < 0.1 && !blockstate.isSolidRender(level,blockpos) && !blockstate.is(Blocks.BARRIER) && compare(level,blockpos)){
+                                level.setBlock(blockpos,Sblocks.FUNGAL_SHELL.get().defaultBlockState(),3);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
     default void createSpots(BlockPos pos,Level level, int range,BlockState state){
         for(int i = 0; i <= 2*range; ++i) {
             for(int j = 0; j <= 2*range; ++j) {

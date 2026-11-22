@@ -6,18 +6,15 @@ import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.Damage.SdamageTypes;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
-import com.Harbinger.Spore.Sentities.AmbientSparks;
-import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
+import com.Harbinger.Spore.Sentities.*;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Calamities.Verfalldrachen;
-import com.Harbinger.Spore.Sentities.ChunkLoaderMob;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.Decision;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
-import com.Harbinger.Spore.Sentities.VariantKeeper;
 import com.Harbinger.Spore.sEvents.MatriarchEventsReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -48,7 +45,7 @@ import org.joml.Vector3f;
 
 import java.util.*;
 
-public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, ArmorPersentageBypass {
+public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, ArmorPersentageBypass, CasingGenerator {
     private static final double GRAB_RANGE    = 64.0;
     private static final double RANGED_RANGE  = 48.0;
     private static final double CRASH_RANGE   = 32.0;
@@ -62,6 +59,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public static final EntityDataAccessor<Float> SEGMENT2 = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Float> SEGMENT3 = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Float> SEGMENT4 = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<BlockPos> DOME_SPOT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.BLOCK_POS);
     protected final IkMatriarchBody matriarchBody;
     private final IkMatriarchCoolingTendrils Tentacle1;
     private final IkMatriarchCoolingTendrils Tentacle2;
@@ -167,6 +165,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         this.entityData.define(SEGMENT2,0f);
         this.entityData.define(SEGMENT3,0f);
         this.entityData.define(SEGMENT4,0f);
+        this.entityData.define(DOME_SPOT, BlockPos.ZERO);
     }
     public boolean getSegment1HP(){
         return entityData.get(SEGMENT1) < 0;
@@ -187,6 +186,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         tag.putFloat("seg2", entityData.get(SEGMENT2));
         tag.putFloat("seg3", entityData.get(SEGMENT3));
         tag.putFloat("seg4", entityData.get(SEGMENT4));
+        BlockPos pos = entityData.get(DOME_SPOT);
+        tag.putInt("domeX",pos.getX());
+        tag.putInt("domeY",pos.getY());
+        tag.putInt("domeZ",pos.getZ());
     }
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
@@ -195,6 +198,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         entityData.set(SEGMENT2, tag.getFloat("seg2"));
         entityData.set(SEGMENT3, tag.getFloat("seg3"));
         entityData.set(SEGMENT4, tag.getFloat("seg4"));
+        int x = tag.getInt("domeX");
+        int y = tag.getInt("domeY");
+        int z = tag.getInt("domeZ");
+        entityData.set(DOME_SPOT,new BlockPos(x,y,z));
     }
     @Override
     public void setTarget(@Nullable LivingEntity living) {
@@ -396,6 +403,15 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         if (!level().isClientSide){
             if (tickCount % 40 == 0){
                 allocateTargetsForTentacles();
+            }
+            if (tickCount % 100 == 0 && MatriarchConfig.SERVER.matriarch_casing.get()){
+                BlockPos pos = entityData.get(DOME_SPOT);
+                if (pos.distSqr(getOnPos()) > 225){
+                    entityData.set(DOME_SPOT,getOnPos().above());
+                }else {
+                    generateHardenedChasing(pos,this,64,2);
+                    generateHardenedChasing(pos,this,128,4);
+                }
             }
             for (MatriarchOffensiveTentacles offensiveTentacles : matriarchOffensiveTentacles){
                 offensiveTentacles.applyIK();
