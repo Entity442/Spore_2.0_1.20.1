@@ -24,6 +24,7 @@ import java.util.List;
 
 
 public interface CasingGenerator {
+    RandomSource randomSource = RandomSource.create();
     private boolean compare(Level level,BlockPos blockpos){
         boolean propery1 = level.getBlockState(blockpos.below()).isSolidRender(level,blockpos);
         boolean propery2 = level.getBlockState(blockpos.above()).isSolidRender(level,blockpos);
@@ -52,7 +53,6 @@ public interface CasingGenerator {
     }
     default void generateChasing(BlockPos pos,Entity entity, int radius,int thickness){
         Level level = entity.level();
-        RandomSource randomSource = RandomSource.create();
         for(int i = 0; i <= 2*radius; ++i) {
             for(int j = 0; j <= 2*radius; ++j) {
                 for(int k = 0; k <= 2*radius; ++k) {
@@ -104,7 +104,6 @@ public interface CasingGenerator {
     }
     default void generateHardenedChasing(BlockPos pos,Entity entity, int radius,int thickness){
         Level level = entity.level();
-        RandomSource randomSource = RandomSource.create();
         for(int i = 0; i <= 2*radius; ++i) {
             for(int j = 0; j <= 2*radius; ++j) {
                 for(int k = 0; k <= 2*radius; ++k) {
@@ -122,6 +121,32 @@ public interface CasingGenerator {
             }
         }
     }
+    List<Block> floorBlocks = List.of(Sblocks.ROOTED_MYCELIUM.get(),Sblocks.ROOTED_BIOMASS.get());
+    default void generateFloorChasing(BlockPos pos,Entity entity, int radius){
+        Level level = entity.level();
+        for(int i = 0; i <= 2*radius; ++i) {
+            for(int k = 0; k <= 2*radius; ++k) {
+                double distance = Mth.sqrt((i-radius)*(i-radius) + (k-radius)*(k-radius));
+                if (distance > radius) continue;
+                for (int y = 0;y < 3;y++){
+                    if (Math.random() > 0.01){
+                        continue;
+                    }
+                    BlockPos blockpos = pos.offset(i-radius,-y,k-radius);
+                    BlockState blockstate = level.getBlockState(blockpos);
+                    double hardness = blockstate.getDestroySpeed(level,blockpos);
+                    if (floorBlocks.contains(blockstate.getBlock()) || blockstate.is(Blocks.BARRIER)){
+                        continue;
+                    }
+                    if (blockstate.isAir() || hardness > -1 && hardness < 10){
+                        level.setBlock(blockpos,floorBlocks.get(randomSource.nextInt(floorBlocks.size())).defaultBlockState(),3);
+                    }
+                }
+            }
+        }
+    }
+
+
     default void createSpots(BlockPos pos,Level level, int range,BlockState state){
         for(int i = 0; i <= 2*range; ++i) {
             for(int j = 0; j <= 2*range; ++j) {

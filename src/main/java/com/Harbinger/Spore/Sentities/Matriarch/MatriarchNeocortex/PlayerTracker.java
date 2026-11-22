@@ -168,6 +168,9 @@ public class PlayerTracker {
                 effectiveMobs.add(strings[0] + "|" + strings[1] + "|" + cost);
             }
         }
+        if (effectiveMobs.isEmpty()){
+            return;
+        }
 
         if (dataStorage.isDataForMobRecorded(null, getUuid())) {
             dataStorage.modifyExistingSynapse(uuid, hordeSize, effectiveMobs, effectiveOrganoids,attributes);

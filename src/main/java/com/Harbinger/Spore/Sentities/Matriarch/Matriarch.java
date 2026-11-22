@@ -411,6 +411,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 }else {
                     generateHardenedChasing(pos,this,64,2);
                     generateHardenedChasing(pos,this,128,4);
+                    generateFloorChasing(pos,this,128);
                 }
             }
             for (MatriarchOffensiveTentacles offensiveTentacles : matriarchOffensiveTentacles){
