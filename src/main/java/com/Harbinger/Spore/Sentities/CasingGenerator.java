@@ -102,7 +102,7 @@ public interface CasingGenerator {
             }
         }
     }
-    default void generateHardenedChasing(BlockPos pos,Entity entity, int radius,int thickness){
+    default void generateHardenedChasing(BlockPos pos,Entity entity, int radius,int thickness,Block block){
         Level level = entity.level();
         for(int i = 0; i <= 2*radius; ++i) {
             for(int j = 0; j <= 2*radius; ++j) {
@@ -113,7 +113,7 @@ public interface CasingGenerator {
                             BlockPos blockpos = pos.offset(i-radius,j-radius,k-radius);
                             BlockState blockstate = level.getBlockState(blockpos);
                             if (Math.random() < 0.1 && !blockstate.isSolidRender(level,blockpos) && !blockstate.is(Blocks.BARRIER) && compare(level,blockpos)){
-                                level.setBlock(blockpos,Sblocks.FUNGAL_SHELL.get().defaultBlockState(),3);
+                                level.setBlock(blockpos,block.defaultBlockState(),3);
                             }
                         }
                     }
@@ -145,6 +145,7 @@ public interface CasingGenerator {
             }
         }
     }
+
 
 
     default void createSpots(BlockPos pos,Level level, int range,BlockState state){

@@ -2,6 +2,7 @@ package com.Harbinger.Spore.Sentities.Matriarch;
 
 import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
+import com.Harbinger.Spore.Core.Sblocks;
 import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.Damage.SdamageTypes;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
@@ -409,8 +410,8 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 if (pos.distSqr(getOnPos()) > 225){
                     entityData.set(DOME_SPOT,getOnPos().above());
                 }else {
-                    generateHardenedChasing(pos,this,64,2);
-                    generateHardenedChasing(pos,this,128,4);
+                    generateHardenedChasing(pos,this,64,2, Sblocks.MYCELIUM_BLOCK.get());
+                    generateHardenedChasing(pos,this,128,4, Sblocks.FUNGAL_SHELL.get());
                     generateFloorChasing(pos,this,128);
                 }
             }
