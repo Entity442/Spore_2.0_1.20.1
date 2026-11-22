@@ -431,20 +431,24 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
 
         if (tickCount % 200 == 0){
-            DifficultyInstance difficulty = level().getCurrentDifficultyAt(getOnPos());
-            if (difficulty.getDifficulty().equals(Difficulty.PEACEFUL)){
-                return;
-            }
-            List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class,this.getBoundingBox().inflate(128));
-            if (targets.isEmpty()){
-                return;
-            }
-            for(LivingEntity living : targets){
-                if (Utilities.TARGET_SELECTOR.Test(living)){
-                    spawnAndLearnStuff(living);
-                } else if (living instanceof ServerPlayer serverPlayer && !serverPlayer.getAbilities().instabuild) {
-                    spawnAndLearnStuff(serverPlayer);
-                }
+            summonEntities();
+        }
+    }
+
+    public void summonEntities(){
+        DifficultyInstance difficulty = level().getCurrentDifficultyAt(getOnPos());
+        if (difficulty.getDifficulty().equals(Difficulty.PEACEFUL)){
+            return;
+        }
+        List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class,this.getBoundingBox().inflate(128));
+        if (targets.isEmpty()){
+            return;
+        }
+        for(LivingEntity living : targets){
+            if (Utilities.TARGET_SELECTOR.Test(living)){
+                spawnAndLearnStuff(living);
+            } else if (living instanceof ServerPlayer serverPlayer && !serverPlayer.getAbilities().instabuild) {
+                spawnAndLearnStuff(serverPlayer);
             }
         }
     }
@@ -662,7 +666,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             return;
         }
         MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
-        if (dataStorage.isDataForMobRecorded(null, living.getUUID())) {
+        if (Math.random() < 0.5f && dataStorage.isDataForMobRecorded(null, living.getUUID())) {
             NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(null,living.getUUID());
             if (synapse == null){
                 return;
@@ -683,7 +687,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 int variant = Integer.parseInt(mobs[1]);
                 summonVerva(mobId,variant,serverLevel,e,hordeSize,basePos);
             }
-            for (int e = 0; e < hordeSize/2; e++) {
+            for (int e = 0; e < hordeSize; e++) {
                 String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.ORGANOID);
                 if (mobs == null || mobs.length < 2) {
                     return;
@@ -730,13 +734,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         verwa.setStoredMob(mobId);
         verwa.setStoredVar(variant);
         verwa.tickEmerging();
-
-        double angle = 2 * Math.PI * e / hordeSize;
-        double radius = 2 + this.getRandom().nextDouble() * 8;
-        int xOffset = (int) (Math.cos(angle) * radius);
-        int zOffset = (int) (Math.sin(angle) * radius);
-
-        BlockPos spawnPos = basePos.offset(xOffset, 0, zOffset);
+        BlockPos spawnPos = SummonPlacement.findSafeSpawn(serverLevel,basePos,e,hordeSize,4,12,random);
+        if (spawnPos == null){
+            return;
+        }
         verwa.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
 
         serverLevel.addFreshEntity(verwa);
@@ -757,13 +758,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             keeper.setVariant(variant);
         }
 
-        double angle = 2 * Math.PI * e / hordeSize;
-        double radius = 2 + this.getRandom().nextDouble() * 4;
-        int xOffset = (int) (Math.cos(angle) * radius);
-        int zOffset = (int) (Math.sin(angle) * radius);
-
-        BlockPos spawnPos = basePos.offset(xOffset, 0, zOffset);
-        entity.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+        BlockPos spawnPos = SummonPlacement.findSafeSpawn(serverLevel,basePos,e,hordeSize,4,12,random);
+        if (spawnPos == null){
+            return;
+        }
         serverLevel.addFreshEntity(entity);
     }
 
