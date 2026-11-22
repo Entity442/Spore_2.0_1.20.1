@@ -727,7 +727,6 @@ public class MatriarchValueMaps {
                             (float)(SConfig.SERVER.gorgon_ranged_damage.get() * 1f))) {
                         tryToApply(victim, MobEffects.MOVEMENT_SLOWDOWN, 400, 2);
                         tryToApply(victim, Seffects.MYCELIUM.get(), 400, 1);
-                        tryToApply(victim, MobEffects.BLINDNESS, 80, 0);
                     }
                 }
             }

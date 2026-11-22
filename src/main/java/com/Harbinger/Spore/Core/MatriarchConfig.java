@@ -91,7 +91,7 @@ public class MatriarchConfig {
 
             builder.pop();
             builder.push("Attributes");
-            this.matriarch_armor = builder.comment("Default 30").defineInRange("The Armor Value of the Matriarch", 30, 1, Double.MAX_VALUE);
+            this.matriarch_armor = builder.comment("Default 10").defineInRange("The Armor Value of the Matriarch", 10, 1, Double.MAX_VALUE);
             this.matriarch_melee_damage = builder.comment("Default 15").defineInRange("The Default Damage Value of the Matriarch's tentacles with no modifiers", 15, 1, Double.MAX_VALUE);
             this.matriarch_hp = builder.comment("Default 750").defineInRange("The Health Value of the Matriarch", 750, 1, Double.MAX_VALUE);
             this.matriarch_damage_cap = builder.comment("Default 30").defineInRange("The Damage Cap of the Matriarch", 30, 0, Double.MAX_VALUE);
