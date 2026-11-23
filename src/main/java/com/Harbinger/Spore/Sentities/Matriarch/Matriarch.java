@@ -410,8 +410,8 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 if (pos.distSqr(getOnPos()) > 225){
                     entityData.set(DOME_SPOT,getOnPos().above());
                 }else {
-                    generateHardenedChasing(pos,this,64,2, Sblocks.MYCELIUM_BLOCK.get());
-                    generateHardenedChasing(pos,this,128,4, Sblocks.FUNGAL_SHELL.get());
+                    generateHardenedChasing(pos,this,64,3, Sblocks.MYCELIUM_BLOCK.get(),Sblocks.CALCIFIED_BIOMASS_BLOCK.get());
+                    generateHardenedChasing(pos,this,128,5, Sblocks.FUNGAL_SHELL.get(),Sblocks.CALCIFIED_BIOMASS_BLOCK.get());
                     generateFloorChasing(pos,this,128);
                 }
             }

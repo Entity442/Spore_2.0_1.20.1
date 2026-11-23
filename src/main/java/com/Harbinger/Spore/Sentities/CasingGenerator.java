@@ -102,18 +102,48 @@ public interface CasingGenerator {
             }
         }
     }
-    default void generateHardenedChasing(BlockPos pos,Entity entity, int radius,int thickness,Block block){
+    default void generateHardenedChasing(BlockPos pos, Entity entity, int radius, int thickness, Block outerBlock, Block coreBlock) {
         Level level = entity.level();
-        for(int i = 0; i <= 2*radius; ++i) {
-            for(int j = 0; j <= 2*radius; ++j) {
-                for(int k = 0; k <= 2*radius; ++k) {
-                    double distance = Mth.sqrt((i-radius)*(i-radius) + (j-radius)*(j-radius) + (k-radius)*(k-radius));
+        double shellOuter = radius + (thickness / 2d);
+        double shellInner = radius - (thickness / 2d);
+
+        double bandSize = (shellOuter - shellInner) / 3d;
+        double coreOuter = shellOuter - bandSize;
+        double coreInner = shellInner + bandSize;
+
+        for (int i = 0; i <= 2 * radius; ++i) {
+            for (int j = 0; j <= 2 * radius; ++j) {
+                for (int k = 0; k <= 2 * radius; ++k) {
+                    double distance = Mth.sqrt((i - radius) * (i - radius)
+                            + (j - radius) * (j - radius)
+                            + (k - radius) * (k - radius));
+
                     if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
-                        if (distance>radius-(thickness/2d) && distance<radius+(thickness/2d)){
-                            BlockPos blockpos = pos.offset(i-radius,j-radius,k-radius);
+                        Block blockToPlace = null;
+
+                        if (distance > coreOuter && distance <= shellOuter) {
+                            blockToPlace = outerBlock;   // outer band
+                        } else if (distance > coreInner && distance <= coreOuter) {
+                            blockToPlace = coreBlock;    // core band
+                        } else if (distance > shellInner && distance <= coreInner) {
+                            blockToPlace = outerBlock;   // inner band
+                        }
+
+                        if (blockToPlace != null) {
+                            BlockPos blockpos = pos.offset(i - radius, j - radius, k - radius);
                             BlockState blockstate = level.getBlockState(blockpos);
-                            if (Math.random() < 0.1 && !blockstate.isSolidRender(level,blockpos) && !blockstate.is(Blocks.BARRIER) && compare(level,blockpos)){
-                                level.setBlock(blockpos,block.defaultBlockState(),3);
+                            if (Math.random() < 0.1
+                                    && !blockstate.isSolidRender(level, blockpos)
+                                    && !blockstate.is(Blocks.BARRIER)
+                                    && compare(level, blockpos)) {
+                                level.setBlock(blockpos, blockToPlace.defaultBlockState(), 3);
+                                if (Math.random() < 0.01){
+                                    int val = blockpos.getY() - pos.getY();
+                                    val = Math.abs(val);
+                                    if (val > 75 && val < 85){
+                                        generateDownwardSpiral(blockpos,entity,randomSource.nextInt(8,32),randomSource.nextInt(4,9),randomSource.nextInt(4,7),randomSource.nextInt(6,13),1,Sblocks.MYCELIUM_BLOCK.get());
+                                    }
+                                }
                             }
                         }
                     }
@@ -145,7 +175,57 @@ public interface CasingGenerator {
             }
         }
     }
+    default void generateDownwardSpiral(BlockPos center, Entity entity, int height, double startRadius, double endRadius,
+                                        double rotations, int thickness, Block block) {
+        Level level = entity.level();
+        List<BlockPos> poses = new ArrayList<>();
+        int steps = height * 4; // resolution: 4 steps per block of height
+        double radiusStep = (endRadius - startRadius) / steps;
+        double angleStep = (rotations * 2 * Math.PI) / steps;
+        double heightStep = (double) height / steps;
 
+        for (int s = 0; s <= steps; s++) {
+            double angle = s * angleStep;
+            double radius = startRadius + s * radiusStep;
+            double y = -s * heightStep; // negative to go downward
+
+            // Center point of this spiral step
+            double cx = Math.cos(angle) * radius;
+            double cz = Math.sin(angle) * radius;
+
+            int t = Math.max(1, thickness);
+            for (int dx = -t; dx <= t; dx++) {
+                for (int dy = -t; dy <= t; dy++) {
+                    for (int dz = -t; dz <= t; dz++) {
+                        if (dx*dx + dy*dy + dz*dz > t*t) continue;
+
+                        BlockPos blockpos = center.offset(
+                                (int) Math.round(cx) + dx,
+                                (int) Math.round(y) + dy,
+                                (int) Math.round(cz) + dz
+                        );
+
+                        BlockState blockstate = level.getBlockState(blockpos);
+                        if (!blockstate.isSolidRender(level, blockpos)
+                                && !blockstate.is(Blocks.BARRIER)) {
+                            level.setBlock(blockpos, block.defaultBlockState(), 3);
+                            poses.add(blockpos);
+                        }
+                    }
+                }
+            }
+        }
+        for (BlockPos pos : poses){
+            boolean above = level.getBlockState(pos.above()).isAir();
+            boolean below = level.getBlockState(pos.below()).isAir();
+            if (above && Math.random() < 0.3){
+                level.setBlock(pos.above(), Sblocks.GROWTH_MYCELIUM.get().defaultBlockState(), 3);
+            }
+            if (below && Math.random() < 0.3){
+                level.setBlock(pos.above(), Sblocks.GLOWSHROOM.get().defaultBlockState(), 3);
+            }
+        }
+    }
 
 
     default void createSpots(BlockPos pos,Level level, int range,BlockState state){
