@@ -143,6 +143,7 @@ public interface CasingGenerator {
                                     if (val > 75 && val < 85){
                                         generateDownwardSpiral(blockpos,entity,randomSource.nextInt(8,32),randomSource.nextInt(4,9),randomSource.nextInt(4,7),randomSource.nextInt(6,13),2,Sblocks.MYCELIUM_BLOCK.get());
                                     }
+                                    createFungalStalks(blockpos,level);
                                 }
                             }
                         }
@@ -170,6 +171,26 @@ public interface CasingGenerator {
                     }
                     if (blockstate.isAir() || hardness > -1 && hardness < 10){
                         level.setBlock(blockpos,floorBlocks.get(randomSource.nextInt(floorBlocks.size())).defaultBlockState(),3);
+                    }
+                }
+            }
+        }
+    }
+    default void cleanArea(Level level, BlockPos pos) {
+        int radius = 62;
+        for (int i = 0; i <= 2 * radius; ++i) {
+            for (int j = radius; j <= 2 * radius; ++j) {
+                for (int k = 0; k <= 2 * radius; ++k) {
+                    double distance = Mth.sqrt((i - radius) * (i - radius)
+                            + (j - radius) * (j - radius)
+                            + (k - radius) * (k - radius));
+                    if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
+                        if (distance > radius) continue;
+                        BlockPos blockpos = pos.offset(i - radius, j - radius, k - radius);
+                        float val = level.getBlockState(blockpos).getDestroySpeed(level, blockpos);
+                        if (Math.random() < 0.1 && val > -1 && val < 10) {
+                            level.removeBlock(blockpos, false);
+                        }
                     }
                 }
             }
@@ -284,6 +305,39 @@ public interface CasingGenerator {
                 if (level.getBlockState(blockPos).isAir()){
                     level.setBlock(blockPos,state,3);
                 }
+            }
+        }
+    }
+    default void createFungalStalks(BlockPos pos,Level level){
+        int random  = randomSource.nextInt(16,49);
+        List<BlockState> states = new ArrayList<>(){{add(Sblocks.MYCELIUM_BLOCK.get().defaultBlockState());add(Sblocks.FUNGAL_SHELL.get().defaultBlockState());}};
+        List<BlockPos> poses = new ArrayList<>();
+        for (int i = 0; i <= random;i++){
+            BlockState state = states.get(randomSource.nextInt(states.size()));
+            int randomX = randomSource.nextInt(-1,1);
+            int randomZ = randomSource.nextInt(-1,1);
+            BlockPos blockPos = pos.offset(randomX,i,randomZ);
+            if (i % 2 == 0){
+                if (level.getBlockState(blockPos).isAir()){
+                    level.setBlock(blockPos,state,3);
+                }
+                if (level.getBlockState(blockPos.above()).isAir()){
+                    level.setBlock(blockPos.above(),state,3);
+                }
+            }
+            if (level.getBlockState(blockPos).isAir()){
+                level.setBlock(blockPos,state,3);
+                poses.add(blockPos);
+            }
+        }
+        for (BlockPos e : poses){
+            boolean above = level.getBlockState(e.above()).isAir();
+            boolean below = level.getBlockState(e.below()).isAir();
+            if (above && Math.random() < 0.3){
+                level.setBlock(e.above(), Sblocks.GROWTH_MYCELIUM.get().defaultBlockState(), 3);
+            }
+            if (below && Math.random() < 0.3){
+                level.setBlock(e.above(), Sblocks.GLOWSHROOM.get().defaultBlockState(), 3);
             }
         }
     }

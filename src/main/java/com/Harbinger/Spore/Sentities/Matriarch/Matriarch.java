@@ -279,29 +279,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType type, @Nullable SpawnGroupData p_21437_, @Nullable CompoundTag p_21438_) {
 
-        cleanArea();
         return super.finalizeSpawn(serverLevelAccessor, instance, type, p_21437_, p_21438_);
     }
-    public void cleanArea(){
-        if (level().isClientSide){
-            return;
-        }
-        BlockPos pos = getOnPos().above();
-        int radius = 128;
-        for(int i = 0; i <= 2*radius; ++i) {
-            for(int j = 0; j <= radius; ++j) {
-                for(int k = 0; k <= 2*radius; ++k) {
-                    double distance = Mth.sqrt((i-radius)*(i-radius) + (j-radius)*(j-radius) + (k-radius)*(k-radius));
-                    if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
-                        if (distance > radius) continue;
-                        BlockPos blockpos = pos.offset(i-radius,j-radius,k-radius);
-                        float val = level().getBlockState(blockpos).getDestroySpeed(level(),blockpos);
-                        if (val > -1 && val < 10){
-                            level().removeBlock(blockpos,false);
-                        }
-                    }
-                }}}
-    }
+
 
     @Override
     public boolean removeWhenFarAway(double p_21542_) {
@@ -467,6 +447,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 if (pos.distSqr(getOnPos()) > 225){
                     entityData.set(DOME_SPOT,getOnPos().above());
                 }else {
+                    cleanArea(level(),pos.above());
                     generateHardenedChasing(pos,this,64,3, Sblocks.MYCELIUM_BLOCK.get(),Sblocks.CALCIFIED_BIOMASS_BLOCK.get());
                     generateHardenedChasing(pos,this,128,5, Sblocks.FUNGAL_SHELL.get(),Sblocks.CALCIFIED_BIOMASS_BLOCK.get());
                     generateFloorChasing(pos,this,128);
