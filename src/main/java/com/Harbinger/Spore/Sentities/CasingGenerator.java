@@ -137,11 +137,11 @@ public interface CasingGenerator {
                                     && !blockstate.is(Blocks.BARRIER)
                                     && compare(level, blockpos)) {
                                 level.setBlock(blockpos, blockToPlace.defaultBlockState(), 3);
-                                if (Math.random() < 0.01){
+                                if (Math.random() < 0.005){
                                     int val = blockpos.getY() - pos.getY();
                                     val = Math.abs(val);
                                     if (val > 75 && val < 85){
-                                        generateDownwardSpiral(blockpos,entity,randomSource.nextInt(8,32),randomSource.nextInt(4,9),randomSource.nextInt(4,7),randomSource.nextInt(6,13),1,Sblocks.MYCELIUM_BLOCK.get());
+                                        generateDownwardSpiral(blockpos,entity,randomSource.nextInt(8,32),randomSource.nextInt(4,9),randomSource.nextInt(4,7),randomSource.nextInt(6,13),2,Sblocks.MYCELIUM_BLOCK.get());
                                     }
                                 }
                             }

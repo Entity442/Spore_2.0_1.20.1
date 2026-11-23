@@ -5,6 +5,8 @@ import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Sblocks;
 import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.Damage.SdamageTypes;
+import com.Harbinger.Spore.ExtremelySusThings.ChunkLoadRequest;
+import com.Harbinger.Spore.ExtremelySusThings.ChunkLoaderHelper;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.*;
@@ -36,7 +38,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -244,7 +248,60 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     protected boolean shouldDespawnInPeaceful() {
         return false;
     }
+    @Override
+    public void onAddedToWorld() {
+        super.onAddedToWorld();
+        loadChunks();
+    }
+    public void loadChunks(){
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.getServer().execute(() -> {
+                ChunkPos chunk = this.chunkPosition();
+                UUID ownerId = this.getUUID();
+                String id = getChunkId() + chunk.toString();
 
+                ChunkLoadRequest request = new ChunkLoadRequest(
+                        serverLevel.dimension(),
+                        new ChunkPos[]{chunk},
+                        1,
+                        id,
+                        20 * 60 * 10,
+                        ownerId
+                );
+
+                if (ChunkLoaderHelper.ACTIVE_REQUESTS.containsValue(request)){
+                    return;
+                }
+                ChunkLoaderHelper.addRequest(request);
+            });
+        }
+    }
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType type, @Nullable SpawnGroupData p_21437_, @Nullable CompoundTag p_21438_) {
+
+        cleanArea();
+        return super.finalizeSpawn(serverLevelAccessor, instance, type, p_21437_, p_21438_);
+    }
+    public void cleanArea(){
+        if (level().isClientSide){
+            return;
+        }
+        BlockPos pos = getOnPos().above();
+        int radius = 128;
+        for(int i = 0; i <= 2*radius; ++i) {
+            for(int j = 0; j <= radius; ++j) {
+                for(int k = 0; k <= 2*radius; ++k) {
+                    double distance = Mth.sqrt((i-radius)*(i-radius) + (j-radius)*(j-radius) + (k-radius)*(k-radius));
+                    if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
+                        if (distance > radius) continue;
+                        BlockPos blockpos = pos.offset(i-radius,j-radius,k-radius);
+                        float val = level().getBlockState(blockpos).getDestroySpeed(level(),blockpos);
+                        if (val > -1 && val < 10){
+                            level().removeBlock(blockpos,false);
+                        }
+                    }
+                }}}
+    }
 
     @Override
     public boolean removeWhenFarAway(double p_21542_) {

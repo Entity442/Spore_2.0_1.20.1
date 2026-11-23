@@ -43,7 +43,6 @@ public class MatriarchExperimentingEnvironment {
     private final Map<String[],Float> rewardMap = new HashMap<>();
     private final List<String[]> discardList = new ArrayList<>();
     private final List<String> effectIds = new ArrayList<>();
-    private int totalExperiments = 0;
     private int mobsSummoned = 0;
     private int threatLevel = 0;
     private int tick;
@@ -76,7 +75,6 @@ public class MatriarchExperimentingEnvironment {
     public BlockPos getBlockPos() { return blockPos; }
     public String getEntityIds() { return entityIds; }
     public UUID getUuid() { return uuid; }
-    public int getTotalExperiments() { return totalExperiments; }
     public boolean shouldDie(){return shouldDie;}
     public void setShouldDie(boolean var){shouldDie = var;}
     public void setEffectIds(String string){
@@ -200,8 +198,7 @@ public class MatriarchExperimentingEnvironment {
         }
         int hordeSize = 1;
         if (mobsSummoned > 0) {
-            hordeSize = Math.abs(totalExperiments / mobsSummoned);
-            hordeSize = Math.max(1, Math.min(7, hordeSize));
+            hordeSize = Math.max(1, Math.min(7, mobsSummoned));
         }
         if (EffectiveMobs.isEmpty()){
             return;
@@ -546,7 +543,6 @@ public class MatriarchExperimentingEnvironment {
         float currentReward = rewardMap.getOrDefault(key, 0.5f);
         float newReward = currentReward - ineffectiveness;
         rewardMap.put(key, newReward);
-        totalExperiments++;
     }
 
     public void rewardMob(LivingEntity entity, float effectiveness) {
@@ -558,7 +554,6 @@ public class MatriarchExperimentingEnvironment {
         float currentReward = rewardMap.getOrDefault(key, 0.5f);
         float newReward = currentReward + effectiveness;
         rewardMap.put(key, newReward);
-        totalExperiments++;
     }
 
     public List<String[]> getBestMobs(int count) {
@@ -597,7 +592,6 @@ public class MatriarchExperimentingEnvironment {
         tag.putString("EntityIds", entityIds != null ? entityIds : "");
         tag.putLong("BlockPos", blockPos.asLong());
         tag.putString("Dimension", dimension.location().toString());
-        tag.putInt("TotalExperiments", totalExperiments);
         tag.putInt("Threat", threatLevel);
         tag.putBoolean("ShouldDie", shouldDie);
         tag.putInt("Sample",sampleSize);
@@ -635,7 +629,6 @@ public class MatriarchExperimentingEnvironment {
         );
         MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment(dimKey, blockPos, entityIds, uuid);
 
-        environment.totalExperiments = tag.getInt("TotalExperiments");
         int threat = tag.getInt("Threat");
         boolean shouldDie = tag.getBoolean("ShouldDie");
 
