@@ -128,6 +128,10 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
         midSegModel.setOpen(type.getSegment2HP());
         midSegModel2.setOpen(type.getSegment3HP());
         preEndSegModel.setOpen(type.getSegment4HP());
+        baseSegModel.setBrainOpen(type.getSegment1HP() && type.getHeatOpening());
+        midSegModel.setBrainOpen(type.getSegment2HP() && type.getHeatOpening());
+        midSegModel2.setBrainOpen(type.getSegment3HP() && type.getHeatOpening());
+        preEndSegModel.setBrainOpen(type.getSegment4HP() && type.getHeatOpening());
     }
 
     @Override

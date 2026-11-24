@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.Sentities.Matriarch;
 
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -344,6 +345,14 @@ public class IkMatriarchCoolingTendrils {
             }
         }
     }
+    public void applySmoke(){
+        if (owner.level().isClientSide && size > 0 && owner.getHeat() > Matriarch.STOP_HEALING_HEAT){
+            for (int i = 0;i<size;i++){
+                Vec3 entity = entities[i];
+                owner.level().addParticle(ParticleTypes.SMOKE,entity.x,entity.y,entity.z,0,0.1,0);
+            }
+        }
+    }
 
     public void applyIK() {
         updateOwnerMovementDelta();
@@ -354,7 +363,7 @@ public class IkMatriarchCoolingTendrils {
         Vec3 defaultTipPos = sitPosition == null ? getHeadBasePos() : sitPosition;
         handleShrink();
         applyBodySpin();
-
+        applySmoke();
         moveTipTowards(defaultTipPos);
         moveStartTowards(getStartBasePos());
 

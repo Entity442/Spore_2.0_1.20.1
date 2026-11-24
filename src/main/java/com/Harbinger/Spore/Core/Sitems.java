@@ -9,7 +9,6 @@ import com.Harbinger.Spore.Sitems.Guns.BileBlaster;
 import com.Harbinger.Spore.Sitems.Guns.MistMaker;
 import com.Harbinger.Spore.Sitems.Guns.ToxicTerroriser;
 import com.Harbinger.Spore.Spore;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
@@ -622,8 +621,8 @@ public class Sitems {
 
 
 
-    private static RegistryObject<Item> soup(RegistryObject<Block> block) {
-        return ITEMS.register(block.getId().getPath(), () -> new SkullSoupItem(block.get()));
+    private static RegistryObject<Item> soup() {
+        return ITEMS.register(Sblocks.SKULL_SOUP.getId().getPath(), () -> new SkullSoupItem(Sblocks.SKULL_SOUP.get()));
     }
     private static RegistryObject<Item> block(RegistryObject<Block> block) {
         return ITEMS.register(block.getId().getPath(), () -> new BlockItemBase2(block.get(), new Item.Properties()));
@@ -635,7 +634,7 @@ public class Sitems {
         return ITEMS.register(block.getId().getPath(), () -> new BlockItemCBU(block.get()));
     }
     public static final RegistryObject<Item> COOKED_TORSO = block(Sblocks.COOKED_TORSO);
-    public static final RegistryObject<Item> SKULL_SOUP = soup(Sblocks.SKULL_SOUP);
+    public static final RegistryObject<Item> SKULL_SOUP = soup();
     public static final RegistryObject<Item> CONTAINER = Techblock(Sblocks.CONTAINER);
     public static final RegistryObject<Item> CDU = Exceptions(Sblocks.CDU);
     public static final RegistryObject<Item> ZOAHOLIC = Exceptions(Sblocks.ZOAHOLIC);

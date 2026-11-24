@@ -333,10 +333,10 @@ public interface CasingGenerator {
         for (BlockPos e : poses){
             boolean above = level.getBlockState(e.above()).isAir();
             boolean below = level.getBlockState(e.below()).isAir();
-            if (above && Math.random() < 0.3){
+            if (above && Math.random() < 0.3 && level.getBlockState(e).isSolidRender(level,e)){
                 level.setBlock(e.above(), Sblocks.GROWTH_MYCELIUM.get().defaultBlockState(), 3);
             }
-            if (below && Math.random() < 0.3){
+            if (below && Math.random() < 0.3 && level.getBlockState(e).isSolidRender(level,e)){
                 level.setBlock(e.above(), Sblocks.GLOWSHROOM.get().defaultBlockState(), 3);
             }
         }

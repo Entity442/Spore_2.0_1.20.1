@@ -51,10 +51,13 @@ import org.joml.Vector3f;
 import java.util.*;
 
 public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, ArmorPersentageBypass, CasingGenerator {
-    private static final double GRAB_RANGE    = 64.0;
-    private static final double RANGED_RANGE  = 48.0;
-    private static final double CRASH_RANGE   = 32.0;
-
+    public static final double GRAB_RANGE    = 64.0;
+    public static final double RANGED_RANGE  = 48.0;
+    public static final double CRASH_RANGE   = 32.0;
+    public static final float MAX_HEAT = 100;
+    public static final float OPENING_HEAT = 25;
+    public static final float STOP_HEALING_HEAT = 50;
+    public static final float STOP_SUMMONING_HEAT = 75;
     private static final EntityDataAccessor<Float> ROTATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<BlockPos> LOOK_LOCATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.BLOCK_POS);
     public static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
@@ -65,6 +68,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public static final EntityDataAccessor<Float> SEGMENT3 = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Float> SEGMENT4 = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<BlockPos> DOME_SPOT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.BLOCK_POS);
+    public static final EntityDataAccessor<Float> HEAT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     protected final IkMatriarchBody matriarchBody;
     private final IkMatriarchCoolingTendrils Tentacle1;
     private final IkMatriarchCoolingTendrils Tentacle2;
@@ -171,6 +175,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         this.entityData.define(SEGMENT3,0f);
         this.entityData.define(SEGMENT4,0f);
         this.entityData.define(DOME_SPOT, BlockPos.ZERO);
+        this.entityData.define(HEAT, 0f);
     }
     public boolean getSegment1HP(){
         return entityData.get(SEGMENT1) < 0;
@@ -184,6 +189,23 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public boolean getSegment4HP(){
         return entityData.get(SEGMENT4) < 0;
     }
+
+    public boolean canUseAbility(float value){
+        float heat = entityData.get(HEAT);
+        float calculation = heat + value;
+        if (calculation < MAX_HEAT){
+            entityData.set(HEAT,calculation);
+            return true;
+        }
+        return false;
+    }
+    public void removeHeat(float value){
+        float heat = entityData.get(HEAT);
+        float calculation = heat - value;
+        entityData.set(HEAT,calculation < 0 ? 0 : calculation);
+    }
+    public float getHeat(){return entityData.get(HEAT);}
+    public boolean getHeatOpening(){return entityData.get(HEAT) >= OPENING_HEAT;}
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -195,6 +217,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         tag.putInt("domeX",pos.getX());
         tag.putInt("domeY",pos.getY());
         tag.putInt("domeZ",pos.getZ());
+        tag.putFloat("heat", entityData.get(HEAT));
     }
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
@@ -207,6 +230,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         int y = tag.getInt("domeY");
         int z = tag.getInt("domeZ");
         entityData.set(DOME_SPOT,new BlockPos(x,y,z));
+        entityData.set(HEAT, tag.getFloat("heat"));
     }
     @Override
     public void setTarget(@Nullable LivingEntity living) {
@@ -319,62 +343,89 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             damageTimer--;
         }
         if (tickCount % 20 == 0){
-            if (this.getHealth() < this.getMaxHealth()){
+            if (this.getHealth() < this.getMaxHealth() && getHeat() <= STOP_HEALING_HEAT){
                 heal(1f);
             }
-            if (entityData.get(SEGMENT1) < 20){
+            if (entityData.get(SEGMENT1) < 1){
                 entityData.set(SEGMENT1,entityData.get(SEGMENT1)+1);
             }
-            if (entityData.get(SEGMENT2) < 20){
+            if (entityData.get(SEGMENT2) < 1){
                 entityData.set(SEGMENT2,entityData.get(SEGMENT2)+1);
             }
-            if (entityData.get(SEGMENT3) < 20){
+            if (entityData.get(SEGMENT3) < 1){
                 entityData.set(SEGMENT3,entityData.get(SEGMENT3)+1);
             }
-            if (entityData.get(SEGMENT4) < 20){
+            if (entityData.get(SEGMENT4) < 1){
                 entityData.set(SEGMENT4,entityData.get(SEGMENT4)+1);
+            }
+            if (getHeat() > 0){
+                if (!getSegment1HP()){
+                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                }
+                if (getHeatOpening() && getSegment1HP()){
+                    removeHeat(0.25f);
+                }
+                if (!getSegment2HP()){
+                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                }
+                if (getHeatOpening() && getSegment2HP()){
+                    removeHeat(0.25f);
+                }
+                if (!getSegment3HP()){
+                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                }
+                if (getHeatOpening() && getSegment3HP()){
+                    removeHeat(0.25f);
+                }
+                if (!getSegment4HP()){
+                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                }
+                if (getHeatOpening() && getSegment4HP()){
+                    removeHeat(0.25f);
+                }
             }
         }
     }
 
     public boolean hurt(MatriarchMultipart multipart, DamageSource source, float val) {
+        boolean heat = getHeatOpening();
         if (entityData.get(SEGMENT1) > 0){
             if (checkBodyPart(Tentacle1.hitboxes,multipart) || checkBodyPart(Tentacle2.hitboxes,multipart) || checkBodyPart(Tentacle3.hitboxes,multipart)){
-                entityData.set(SEGMENT1,-15f);
+                entityData.set(SEGMENT1,-30f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }else {
-            if (multipart == matriarchBody.hitboxes[0]){
+            if (multipart == matriarchBody.hitboxes[0] && heat){
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
             }
         }
         if (entityData.get(SEGMENT2) > 0){
             if (checkBodyPart(Tentacle4.hitboxes,multipart) || checkBodyPart(Tentacle5.hitboxes,multipart) || checkBodyPart(Tentacle6.hitboxes,multipart)){
-                entityData.set(SEGMENT2,-15f);
+                entityData.set(SEGMENT2,-30f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }else {
-            if (multipart == matriarchBody.hitboxes[1]){
+            if (multipart == matriarchBody.hitboxes[1] && heat){
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
             }
         }
         if (entityData.get(SEGMENT3) > 0){
             if (checkBodyPart(Tentacle7.hitboxes,multipart) || checkBodyPart(Tentacle8.hitboxes,multipart) || checkBodyPart(Tentacle9.hitboxes,multipart)){
-                entityData.set(SEGMENT3,-15f);
+                entityData.set(SEGMENT3,-30f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }else {
-            if (multipart == matriarchBody.hitboxes[2]){
+            if (multipart == matriarchBody.hitboxes[2] && heat){
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
             }
         }
         if (entityData.get(SEGMENT4) > 0){
             if (checkBodyPart(Tentacle10.hitboxes,multipart) || checkBodyPart(Tentacle11.hitboxes,multipart) || checkBodyPart(Tentacle12.hitboxes,multipart)){
-                entityData.set(SEGMENT4,-15f);
+                entityData.set(SEGMENT4,-30f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }else {
-            if (multipart == matriarchBody.hitboxes[3]){
+            if (multipart == matriarchBody.hitboxes[3] && heat){
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
             }
         }
@@ -493,7 +544,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
 
     public void summonEntities(){
         DifficultyInstance difficulty = level().getCurrentDifficultyAt(getOnPos());
-        if (difficulty.getDifficulty().equals(Difficulty.PEACEFUL)){
+        if (difficulty.getDifficulty().equals(Difficulty.PEACEFUL) || getHeat() > STOP_SUMMONING_HEAT){
             return;
         }
         List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class,this.getBoundingBox().inflate(128));
@@ -609,17 +660,16 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             return MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB;
         }
 
-        if (mobDist > RANGED_RANGE && Math.random() < 0.5) {
+        if (mobDist > RANGED_RANGE && Math.random() < 0.5 && canUseAbility(10f)) {
             return MatriarchOffensiveTentacles.ATTACK_TYPE.RANGED;
         }
 
-        if (mobDist > CRASH_RANGE && Math.random() < 0.5) {
+        if (canUseAbility(5f)) {
             return (bodyDist < mobDist || Math.random() < 0.5)
                     ? MatriarchOffensiveTentacles.ATTACK_TYPE.CRASH
                     : MatriarchOffensiveTentacles.ATTACK_TYPE.SWIPE;
         }
-
-        return MatriarchOffensiveTentacles.ATTACK_TYPE.SWIPE;
+        return MatriarchOffensiveTentacles.ATTACK_TYPE.STAND;
     }
 
     @Override
@@ -784,7 +834,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
 
     public void summonVerva(String mobId, int variant, ServerLevel serverLevel, int e, int hordeSize, BlockPos basePos){
-
+        canUseAbility(1f);
 
         Verwa verwa = new Verwa(Sentities.VERVA.get(), serverLevel);
         verwa.setStoredMob(mobId);
@@ -799,6 +849,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         serverLevel.addFreshEntity(verwa);
     }
     public void summonOrganoid(String mobId,int variant,ServerLevel serverLevel,int e,int hordeSize,BlockPos basePos){
+        canUseAbility(1f);
         EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(mobId));
         if (type == null){
             return;

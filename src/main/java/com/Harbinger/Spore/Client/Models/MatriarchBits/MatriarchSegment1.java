@@ -1493,7 +1493,11 @@ public class MatriarchSegment1<T extends Matriarch> extends EntityModel<T> imple
 
 	@Override
 	public void setOpen(boolean val) {
-		brainOpen = val;
 		backOpen = !val;
+	}
+
+	@Override
+	public void setBrainOpen(boolean val) {
+		brainOpen = val;
 	}
 }

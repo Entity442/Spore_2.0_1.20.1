@@ -28,15 +28,18 @@ public class Spore
     public  static Spore instance;
     public static final String MODID = "spore";
     public static final Logger LOGGER = LogManager.getLogger(Spore.MODID);
+    public static final String CONFIG_ID = "sporeconfig.toml";
+    public static final String MATRIARCH_CONFIG_ID = "spore_matriarch_startup.toml";
+    public static final String DATA_ID = "sporedata.toml";
     public Spore()
     {
         instance = this;
         final IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SConfig.DATAGEN_SPEC ,"sporedata.toml");
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SConfig.SERVER_SPEC ,"sporeconfig.toml");
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, MatriarchConfig.SERVER_SPEC ,"spore_matriarch_startup.toml");
-        SConfig.loadConfig(SConfig.SERVER_SPEC, FMLPaths.CONFIGDIR.get().resolve("sporeconfig.toml").toString());
-        MatriarchConfig.loadConfig(MatriarchConfig.SERVER_SPEC, FMLPaths.CONFIGDIR.get().resolve("spore_matriarch_startup.toml").toString());
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SConfig.DATAGEN_SPEC ,DATA_ID);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SConfig.SERVER_SPEC ,CONFIG_ID);
+        SConfig.loadConfig(SConfig.SERVER_SPEC, FMLPaths.CONFIGDIR.get().resolve(CONFIG_ID).toString());
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, MatriarchConfig.SERVER_SPEC ,MATRIARCH_CONFIG_ID);
+        MatriarchConfig.loadConfig(MatriarchConfig.SERVER_SPEC, FMLPaths.CONFIGDIR.get().resolve(MATRIARCH_CONFIG_ID).toString());
         MinecraftForge.EVENT_BUS.register(this);
         modEventBus.addListener(HandlerEvents::SpawnPlacement);
         Sblocks.register(modEventBus);
