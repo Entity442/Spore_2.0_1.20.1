@@ -3,22 +3,14 @@ package com.Harbinger.Spore.Sentities.Utility;
 import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 public class Sinker extends UtilityEntity {
-    public static final EntityDataAccessor<Integer> GROW = SynchedEntityData.defineId(Sinker.class, EntityDataSerializers.INT);
     public Sinker(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }
@@ -26,17 +18,8 @@ public class Sinker extends UtilityEntity {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        entityData.define(GROW,0);
     }
-    public int getGrow(){return entityData.get(GROW);}
 
-    @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        int growth = getEntityData().get(GROW) + 1;
-        entityData.set(GROW,growth);
-        player.displayClientMessage(Component.literal("Value = "+growth),true);
-        return super.mobInteract(player, hand);
-    }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()

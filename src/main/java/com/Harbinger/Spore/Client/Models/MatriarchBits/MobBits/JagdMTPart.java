@@ -150,9 +150,9 @@ public class JagdMTPart<T extends LivingEntity> extends EntityModel<T> implement
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        Jaw.xRot = Mth.cos(ageInTicks/6)/5;
-		RightJaw.zRot = Mth.cos(ageInTicks/6)/5;
-		LeftJaw.zRot = -RightJaw.zRot;
+        animateTentacleX(Jaw,Mth.cos(ageInTicks/6)/5);
+		animateTentacleZ(RightJaw,Mth.cos(ageInTicks/6)/6);
+		animateTentacleZ(LeftJaw,-RightJaw.zRot);
 		animateTentacleX(Tongue,Mth.cos(ageInTicks/6)/5);
 		animateTentacleX(BTongue2,Tongue.xRot);
 		animateTentacleX(BTongue3,Tongue.xRot);

@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 public interface FoliageSpread {
-    public static final TagKey<Block> ORE_TAG = TagKey.create(Registries.BLOCK,new ResourceLocation("forge:ores"));
+    TagKey<Block> ORE_TAG = TagKey.create(Registries.BLOCK,new ResourceLocation("forge:ores"));
     default void SpreadInfection(Level level, double range, BlockPos pos){
         if (!level.isClientSide)
             if (SConfig.SERVER.mound_foliage.get()){

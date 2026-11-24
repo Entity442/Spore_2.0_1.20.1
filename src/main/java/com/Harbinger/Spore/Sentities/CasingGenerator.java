@@ -177,7 +177,7 @@ public interface CasingGenerator {
         }
     }
     default void cleanArea(Level level, BlockPos pos) {
-        int radius = 62;
+        int radius = 58;
         for (int i = 0; i <= 2 * radius; ++i) {
             for (int j = radius; j <= 2 * radius; ++j) {
                 for (int k = 0; k <= 2 * radius; ++k) {
@@ -187,7 +187,11 @@ public interface CasingGenerator {
                     if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
                         if (distance > radius) continue;
                         BlockPos blockpos = pos.offset(i - radius, j - radius, k - radius);
-                        float val = level.getBlockState(blockpos).getDestroySpeed(level, blockpos);
+                        BlockState state = level.getBlockState(blockpos);
+                        if (!state.isSolidRender(level,blockpos)){
+                            continue;
+                        }
+                        float val = state.getDestroySpeed(level, blockpos);
                         if (Math.random() < 0.1 && val > -1 && val < 10) {
                             level.removeBlock(blockpos, false);
                         }
@@ -332,12 +336,8 @@ public interface CasingGenerator {
         }
         for (BlockPos e : poses){
             boolean above = level.getBlockState(e.above()).isAir();
-            boolean below = level.getBlockState(e.below()).isAir();
             if (above && Math.random() < 0.3 && level.getBlockState(e).isSolidRender(level,e)){
                 level.setBlock(e.above(), Sblocks.GROWTH_MYCELIUM.get().defaultBlockState(), 3);
-            }
-            if (below && Math.random() < 0.3 && level.getBlockState(e).isSolidRender(level,e)){
-                level.setBlock(e.above(), Sblocks.GLOWSHROOM.get().defaultBlockState(), 3);
             }
         }
     }

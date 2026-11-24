@@ -48,7 +48,7 @@ import org.joml.Vector3f;
 
 import java.util.*;
 
-public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, ArmorPersentageBypass, CasingGenerator {
+public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, ArmorPersentageBypass, CasingGenerator,FoliageSpread {
     public static final double GRAB_RANGE    = 64.0;
     public static final double RANGED_RANGE  = 48.0;
     public static final float MAX_HEAT = 100;
@@ -486,7 +486,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             if (tickCount % 40 == 0){
                 allocateTargetsForTentacles();
             }
-            if (tickCount % 100 == 0 && MatriarchConfig.SERVER.matriarch_casing.get()){
+            if (tickCount % 200 == 0 && MatriarchConfig.SERVER.matriarch_casing.get()){
                 BlockPos pos = entityData.get(DOME_SPOT);
                 if (pos.distSqr(getOnPos()) > 225){
                     entityData.set(DOME_SPOT,getOnPos().above());
@@ -495,7 +495,11 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                     generateHardenedChasing(pos,this,64,3, Sblocks.MYCELIUM_BLOCK.get(),Sblocks.CALCIFIED_BIOMASS_BLOCK.get());
                     generateHardenedChasing(pos,this,128,5, Sblocks.FUNGAL_SHELL.get(),Sblocks.CALCIFIED_BIOMASS_BLOCK.get());
                     generateFloorChasing(pos,this,128);
+                    if (tickCount % 600 == 0){
+                        SpreadInfection(level(),70,pos);
+                    }
                 }
+
             }
             for (MatriarchOffensiveTentacles offensiveTentacles : matriarchOffensiveTentacles){
                 offensiveTentacles.applyIK();

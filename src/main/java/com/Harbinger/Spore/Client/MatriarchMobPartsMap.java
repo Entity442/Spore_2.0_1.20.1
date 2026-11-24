@@ -119,6 +119,7 @@ public class MatriarchMobPartsMap {
             public void render(LivingEntity living, PoseStack stack, MultiBufferSource buffer, int light, float ticks, ItemInHandRenderer itemInHandRenderer) {
                 stack.pushPose();
                 stack.scale(1.2f,1.2f,1.2f);
+                model.setupAnim(living,0,0,ticks,0,0);
                 model.renderToBuffer(stack,buffer.getBuffer(renderType),light, OverlayTexture.NO_OVERLAY, 1,1,1,1);
                 model.renderToBuffer(stack,buffer.getBuffer(overlay),light, OverlayTexture.NO_OVERLAY, r,g,b,0.25f);
                 stack.popPose();
@@ -254,7 +255,7 @@ public class MatriarchMobPartsMap {
                 stack.popPose();
             }
         });
-        put(62,new BodyBit(new VolatileTMPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inebriater.png")){
+        put(62,new BodyBit(new InebriatorMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/inebriater.png")){
             private static final ResourceLocation GLOW = new ResourceLocation(Spore.MODID,
                     "textures/entity/eyes/inebriater_ef.png");
 
@@ -421,7 +422,7 @@ public class MatriarchMobPartsMap {
         put(80,new BodyBit(new GargoyleMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/blooming_gargoyle.png")));
         put(81,new BodyBit(new GargoyleVMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/valk_gargoyle.png")));
         put(82,new BodyBit(new GargoyleBMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/bomber_gargoyle.png")));
-        put(83,new BodyBit(new GargoyleIMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/ichor.png")));
+        put(83,new BodyBit(new GargoyleIMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/bile_gargoyle.png")));
         put(84,new BodyBit(new PlaguedMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/plagued.png")));
         put(85,new BodyBit(new LaceratorMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/lacerator.png")));
         put(86,new BodyBit(new BioBlobMTPart<>(),new ResourceLocation(Spore.MODID, "textures/entity/biobloob.png")));
