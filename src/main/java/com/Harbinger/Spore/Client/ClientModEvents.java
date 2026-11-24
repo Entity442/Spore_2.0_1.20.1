@@ -293,6 +293,7 @@ public class ClientModEvents {
         event.registerEntityRenderer(Sentities.GARGOYLE.get(), GargoyleRenderer::new);
         event.registerEntityRenderer(Sentities.REAPER.get(), ReaperRenderer::new);
         event.registerEntityRenderer(Sentities.CHARGER.get(), ChargerRenderer::new);
+        event.registerEntityRenderer(Sentities.SINKER.get(), SinkerRenderer::new);
 
         event.registerEntityRenderer(Sentities.ACID_BALL.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(Sentities.PRO_PEARL.get(), ThrownItemRenderer::new);

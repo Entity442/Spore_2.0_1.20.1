@@ -12,7 +12,6 @@ import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.*;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
-import com.Harbinger.Spore.Sentities.Calamities.Verfalldrachen;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.Decision;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
@@ -21,7 +20,6 @@ import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.sEvents.MatriarchEventsReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -53,7 +51,6 @@ import java.util.*;
 public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, ArmorPersentageBypass, CasingGenerator {
     public static final double GRAB_RANGE    = 64.0;
     public static final double RANGED_RANGE  = 48.0;
-    public static final double CRASH_RANGE   = 32.0;
     public static final float MAX_HEAT = 100;
     public static final float OPENING_HEAT = 25;
     public static final float STOP_HEALING_HEAT = 50;
@@ -391,43 +388,39 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         boolean heat = getHeatOpening();
         if (entityData.get(SEGMENT1) > 0){
             if (checkBodyPart(Tentacle1.hitboxes,multipart) || checkBodyPart(Tentacle2.hitboxes,multipart) || checkBodyPart(Tentacle3.hitboxes,multipart)){
-                entityData.set(SEGMENT1,-30f);
+                entityData.set(SEGMENT1,-20f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
-            }
-        }else {
-            if (multipart == matriarchBody.hitboxes[0] && heat){
-                return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
             }
         }
         if (entityData.get(SEGMENT2) > 0){
             if (checkBodyPart(Tentacle4.hitboxes,multipart) || checkBodyPart(Tentacle5.hitboxes,multipart) || checkBodyPart(Tentacle6.hitboxes,multipart)){
-                entityData.set(SEGMENT2,-30f);
+                entityData.set(SEGMENT2,-20f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
-            }
-        }else {
-            if (multipart == matriarchBody.hitboxes[1] && heat){
-                return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
             }
         }
         if (entityData.get(SEGMENT3) > 0){
             if (checkBodyPart(Tentacle7.hitboxes,multipart) || checkBodyPart(Tentacle8.hitboxes,multipart) || checkBodyPart(Tentacle9.hitboxes,multipart)){
-                entityData.set(SEGMENT3,-30f);
+                entityData.set(SEGMENT3,-20f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
-            }
-        }else {
-            if (multipart == matriarchBody.hitboxes[2] && heat){
-                return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
             }
         }
         if (entityData.get(SEGMENT4) > 0){
             if (checkBodyPart(Tentacle10.hitboxes,multipart) || checkBodyPart(Tentacle11.hitboxes,multipart) || checkBodyPart(Tentacle12.hitboxes,multipart)){
-                entityData.set(SEGMENT4,-30f);
+                entityData.set(SEGMENT4,-20f);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
-        }else {
-            if (multipart == matriarchBody.hitboxes[3] && heat){
-                return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
-            }
+        }
+        if (getSegment1HP() && multipart == matriarchBody.hitboxes[0] && heat){
+            return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
+        }
+        if (getSegment2HP() && multipart == matriarchBody.hitboxes[1] && heat){
+            return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
+        }
+        if (getSegment3HP() && multipart == matriarchBody.hitboxes[2] && heat){
+            return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
+        }
+        if (getSegment4HP() && multipart == matriarchBody.hitboxes[3] && heat){
+            return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
         }
         return false;
     }
