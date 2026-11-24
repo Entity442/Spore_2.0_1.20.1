@@ -130,8 +130,47 @@ public class MatriarchEventsReader {
     }
     @SubscribeEvent
     public static void onEntityEnter(EntityJoinLevelEvent event) {
-        if (event.getEntity() instanceof Matriarch matriarch){
+        Entity entity = event.getEntity();
+        if (entity instanceof Matriarch matriarch){
             MatriarchDataStorage.addMatriarch(matriarch);
+        }
+        if (Math.random() < 0.2f && entity instanceof LivingEntity living && Utilities.TARGET_SELECTOR.Test(living)){
+            if (MatriarchDataStorage.MATRIARCH_LIST.isEmpty()){
+                return;
+            }
+            if (living instanceof Player){
+                return;
+            }
+            if (!(event.getLevel() instanceof ServerLevel serverLevel)){
+                return;
+            }
+            MatriarchDataStorage storage = MatriarchDataStorage.getDataLocation(serverLevel);
+            String id = living.getEncodeId();
+            if (id == null){
+                return;
+            }
+            if (storage.isDataForMobRecorded(id,null)){
+                return;
+            }
+            if (storage.isTestingAreaAround(id)){
+                return;
+            }
+            List<ServerPlayer> serverPlayers = serverLevel.players();
+            boolean tooClose = false;
+            for (ServerPlayer serverPlayer : serverPlayers){
+                if (!serverPlayer.getAbilities().instabuild && entity.distanceTo(serverPlayer) < 40){
+                    tooClose = true;
+                    break;
+                }
+            }
+            if (!tooClose){
+                MatriarchExperimentingEnvironment environment = new MatriarchExperimentingEnvironment(
+                        serverLevel.dimension(),
+                        living.blockPosition(),
+                        id
+                );
+                storage.addNewExperimentArea(environment);
+            }
         }
     }
     @SubscribeEvent
