@@ -1,9 +1,6 @@
 package com.Harbinger.Spore.Sentities.Matriarch;
 
-import com.Harbinger.Spore.Core.MatriarchConfig;
-import com.Harbinger.Spore.Core.SConfig;
-import com.Harbinger.Spore.Core.Sblocks;
-import com.Harbinger.Spore.Core.Sentities;
+import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.Damage.SdamageTypes;
 import com.Harbinger.Spore.ExtremelySusThings.ChunkLoadRequest;
 import com.Harbinger.Spore.ExtremelySusThings.ChunkLoaderHelper;
@@ -19,6 +16,9 @@ import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynap
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.sEvents.MatriarchEventsReader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -26,6 +26,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -36,6 +37,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -66,6 +70,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public static final EntityDataAccessor<Float> SEGMENT4 = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<BlockPos> DOME_SPOT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.BLOCK_POS);
     public static final EntityDataAccessor<Float> HEAT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
+    public static final EntityDataAccessor<Integer> SCREAM = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
     protected final IkMatriarchBody matriarchBody;
     private final IkMatriarchCoolingTendrils Tentacle1;
     private final IkMatriarchCoolingTendrils Tentacle2;
@@ -91,7 +96,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public Matriarch(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         int o = 0;
-        matriarchBody = new IkMatriarchBody(this,"mainNeck",6,new Vec3(0,8,0),new Vec3(20,16,0));
+        matriarchBody = new IkMatriarchBody(this,"mainNeck",6,new Vec3(0,8,0),new Vec3(20,16,0),new Vec3(24,6,0));
         tempList.addAll(Arrays.asList(matriarchBody.hitboxes));
         Tentacle1 = new IkMatriarchCoolingTendrils(this,matriarchBody,0,25,++o,new Vec3(0,1,0),new Vec3(-10,2,7));
         Tentacle2 = new IkMatriarchCoolingTendrils(this,matriarchBody,0,27,++o,new Vec3(0,0,0.25),new Vec3(-10,2,0));
@@ -173,6 +178,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         this.entityData.define(SEGMENT4,0f);
         this.entityData.define(DOME_SPOT, BlockPos.ZERO);
         this.entityData.define(HEAT, 0f);
+        this.entityData.define(SCREAM, 0);
     }
     public boolean getSegment1HP(){
         return entityData.get(SEGMENT1) < 0;
@@ -186,6 +192,16 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public boolean getSegment4HP(){
         return entityData.get(SEGMENT4) < 0;
     }
+    public void tickDownScream(){
+        int val = entityData.get(SCREAM) -1;
+        if (val == 50){
+            Vec3 vec3 = matriarchBody.entities[matriarchBody.entities.length-1];
+            level().playSound(null,vec3.x,vec3.y,vec3.z, Ssounds.VERFALL_SPECIAL_ATTACK.get(), SoundSource.HOSTILE,1f,1f);
+        }
+        entityData.set(SCREAM,val);
+    }
+    public boolean isScreaming(){return entityData.get(SCREAM) > 0;}
+    public void triggerScreaming(){entityData.set(SCREAM,80);}
 
     public boolean canUseAbility(float value){
         float heat = entityData.get(HEAT);
@@ -479,6 +495,44 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public void tick() {
         super.tick();
         handleDamage();
+        if (tickCount % 800 == 0){
+            if (level() instanceof ServerLevel serverLevel){
+                Entity entity = serverLevel.getEntity(getTargetSync());
+                MatriarchDataStorage storage = MatriarchDataStorage.getDataLocation(serverLevel);
+                if (entity != null){
+                    UUID player = null;
+                    String id = null;
+                    if (entity instanceof Player playerS){
+                        player = playerS.getUUID();
+                    }else {
+                        id = entity.getEncodeId();
+                    }
+                    if (player != null || id != null){
+                        if (storage.isDataForMobRecorded(id ,player)){
+                            NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(id,player);
+                            if (synapse != null && synapse.getHordeSize() > 6){
+                                triggerScreaming();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (isScreaming()){
+            Entity entity = level().getEntity(getTargetSync());
+            if (entity != null){
+                Vec3 vec3 = matriarchBody.entities[matriarchBody.entities.length-1];
+                Vec3 target = entity.position().add(0,entity.getBbHeight() * 0.5,0);
+                for (int i = 0;i<40;i++){
+                    float randomX = (random.nextFloat() - random.nextFloat()) * 4;
+                    float randomY = (random.nextFloat() - random.nextFloat()) * 4;
+                    float randomZ = (random.nextFloat() - random.nextFloat()) * 4;
+                    Item item = Math.random() < 0.5 ? Sitems.MUTATED_FIBER.get() : Items.BONE;
+                    sendParticleLine(level(),vec3.add(randomX,randomY,randomZ),target.add(randomX,randomY,randomZ), new ItemParticleOption(ParticleTypes.ITEM,new ItemStack(item)),3,2,1.5);
+                }
+            }
+            tickDownScream();
+        }
         if (this.onGround()){
             this.makeStuckInBlock(Blocks.AIR.defaultBlockState(), new Vec3(0, 1, 0));
         }
@@ -565,7 +619,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                         !(entity instanceof Player p && (p.getAbilities().instabuild || p.isSpectator())) &&
                         TARGET_SELECTOR.test(entity)
         );
-        if (level().getEntity(entityData.get(TARGET)) instanceof LivingEntity living
+        if (level().getEntity(getTargetSync()) instanceof LivingEntity living
                 && !validTargets.contains(living)) {
             validTargets.add(living);
         }
@@ -888,5 +942,42 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     @Override
     public float amountOfDamage(float value) {
         return (float) (MatriarchConfig.SERVER.matriarch_melee_damage.get() * SConfig.SERVER.global_damage.get() * 0.2f);
+    }
+
+    public void sendParticleLine(
+            Level level,
+            Vec3 from,
+            Vec3 to,
+            ParticleOptions particle,
+            double spacing,
+            double jitter,
+            double speed
+    ) {
+        if (level == null || from == null || to == null) return;
+
+        double distance = from.distanceTo(to);
+        if (distance < 1.0E-6 || spacing <= 0) {
+            level.addParticle(particle, from.x, from.y, from.z, 0, 0, 0);
+            return;
+        }
+
+        int steps = Mth.ceil(distance / spacing);
+        Vec3 dir = to.subtract(from).scale(1.0 / distance);
+
+        for (int i = 0; i <= steps; i++) {
+            double t = (double) i / steps;
+            Vec3 point = from.lerp(to, t);
+            double jx = (level.random.nextDouble() - 0.5) * 2 * jitter;
+            double jy = (level.random.nextDouble() - 0.5) * 2 * jitter;
+            double jz = (level.random.nextDouble() - 0.5) * 2 * jitter;
+
+            double vx = dir.x * speed + (level.random.nextDouble() - 0.5) * speed * 0.2;
+            double vy = dir.y * speed + (level.random.nextDouble() - 0.5) * speed * 0.2;
+            double vz = dir.z * speed + (level.random.nextDouble() - 0.5) * speed * 0.2;
+
+            level.addParticle(particle,
+                    point.x + jx, point.y + jy, point.z + jz,
+                    vx, vy, vz);
+        }
     }
 }

@@ -20,6 +20,7 @@ public class IkMatriarchBody {
     protected final static Vec3 pointOffset = new Vec3(0,3,0);
     protected final Vec3 defaultBodyOffset;
     protected final Vec3 defaultLimbOffset;
+    protected final Vec3 screamOffset;
 
     protected Vec3 lastOwnerPosition = Vec3.ZERO;
     protected Vec3 ownerMovementDelta = Vec3.ZERO;
@@ -36,7 +37,7 @@ public class IkMatriarchBody {
             Matriarch owner, String headId,
             int amount,
             Vec3 defaultBodyOffset,
-            Vec3 defaultLimbOffset
+            Vec3 defaultLimbOffset, Vec3 screamOffset
     ) {
         this.owner = owner;
         this.headId = headId;
@@ -54,6 +55,7 @@ public class IkMatriarchBody {
         this.wiggleAmplitudes = new float[amount];
         this.wiggleOffsets = new float[amount];
         this.hitboxes = new MatriarchMultipart[amount];
+        this.screamOffset = screamOffset;
         Vec3 start = owner.position();
 
         for (int i = 0; i < amount; i++) {
@@ -105,6 +107,9 @@ public class IkMatriarchBody {
     }
 
     public Vec3 getHeadBasePos() {
+        if (owner.isScreaming()){
+            return owner.position().add(applyYaw(screamOffset));
+        }
         Vec3 extra = isMoving() ? new Vec3(1, 0, 0) : Vec3.ZERO;
         return owner.position().add(applyYaw(defaultLimbOffset.add(extra)));
     }
