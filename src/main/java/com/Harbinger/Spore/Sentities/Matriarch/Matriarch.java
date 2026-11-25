@@ -7,6 +7,8 @@ import com.Harbinger.Spore.ExtremelySusThings.ChunkLoaderHelper;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.*;
+import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.Decision;
@@ -19,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -27,6 +30,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -496,6 +500,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         super.tick();
         handleDamage();
         if (tickCount % 800 == 0){
+            MatriarchMobCleaning();
             if (level() instanceof ServerLevel serverLevel){
                 Entity entity = serverLevel.getEntity(getTargetSync());
                 MatriarchDataStorage storage = MatriarchDataStorage.getDataLocation(serverLevel);
@@ -979,5 +984,80 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                     point.x + jx, point.y + jy, point.z + jz,
                     vx, vy, vz);
         }
+    }
+    public void MatriarchMobCleaning(){
+        int entityCap = 32;
+        AABB aabb = getBoundingBox().inflate(256,64,256);
+        List<Entity> entities = level().getEntities(this,aabb);
+        List<Infected> potentialDespawns = new ArrayList<>();
+        List<LivingEntity> potentialTargets = new ArrayList<>();
+        for (Entity entity : entities){
+            if (entity instanceof LivingEntity living && Utilities.TARGET_SELECTOR.Test(living)){
+                potentialTargets.add(living);
+            }
+            if (entity instanceof Infected infected && !(infected instanceof Hyper)){
+                potentialDespawns.add(infected);
+            }
+        }
+
+        if (potentialTargets.isEmpty()) {
+            return;
+        }
+        final double reassignRangeSq = 64.0 * 64.0;
+        final double despawnRangeSq  = 128.0 * 128.0;
+        int kept = 0;
+        for (Infected infected : potentialDespawns) {
+            if (!infected.isAlive()) continue;
+
+            LivingEntity nearest = findNearestTarget(infected, potentialTargets, reassignRangeSq);
+
+            if (nearest != null) {
+                infected.setTarget(nearest);
+                kept++;
+            } else {
+                double distToNearestSq = nearestTargetDistanceSq(infected, potentialTargets);
+                if (distToNearestSq > despawnRangeSq) {
+                    infected.remove(RemovalReason.DISCARDED);
+                } else {
+                    infected.setTarget(null);
+                    kept++;
+                }
+            }
+        }
+
+        if (kept > entityCap) {
+            List<Infected> sorted = new ArrayList<>();
+            for (Infected infected : potentialDespawns) {
+                if (infected.isAlive()) sorted.add(infected);
+            }
+            sorted.sort(Comparator.comparingDouble(
+                    i -> -nearestTargetDistanceSq(i, potentialTargets)));
+            for (int i = 0; i < sorted.size() - entityCap; i++) {
+                sorted.get(i).discard();
+            }
+        }
+    }
+    private LivingEntity findNearestTarget(Entity from, List<LivingEntity> targets, double maxDistSq) {
+        LivingEntity best = null;
+        double bestDistSq = maxDistSq;
+
+        for (LivingEntity target : targets) {
+            if (!target.isAlive()) continue;
+            double d = from.distanceToSqr(target);
+            if (d <= bestDistSq) {
+                bestDistSq = d;
+                best = target;
+            }
+        }
+        return best;
+    }
+
+    private double nearestTargetDistanceSq(Entity from, List<LivingEntity> targets) {
+        double best = Double.MAX_VALUE;
+        for (LivingEntity target : targets) {
+            if (!target.isAlive()) continue;
+            best = Math.min(best, from.distanceToSqr(target));
+        }
+        return best;
     }
 }
