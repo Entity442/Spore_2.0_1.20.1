@@ -11,11 +11,9 @@ import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.Decision;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.MatriarchExperimentingEnvironment;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexNeuron;
-import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.NeocortexSynapse;
+import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.*;
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
+import com.Harbinger.Spore.Sentities.Organoids.Womb;
 import com.Harbinger.Spore.sEvents.MatriarchEventsReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -494,11 +492,66 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             );
         }
     }
+    public void summonWombs(ServerLevel serverLevel){
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
+        Collection<AreaOfInterest> areas = MatriarchDataStorage.getAreas();
+        if (areas.isEmpty()){
+            return;
+        }
+        AreaOfInterest area = null;
+        for (AreaOfInterest areaOfInterest : areas){
+            if (areaOfInterest.getPositionsOfInterest().size() > 8){
+                area = areaOfInterest;
+                break;
+            }
+        }
+        if (area == null){
+            return;
+        }
+        List<String> values = new ArrayList<>();
+        for (String string : area.getEntityIDs()){
+            if (dataStorage.isDataForMobRecorded(string,null)){
+                NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(string,null);
+                if (synapse == null){
+                    continue;
+                }
+                values.addAll(synapse.getEffectiveAttributes());
+            }
+        }
+        for (UUID string : area.getPlayerIDs()){
+            if (dataStorage.isDataForMobRecorded(null,string)){
+                NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(null,string);
+                if (synapse == null){
+                    continue;
+                }
+                values.addAll(synapse.getEffectiveAttributes());
+            }
+        }
+        for (BlockPos pos : area.getPositionsOfInterest()){
+            summonWomb(values,pos);
+        }
+        dataStorage.removeArea(area);
+    }
+
+    public void summonWomb(List<String> attributes,BlockPos pos){
+        Womb womb = new Womb(Sentities.RECONSTRUCTOR.get(),level());
+        for(String string : attributes){
+            womb.addMutation(string);
+        }
+        womb.setState(random.nextInt(Womb.TERRAIN.values().length));
+        womb.setLocation(pos);
+        Vec3 vec3 = Utilities.generatePositionAway(this.position(),20);
+        womb.teleportRelative(vec3.x,vec3.y,vec3.z);
+        level().addFreshEntity(womb);
+    }
 
     @Override
     public void tick() {
         super.tick();
         handleDamage();
+        if (tickCount % 400 == 0 && level() instanceof ServerLevel serverLevel){
+            summonWombs(serverLevel);
+        }
         if (tickCount % 800 == 0){
             MatriarchMobCleaning();
             if (level() instanceof ServerLevel serverLevel){

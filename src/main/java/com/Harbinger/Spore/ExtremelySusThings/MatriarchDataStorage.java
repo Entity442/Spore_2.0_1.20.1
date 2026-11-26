@@ -96,6 +96,10 @@ public class MatriarchDataStorage extends SavedData {
         interestAreas.put(request.getUuid(), request);
         setDirty();
     }
+    public void removeArea(AreaOfInterest request) {
+        interestAreas.remove(request.getUuid());
+        setDirty();
+    }
     public void addSynapse(NeocortexSynapse request) {
         synapses.put(request.getUuid(), request);
         setDirty();

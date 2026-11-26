@@ -77,6 +77,9 @@ public class Womb extends Organoid implements MenuProvider {
         this.entityData.define(STATE, 0);
         this.entityData.define(LOCATION, BlockPos.ZERO);
     }
+    public void setState(int i){
+        entityData.set(STATE,i);
+    }
 
     protected SoundEvent getAmbientSound() {
         return Ssounds.WOMB_AMBIENT.get();
