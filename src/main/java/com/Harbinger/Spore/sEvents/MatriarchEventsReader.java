@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.sEvents;
 
+import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.Core.Sentities;
@@ -11,6 +12,8 @@ import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.*;
 import com.Harbinger.Spore.Sentities.Organoids.Proto;
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.Sentities.Organoids.Womb;
+import com.Harbinger.Spore.Sentities.Utility.Specter;
+import com.Harbinger.Spore.Sentities.Utility.Vanguard;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
 import com.Harbinger.Spore.Spore;
 import net.minecraft.commands.Commands;
@@ -32,6 +35,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -354,9 +358,33 @@ public class MatriarchEventsReader {
         if (MatriarchDataStorage.MATRIARCH_LIST.isEmpty()){
             return;
         }
+
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
         LivingEntity victim = event.getEntity();
         Entity attacker = event.getSource().getEntity();
+        if (victim.level() instanceof ServerLevel serverLevel && attacker != null){
+            if (victim instanceof Hyper && Math.random() < (0.1 * MatriarchConfig.SERVER.hyperAreChance.get())){
+                findOrCreateAreaOfInterest(victim.blockPosition(),serverLevel);
+            }
+            if ((victim instanceof Vanguard || victim instanceof Specter) && Math.random() < (0.1 * MatriarchConfig.SERVER.SpecialsAreChance.get())){
+                findOrCreateAreaOfInterest(victim.blockPosition(),serverLevel);
+            }
+            if (victim instanceof Calamity && Math.random() < (0.1 * MatriarchConfig.SERVER.CalamityAreChance.get())){
+                findOrCreateAreaOfInterest(victim.blockPosition(),serverLevel);
+            }
+            if (victim instanceof Proto && Math.random() < (0.1 * MatriarchConfig.SERVER.ProtoAreChance.get())){
+                findOrCreateAreaOfInterest(victim.blockPosition(),serverLevel);
+                findOrCreateAreaOfInterest(victim.blockPosition().offset(0,0,48),serverLevel);
+                findOrCreateAreaOfInterest(victim.blockPosition().offset(0,0,-48),serverLevel);
+                findOrCreateAreaOfInterest(victim.blockPosition().offset(48,0,0),serverLevel);
+                findOrCreateAreaOfInterest(victim.blockPosition().offset(-48,0,0),serverLevel);
+                findOrCreateAreaOfInterest(victim.blockPosition().offset(48,0,48),serverLevel);
+                findOrCreateAreaOfInterest(victim.blockPosition().offset(-48,0,-48),serverLevel);
+                findOrCreateAreaOfInterest(victim.blockPosition().offset(48,0,-48),serverLevel);
+                findOrCreateAreaOfInterest(victim.blockPosition().offset(-48,0,48),serverLevel);
+            }
+        }
+
         if (environment != null){
             if (attacker instanceof LivingEntity living && living.getType().is(INFECTED) &&
                     Objects.equals(victim.getEncodeId(), environment.getEntityIds())){
@@ -426,6 +454,77 @@ public class MatriarchEventsReader {
 
         return null;
     }
+    public static List<String> getEntityIds(BlockPos blockPos,Level level){
+        int value = 48;
+        AABB aabb = new AABB(blockPos.getX()-value,blockPos.getY()-value,blockPos.getZ()-value,blockPos.getX()+value,blockPos.getY()+value,blockPos.getZ()+value);
+        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class,aabb);
+        List<String> values = new ArrayList<>();
+        for (LivingEntity living : entities){
+            if (!(living instanceof Player) && Utilities.TARGET_SELECTOR.Test(living)){
+                values.add(living.getEncodeId());
+            }
+        }
+        return values;
+    }
+    public static List<UUID> getPlayerIds(BlockPos blockPos,Level level){
+        int value = 48;
+        AABB aabb = new AABB(blockPos.getX()-value,blockPos.getY()-value,blockPos.getZ()-value,blockPos.getX()+value,blockPos.getY()+value,blockPos.getZ()+value);
+        List<Player> entities = level.getEntitiesOfClass(Player.class,aabb);
+        List<UUID> values = new ArrayList<>();
+        for (LivingEntity living : entities){
+            values.add(living.getUUID());
+        }
+        return values;
+    }
+
+    public static void findOrCreateAreaOfInterest(BlockPos blockPos, ServerLevel level) {
+        int range = 128;
+        double rangeSqr = range * range;
+
+        Collection<AreaOfInterest> interests = MatriarchDataStorage.getAreas();
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(level);
+
+        for (AreaOfInterest area : interests) {
+            for (BlockPos pos : area.getPositionsOfInterest()) {
+
+                if (pos.distSqr(blockPos) <= rangeSqr) {
+
+                    if (!area.getPositionsOfInterest().contains(blockPos)) {
+                        area.addPositions(blockPos);
+                    }
+
+                    for (String entityId : getEntityIds(blockPos, level)) {
+                        if (!area.getEntityIDs().contains(entityId)) {
+                            area.addEntity(entityId);
+                        }
+                    }
+
+                    for (UUID playerId : getPlayerIds(blockPos, level)) {
+                        if (!area.getPlayerIDs().contains(playerId)) {
+                            area.addPlayer(playerId);
+                        }
+                    }
+
+                    return;
+                }
+            }
+        }
+
+        AreaOfInterest areaOfInterest = new AreaOfInterest(blockPos);
+
+        areaOfInterest.addPositions(blockPos);
+
+        for (String entityId : getEntityIds(blockPos, level)) {
+            areaOfInterest.addEntity(entityId);
+        }
+
+        for (UUID playerId : getPlayerIds(blockPos, level)) {
+            areaOfInterest.addPlayer(playerId);
+        }
+
+        dataStorage.addArea(areaOfInterest);
+    }
+
 
 
     @SubscribeEvent
@@ -473,6 +572,7 @@ public class MatriarchEventsReader {
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getSynapticRequests().size()+" Synapses"),false);
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getDecisions().size()+" Decisions"),false);
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getPlayer().size()+" Players"),false);
+                        player.displayClientMessage(Component.literal(MatriarchDataStorage.getAreas().size()+" Points of Interest"),false);
 
                     }
                     return 1;

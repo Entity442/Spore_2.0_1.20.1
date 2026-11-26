@@ -33,6 +33,10 @@ public class MatriarchConfig {
         public final ForgeConfigSpec.ConfigValue<Double> matriarch_melee_damage;
         public final ForgeConfigSpec.ConfigValue<Double> matriarch_damage_cap;
         public final ForgeConfigSpec.ConfigValue<Boolean> matriarch_casing;
+        public final ForgeConfigSpec.ConfigValue<Double> hyperAreChance;
+        public final ForgeConfigSpec.ConfigValue<Double> CalamityAreChance;
+        public final ForgeConfigSpec.ConfigValue<Double> ProtoAreChance;
+        public final ForgeConfigSpec.ConfigValue<Double> SpecialsAreChance;
         public Server(ForgeConfigSpec.Builder builder) {
             builder.push("The Lists for Mobs and their variants that the Matriarch will use").comment("mob:id|variant|biomass_cost");
             this.basic = builder.defineList("Basic units",
@@ -99,6 +103,11 @@ public class MatriarchConfig {
             builder.pop();
             builder.push("Others");
             this.matriarch_casing = builder.comment("Default true").define("Should the Matriarch generate an arena ?" , true);
+            this.hyperAreChance = builder.comment("Default 25%").defineInRange("The Chance for a hyper to send a signal to the Matriarch", 25, 0, Double.MAX_VALUE);
+            this.SpecialsAreChance = builder.comment("Default 30%").defineInRange("The Chance for a Specter or Vanguard to send a signal to the Matriarch", 35, 0, Double.MAX_VALUE);
+            this.CalamityAreChance = builder.comment("Default 100%").defineInRange("The Chance for a Calamity to send a signal to the Matriarch", 100, 0, Double.MAX_VALUE);
+            this.ProtoAreChance = builder.comment("Default 100%").defineInRange("The Chance for a Proto to send a signal to the Matriarch", 100, 0, Double.MAX_VALUE);
+
             builder.pop();
         }
     }
