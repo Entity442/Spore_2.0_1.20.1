@@ -5,10 +5,7 @@ import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
-import com.Harbinger.Spore.Sentities.BaseEntities.Calamity;
-import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
-import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
-import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
+import com.Harbinger.Spore.Sentities.BaseEntities.*;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.*;
 import com.Harbinger.Spore.Sentities.Organoids.Proto;
@@ -65,6 +62,7 @@ public class MatriarchEventsReader {
                 MatriarchDataStorage.tickSynapses();
                 MatriarchDataStorage.tickDecision();
                 MatriarchDataStorage.tickPlayerTracker();
+                MatriarchDataStorage.tickInterest();
             }
         }
     }
@@ -131,6 +129,9 @@ public class MatriarchEventsReader {
     @SubscribeEvent
     public static void onEntityEnter(EntityJoinLevelEvent event) {
         Entity entity = event.getEntity();
+        if (entity instanceof Infected infected){
+            infected.setLinked(true);
+        }
         if (entity instanceof Matriarch matriarch){
             MatriarchDataStorage.addMatriarch(matriarch);
         }

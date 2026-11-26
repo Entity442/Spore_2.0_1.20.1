@@ -18,6 +18,7 @@ public class MatriarchDataStorage extends SavedData {
     protected static final Map<UUID, MatriarchExperimentingEnvironment> experimentingEnvironmentMap = new HashMap<>();
     protected static final Map<UUID, Decision> decisions = new HashMap<>();
     protected static final Map<UUID, PlayerTracker> playerTracker = new HashMap<>();
+    protected static final Map<UUID, AreaOfInterest> interestAreas = new HashMap<>();
     private static final Object neuronCreationLock = new Object();
     public MatriarchDataStorage() {
         super();
@@ -36,6 +37,7 @@ public class MatriarchDataStorage extends SavedData {
         experimentingEnvironmentMap.clear();
         decisions.clear();
         playerTracker.clear();
+        interestAreas.clear();
         MATRIARCH_LIST.clear();
     }
     public static void addMatriarch(Matriarch matriarch){
@@ -60,7 +62,9 @@ public class MatriarchDataStorage extends SavedData {
     public static Collection<NeocortexSynapse> getSynapticRequests() {
         return synapses.values();
     }
-
+    public static Collection<AreaOfInterest> getAreas() {
+        return interestAreas.values();
+    }
     public static Collection<NeocortexNeuron> getNeurologicRequests() {
         return neurons.values();
     }
@@ -88,7 +92,10 @@ public class MatriarchDataStorage extends SavedData {
         playerTracker.put(request.getUuid(), request);
         setDirty();
     }
-
+    public void addArea(AreaOfInterest request) {
+        interestAreas.put(request.getUuid(), request);
+        setDirty();
+    }
     public void addSynapse(NeocortexSynapse request) {
         synapses.put(request.getUuid(), request);
         setDirty();
@@ -118,6 +125,22 @@ public class MatriarchDataStorage extends SavedData {
         }
         for (UUID id : toRemove) {
             experimentingEnvironmentMap.remove(id);
+        }
+    }
+
+    public static void tickInterest() {
+        List<UUID> toRemove = new ArrayList<>();
+        for (Map.Entry<UUID, AreaOfInterest> entry : interestAreas.entrySet()) {
+            AreaOfInterest environment = entry.getValue();
+
+            environment.tick();
+
+            if (environment.canDie()) {
+                toRemove.add(environment.getUuid());
+            }
+        }
+        for (UUID id : toRemove) {
+            interestAreas.remove(id);
         }
     }
 
@@ -451,6 +474,14 @@ public class MatriarchDataStorage extends SavedData {
                 playerTracker.put(synapse.getUuid(), synapse);
             }
         }
+        if (tag.contains("AreaOfInterest", 9)) {
+            var list = tag.getList("AreaOfInterest", 10);
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag entry = list.getCompound(i);
+                AreaOfInterest synapse = AreaOfInterest.deserializeNBT(entry);
+                interestAreas.put(synapse.getUuid(), synapse);
+            }
+        }
         return data;
     }
 
@@ -485,6 +516,12 @@ public class MatriarchDataStorage extends SavedData {
             tracker.add(tracker1.serializeNBT());
         }
         compoundTag.put("PlayerTracker", tracker);
+
+        var interest = new net.minecraft.nbt.ListTag();
+        for (AreaOfInterest area : interestAreas.values()) {
+            interest.add(area.serializeNBT());
+        }
+        compoundTag.put("AreaOfInterest", interest);
         return compoundTag;
     }
 }
