@@ -551,6 +551,16 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 }
             }
         }
+        for(int i = 0; i <= 2*radius; ++i) {
+            for(int k = 0; k <= 2*radius; ++k) {
+                double distance = Mth.sqrt((i - radius) * (i - radius)
+                        + (k - radius) * (k - radius));
+                if (Math.abs(i) != 2 || Math.abs(k) != 2) {
+                    if (distance > radius) continue;
+                    BlockPos blockpos = pos.offset(i-radius,0,k-radius);
+                    level().setBlock(blockpos,Sblocks.ROOTED_BIOMASS.get().defaultBlockState(),3);
+                }
+            }}
     }
     public BlockPos getRandomPositionAround(BlockPos center) {
         double angle = random.nextDouble() * Math.PI * 2;

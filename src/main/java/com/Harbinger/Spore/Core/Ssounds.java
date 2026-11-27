@@ -9,6 +9,8 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.List;
+
 public class Ssounds {
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, Spore.MODID);
@@ -433,4 +435,48 @@ public class Ssounds {
     public static final RegistryObject<SoundEvent> WHAT_WE_BECOME = soundRegistry("what_we_become");
     private Ssounds() {
     }
+
+
+    public static final List<SoundEvent> MENU_TRACKS = List.of(
+            Ssounds.ONCE_HERE.get()
+    );
+
+    public static final List<SoundEvent> DEFAULT_PLAYLIST = List.of(
+            Ssounds.BICENTENNIAL.get(),
+            Ssounds.CYCLE_OF_EVOLUTION.get(),
+            Ssounds.DESOLATION.get(),
+            Ssounds.FALL_OF_MAN.get(),
+            Ssounds.MANMADE_HORRORS.get(),
+            Ssounds.MYCONOCLAST.get(),
+            Ssounds.NOURISHMENT.get(),
+            Ssounds.PROJECT_REGENESIS.get(),
+            Ssounds.RECLAIMATION.get(),
+            Ssounds.RESTLESS_REACH.get(),
+            Ssounds.ROADS_ONCE_TRAVELLED.get(),
+            Ssounds.SLEEPLESS_DREAMING.get(),
+            Ssounds.START_ANEW.get(),
+            Ssounds.THE_SOIL_TALKS.get(),
+            Ssounds.THEY_AWAKEN.get(),
+            Ssounds.THEY_GROW_BELOW.get(),
+            Ssounds.MYCONOCLAST.get()
+
+    );
+
+    public static final List<SoundEvent> POST_PLAYLIST = List.of(
+            Ssounds.BROKEN_REFLECTION.get(),
+            Ssounds.DECAY.get(),
+            Ssounds.ENDLESS_FEAST.get(),
+            Ssounds.MYCONAUT.get(),
+            Ssounds.NATURAL_OCCURANCE.get(),
+            Ssounds.NEUROGENESIS.get(),
+            Ssounds.PROTOTYPE.get(),
+            Ssounds.REPURPOSED.get(),
+            Ssounds.ROT.get(),
+            Ssounds.SPORE_BURST_SONG.get(),
+            Ssounds.SYNAPTIC_RELAPSE.get(),
+            Ssounds.THEY_LISTEN.get(),
+            Ssounds.WHAT_WE_BECOME.get(),
+            Ssounds.WHISPERS.get(),
+            Ssounds.MENTAL_MUTILATION.get()
+    );
 }
