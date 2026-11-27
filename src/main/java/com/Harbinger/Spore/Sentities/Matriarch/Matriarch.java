@@ -16,6 +16,7 @@ import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.Sentities.Organoids.Womb;
 import com.Harbinger.Spore.sEvents.MatriarchEventsReader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,6 +29,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
@@ -45,6 +47,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -531,7 +534,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         BlockPos position = getRandomPositionAround(getOnPos().above());
         generateProtectiveWomb(position);
         for (BlockPos pos : area.getPositionsOfInterest()){
-            summonWomb(values,pos,position);
+            summonWomb(values,pos,position.above());
         }
         dataStorage.removeArea(area);
     }
@@ -576,11 +579,16 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         for(String string : attributes){
             womb.addMutation(string);
         }
-        womb.setState(random.nextInt(Womb.TERRAIN.values().length));
+        womb.setState(terrain(pos).getValue());
         womb.setLocation(pos);
         Vec3 vec3 = Utilities.generatePositionAwayCY(new Vec3(spawn.getX(),spawn.getY(),spawn.getZ()),4);
         womb.teleportRelative(vec3.x(),vec3.y(),vec3.z());
         level().addFreshEntity(womb);
+    }
+    public Womb.TERRAIN terrain(BlockPos pos){
+        Holder<Biome> biome = level().getBiome(pos);
+        boolean water = biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_OCEAN)  || biome.is(BiomeTags.IS_RIVER);
+        return Math.random() < 0.2f ?  Womb.TERRAIN.GROUND_LEVEL : Math.random() < 0.3f ?  Womb.TERRAIN.AIR_LEVEL : water ? Womb.TERRAIN.WATER_LEVEL : Womb.TERRAIN.GROUND_LEVEL;
     }
 
     @Override

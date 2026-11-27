@@ -15,8 +15,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
-import static com.Harbinger.Spore.Core.Ssounds.DEFAULT_PLAYLIST;
-import static com.Harbinger.Spore.Core.Ssounds.POST_PLAYLIST;
+import static com.Harbinger.Spore.Core.Ssounds.*;
 
 @OnlyIn(Dist.CLIENT)
 public class SporeMusicPlayer {
@@ -65,7 +64,7 @@ public class SporeMusicPlayer {
     // =========================================================
 
     private static void playRandomDefault() {
-        List<SoundEvent> music = new java.util.ArrayList<>(DEFAULT_PLAYLIST);
+        List<SoundEvent> music = new java.util.ArrayList<>(getDefaultPlaylist());
         if (oldMusic != null){
             music.remove(oldMusic);
         }
@@ -74,7 +73,7 @@ public class SporeMusicPlayer {
     }
 
     private static void playRandomPost() {
-        List<SoundEvent> music = new java.util.ArrayList<>(POST_PLAYLIST);
+        List<SoundEvent> music = new java.util.ArrayList<>(getPostPlaylist());
         if (oldMusic != null){
             music.remove(oldMusic);
         }
