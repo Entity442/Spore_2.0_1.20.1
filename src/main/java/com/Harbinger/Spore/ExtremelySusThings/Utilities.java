@@ -150,6 +150,14 @@ public class Utilities {
         // Generate the new position
         return new Vec3(origin.x + offsetX, origin.y + offsetY,origin.z + offsetZ);
     }
+    public static Vec3 generatePositionAwayCY(Vec3 origin, double distance) {
+        Random random = new Random();
+        double theta = random.nextDouble() * 2 * Math.PI; // Random angle around the z-axis (0 to 2π)
+        double phi = Math.acos(2 * random.nextDouble() - 1); // Random angle from the z-axis (0 to π)
+        double offsetX = Math.sin(phi) * Math.cos(theta) * distance;
+        double offsetZ = Math.cos(phi) * distance;
+        return new Vec3(origin.x + offsetX, origin.y,origin.z + offsetZ);
+    }
 
     public static List<Item> getItemsFromTag(String namespace, String tagName) {
         TagKey<Item> tagKey = TagKey.create(BuiltInRegistries.ITEM.key(), new ResourceLocation(namespace, tagName));

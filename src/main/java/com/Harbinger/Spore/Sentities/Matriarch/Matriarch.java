@@ -46,6 +46,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -527,21 +528,48 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 values.addAll(synapse.getEffectiveAttributes());
             }
         }
+        BlockPos position = getRandomPositionAround(getOnPos().above());
+        generateProtectiveWomb(position);
         for (BlockPos pos : area.getPositionsOfInterest()){
-            summonWomb(values,pos);
+            summonWomb(values,pos,position);
         }
         dataStorage.removeArea(area);
     }
+    public void generateProtectiveWomb(BlockPos pos) {
+        int radius = 12;
+        for (int i = 0; i <= 2 * radius; ++i) {
+            for (int j = radius; j <= 2 * radius; ++j) {
+                for (int k = 0; k <= 2 * radius; ++k) {
+                    double distance = Mth.sqrt((i - radius) * (i - radius)
+                            + (j - radius) * (j - radius)
+                            + (k - radius) * (k - radius));
+                    if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
+                        if (distance > radius) continue;
+                        BlockPos blockpos = pos.offset(i - radius, j - radius, k - radius);
+                        level().setBlock(blockpos,Sblocks.MEMBRANE_BLOCK.get().defaultBlockState(),3);
+                    }
+                }
+            }
+        }
+    }
+    public BlockPos getRandomPositionAround(BlockPos center) {
+        double angle = random.nextDouble() * Math.PI * 2;
+        double distance = 70 + random.nextDouble() * 50;
 
-    public void summonWomb(List<String> attributes,BlockPos pos){
+        int x = center.getX() + (int) Math.round(Math.cos(angle) * distance);
+        int z = center.getZ() + (int) Math.round(Math.sin(angle) * distance);
+
+        return new BlockPos(x, center.getY(), z);
+    }
+    public void summonWomb(List<String> attributes,BlockPos pos,BlockPos spawn){
         Womb womb = new Womb(Sentities.RECONSTRUCTOR.get(),level());
         for(String string : attributes){
             womb.addMutation(string);
         }
         womb.setState(random.nextInt(Womb.TERRAIN.values().length));
         womb.setLocation(pos);
-        Vec3 vec3 = Utilities.generatePositionAway(this.position(),20);
-        womb.teleportRelative(vec3.x,vec3.y,vec3.z);
+        Vec3 vec3 = Utilities.generatePositionAwayCY(new Vec3(spawn.getX(),spawn.getY(),spawn.getZ()),4);
+        womb.teleportRelative(vec3.x(),vec3.y(),vec3.z());
         level().addFreshEntity(womb);
     }
 
@@ -744,7 +772,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             double bodyDist = tentacleBase.distanceTo(bestTarget.position());
 
             MatriarchOffensiveTentacles.ATTACK_TYPE type = pickAttack(
-                    mobDist, bodyDist
+                    mobDist, bodyDist,bestTarget
             );
             tentacle.beginAttack(type, bestTarget);
             if (type == MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB){
@@ -760,12 +788,12 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
 
     private MatriarchOffensiveTentacles.ATTACK_TYPE pickAttack(
-            double mobDist, double bodyDist
+            double mobDist, double bodyDist,LivingEntity entity
     ) {
         if (mobDist > 128){
             return MatriarchOffensiveTentacles.ATTACK_TYPE.STAND;
         }
-        if (mobDist > GRAB_RANGE && getGrabbedTarget() == -1 && !isGrabbing()) {
+        if (mobDist > GRAB_RANGE && !(entity instanceof Player) && getGrabbedTarget() == -1 && !isGrabbing()) {
             return MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB;
         }
 
