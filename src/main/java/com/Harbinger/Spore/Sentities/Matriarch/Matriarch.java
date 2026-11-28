@@ -588,7 +588,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public Womb.TERRAIN terrain(BlockPos pos){
         Holder<Biome> biome = level().getBiome(pos);
         boolean water = biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_OCEAN)  || biome.is(BiomeTags.IS_RIVER);
-        return Math.random() < 0.2f ?  Womb.TERRAIN.GROUND_LEVEL : Math.random() < 0.3f ?  Womb.TERRAIN.AIR_LEVEL : water ? Womb.TERRAIN.WATER_LEVEL : Womb.TERRAIN.GROUND_LEVEL;
+        return Math.random() < 0.2f ?  Womb.TERRAIN.UNDERGROUND : Math.random() < 0.3f ?  Womb.TERRAIN.AIR_LEVEL : water ? Womb.TERRAIN.WATER_LEVEL : Womb.TERRAIN.GROUND_LEVEL;
     }
 
     @Override
@@ -1094,7 +1094,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             if (entity instanceof LivingEntity living && Utilities.TARGET_SELECTOR.Test(living)){
                 potentialTargets.add(living);
             }
-            if (entity instanceof Infected infected && !(infected instanceof Hyper)){
+            if (entity instanceof Infected infected){
                 potentialDespawns.add(infected);
             }
         }
