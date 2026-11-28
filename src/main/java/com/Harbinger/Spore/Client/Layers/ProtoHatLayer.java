@@ -32,7 +32,7 @@ public class ProtoHatLayer<T extends Proto> extends RenderLayer<T, EntityModel<T
 
     @Override
     public void render(PoseStack stack, MultiBufferSource bufferSource, int p_117351_, T type, float p_117353_, float p_117354_, float p_117355_, float p_117356_, float p_117357_, float p_117358_) {
-        if (SConfig.SERVER.costumes.get()){
+        if (SConfig.SERVER.costumes.get() && !type.getDormant()){
             LocalDate localdate = LocalDate.now();
             int j = localdate.get(ChronoField.MONTH_OF_YEAR);
             if (j == 12 || SConfig.SERVER.costumes_active.get()){

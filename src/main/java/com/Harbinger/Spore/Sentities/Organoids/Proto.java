@@ -3,6 +3,7 @@ package com.Harbinger.Spore.Sentities.Organoids;
 import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.ExtremelySusThings.ChunkLoadRequest;
 import com.Harbinger.Spore.ExtremelySusThings.ChunkLoaderHelper;
+import com.Harbinger.Spore.ExtremelySusThings.SporeSavedData;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sblocks.BrainRemnants;
 import com.Harbinger.Spore.Sblocks.CDUBlock;
@@ -56,6 +57,7 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
     private static final EntityDataAccessor<Integer> HOSTS = SynchedEntityData.defineId(Proto.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BIOMASS = SynchedEntityData.defineId(Proto.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<BlockPos> NODE = SynchedEntityData.defineId(Proto.class, EntityDataSerializers.BLOCK_POS);
+    public static final EntityDataAccessor<Boolean> DORMANT = SynchedEntityData.defineId(Proto.class, EntityDataSerializers.BOOLEAN);
     private final List<String> hypers = new ArrayList<>(){{add("spore:inquisitor");add("spore:hollen");add("spore:grober");add("spore:wendigo");add("spore:hvindicator");add("spore:brot");add("spore:ogre");add("spore:hevoker");}};
     private int summonDefense = 0;
     private static final int INPUT_SIZE = 4;
@@ -152,7 +154,7 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
                 this.entityData.set(NODE,this.getOnPos());
             }
         }else{
-            if (getBiomass() > 40){
+            if (getBiomass() > 40 && !getDormant()){
                 this.generateChasing(entityData.get(NODE),this,32,2);
                 this.generateChasing(entityData.get(NODE),this,16);
                 eatBiomass(5);
@@ -270,6 +272,9 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
             }
             if (this.tickCount % 200 == 0 && SConfig.SERVER.proto_casing.get()){
                 generateCasing();
+            }
+            if (getDormant()){
+                return;
             }
             if (this.tickCount % 1200 == 0){
                 scanForHosts();
@@ -438,6 +443,7 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putBoolean("dormant",getDormant());
         tag.putInt("biomass",entityData.get(BIOMASS));
         tag.putInt("hosts",entityData.get(HOSTS));
         tag.putInt("nodeX",entityData.get(NODE).getX());
@@ -461,6 +467,7 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setDormant(tag.getBoolean("dormant"));
         entityData.set(BIOMASS, tag.getInt("biomass"));
         entityData.set(HOSTS, tag.getInt("hosts"));
         int x = tag.getInt("nodeX");
@@ -492,6 +499,7 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
         this.entityData.define(BIOMASS,100);
         this.entityData.define(HOSTS,0);
         this.entityData.define(NODE,this.getOnPos());
+        this.entityData.define(DORMANT,false);
     }
     public int getHosts(){
         return entityData.get(HOSTS);
@@ -499,6 +507,8 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
     public void setHosts(int i){
         entityData.set(HOSTS,i);
     }
+    public void setDormant(boolean val){entityData.set(DORMANT,val);}
+    public boolean getDormant(){return entityData.get(DORMANT);}
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
@@ -689,8 +699,23 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
 
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance p_33283_, MobSpawnType p_33284_, @Nullable SpawnGroupData p_33285_, @Nullable CompoundTag p_33286_) {
-        if (serverLevelAccessor instanceof ServerLevel serverLevel && SConfig.SERVER.teleport_hive.get()) {
-            teleportToSurface(serverLevel, this);
+        if (serverLevelAccessor instanceof ServerLevel serverLevel) {
+            SporeSavedData data = SporeSavedData.getDataLocation(serverLevel);
+            if (SConfig.SERVER.teleport_hive.get()){
+                teleportToSurface(serverLevel, this);
+            }
+            boolean worldMod = data.getAmountOfHiveminds() >= SConfig.SERVER.proto_spawn_world_mod.get();
+            List<Proto> protos = SporeSavedData.getHiveminds();
+            boolean isNoDormant = true;
+            for (Proto proto : protos){
+                if (proto.getDormant()){
+                    isNoDormant = false;
+                    break;
+                }
+            }
+            if (worldMod && isNoDormant){
+                setDormant(true);
+            }
         }
         this.entityData.set(NODE,this.getOnPos());
         return super.finalizeSpawn(serverLevelAccessor, p_33283_, p_33284_, p_33285_, p_33286_);
