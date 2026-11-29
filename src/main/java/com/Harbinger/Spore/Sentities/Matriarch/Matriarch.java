@@ -324,6 +324,13 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType type, @Nullable SpawnGroupData p_21437_, @Nullable CompoundTag p_21438_) {
         loadChunks();
+        if (MatriarchConfig.SERVER.matriarch_casing.get()){
+            initializeMatriarchArena();
+        }
+
+        return super.finalizeSpawn(serverLevelAccessor, instance, type, p_21437_, p_21438_);
+    }
+    public void initializeMatriarchArena(){
         BlockPos pos = entityData.get(DOME_SPOT);
         if (pos.distSqr(getOnPos()) > 225){
             BlockPos position = getOnPos().above();
@@ -333,41 +340,52 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         cleanAndRecalculateFloorPositions(pos);
         calculateCasingPos(pos,128,5,false);
         calculateCasingPos(pos,64,3,true);
-        return super.finalizeSpawn(serverLevelAccessor, instance, type, p_21437_, p_21438_);
     }
 
     public void buildFloor(){
-        if (floorPositions.isEmpty()){
+        List<BlockPos> toRemove = new ArrayList<>();
+        List<BlockPos> positions = floorPositions;
+        if (positions.isEmpty()){
             return;
         }
-        for (BlockPos blockPos : floorPositions){
+        for (BlockPos blockPos : positions){
             if (Math.random() < 0.1){
                 level().setBlock(blockPos,floorBlocks.get(randomSource.nextInt(floorBlocks.size())).defaultBlockState(),3);
-                floorPositions.remove(blockPos);
+                toRemove.add(blockPos);
             }
+        }
+        for (BlockPos pos : toRemove){
+            floorPositions.remove(pos);
         }
     }
     public void buildHardBiomass(){
-        if (casingPositionsHB.isEmpty()){
+        List<BlockPos> toRemove = new ArrayList<>();
+        List<BlockPos> positions = casingPositionsHB;
+        if (positions.isEmpty()){
             return;
         }
-        for (BlockPos blockPos : casingPositionsHB){
+        for (BlockPos blockPos : positions){
             if (Math.random() < 0.1){
                 level().setBlock(blockPos,Sblocks.CALCIFIED_BIOMASS_BLOCK.get().defaultBlockState(),3);
-                casingPositionsHB.remove(blockPos);
+                toRemove.add(blockPos);
             }
+        }
+        for (BlockPos pos : toRemove){
+            casingPositionsHB.remove(pos);
         }
     }
 
     public void buildCasing(){
-        if (casingPositionsPlating.isEmpty()){
+        List<BlockPos> toRemove = new ArrayList<>();
+        List<BlockPos> positions = casingPositionsPlating;
+        if (positions.isEmpty()){
             return;
         }
         BlockPos sit = entityData.get(DOME_SPOT);
-        for (BlockPos blockPos : casingPositionsPlating){
+        for (BlockPos blockPos : positions){
             if (Math.random() < 0.1){
                 level().setBlock(blockPos,Sblocks.FUNGAL_SHELL.get().defaultBlockState(),3);
-                casingPositionsPlating.remove(blockPos);
+                toRemove.add(blockPos);
                 if (Math.random() < 0.005){
                     int val = blockPos.getY() - sit.getY();
                     val = Math.abs(val);
@@ -378,16 +396,24 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 }
             }
         }
+        for (BlockPos pos : toRemove){
+            casingPositionsPlating.remove(pos);
+        }
     }
     public void buildMyceliumCasing(){
-        if (casingPositionsMycelium.isEmpty()){
+        List<BlockPos> toRemove = new ArrayList<>();
+        List<BlockPos> positions = casingPositionsMycelium;
+        if (positions.isEmpty()){
             return;
         }
-        for (BlockPos blockPos : casingPositionsMycelium){
+        for (BlockPos blockPos : positions){
             if (Math.random() < 0.1){
                 level().setBlock(blockPos,Sblocks.MYCELIUM_BLOCK.get().defaultBlockState(),3);
-                casingPositionsMycelium.remove(blockPos);
+                toRemove.add(blockPos);
             }
+        }
+        for (BlockPos pos : toRemove){
+            casingPositionsMycelium.remove(pos);
         }
     }
     public void cleanAndRecalculateFloorPositions(BlockPos pos){
@@ -433,10 +459,16 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
 
                     if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
                         boolean outer = false;
+                        boolean inside = false;
                         if (distance > coreOuter && distance <= shellOuter) {
                             outer = true;
-                        } else if (distance > shellInner && distance <= coreInner) {
+                        } else if (distance > coreInner && distance <= coreOuter) {
+                            inside = true; }
+                        else if (distance > shellInner && distance <= coreInner) {
                             outer = true;
+                        }
+                        if (!outer && !inside){
+                            continue;
                         }
 
                         BlockPos blockpos = pos.offset(i - radius, j - radius, k - radius);
@@ -450,7 +482,8 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                                 }else {
                                     casingPositionsPlating.add(blockpos);
                                 }
-                            }else {
+                            }
+                            if (inside){
                                 casingPositionsHB.add(blockpos);
                             }
                         }
