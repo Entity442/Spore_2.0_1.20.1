@@ -745,7 +745,7 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
                 teleportToSurface(serverLevel, this);
             }
             boolean worldMod = data.getAmountOfHiveminds() >= SConfig.SERVER.proto_spawn_world_mod.get();
-            if (MatriarchDataStorage.MATRIARCH_LIST.isEmpty()){
+            if (!MatriarchDataStorage.MATRIARCH_LIST.isEmpty()){
                 return super.finalizeSpawn(serverLevelAccessor, p_33283_, p_33284_, p_33285_, p_33286_);
             }
             List<Proto> protos = SporeSavedData.getHiveminds();
