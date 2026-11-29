@@ -349,7 +349,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             return;
         }
         for (BlockPos blockPos : positions){
-            if (Math.random() < 0.1){
+            if (Math.random() < 0.01){
                 level().setBlock(blockPos,floorBlocks.get(randomSource.nextInt(floorBlocks.size())).defaultBlockState(),3);
                 toRemove.add(blockPos);
             }
@@ -410,6 +410,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             if (Math.random() < 0.1){
                 level().setBlock(blockPos,Sblocks.MYCELIUM_BLOCK.get().defaultBlockState(),3);
                 toRemove.add(blockPos);
+                if (Math.random() < 0.005){
+                    createFungalStalks(blockPos,level());
+                }
             }
         }
         for (BlockPos pos : toRemove){
@@ -811,7 +814,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             if (tickCount % 40 == 0){
                 allocateTargetsForTentacles();
             }
-            if (tickCount % 200 == 0 && MatriarchConfig.SERVER.matriarch_casing.get()){
+            if (tickCount % 100 == 0 && MatriarchConfig.SERVER.matriarch_casing.get()){
                 BlockPos pos = entityData.get(DOME_SPOT);
                 if (pos.distSqr(getOnPos()) > 225){
                     BlockPos position = getOnPos().above();
