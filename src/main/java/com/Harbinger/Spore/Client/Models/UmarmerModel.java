@@ -17,8 +17,9 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
+
 public class UmarmerModel<T extends Umarmer> extends HierarchicalModel<T> {
-	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
+
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(Spore.MODID, "organoid_tendril1"), "main");
 	private final ModelPart Tendril_organoid1;
 	private final ModelPart Biomass;
@@ -45,6 +46,7 @@ public class UmarmerModel<T extends Umarmer> extends HierarchicalModel<T> {
 		this.Ribs = this.Body5.getChild("Rib");
 
 	}
+
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();

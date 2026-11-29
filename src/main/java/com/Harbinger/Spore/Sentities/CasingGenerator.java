@@ -2,9 +2,7 @@ package com.Harbinger.Spore.Sentities;
 
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Sblocks;
-import com.Harbinger.Spore.Sblocks.MembraneBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -15,8 +13,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
@@ -25,7 +21,7 @@ import java.util.List;
 
 public interface CasingGenerator {
     RandomSource randomSource = RandomSource.create();
-    private boolean compare(Level level,BlockPos blockpos){
+    default boolean compare(Level level,BlockPos blockpos){
         boolean propery1 = level.getBlockState(blockpos.below()).isSolidRender(level,blockpos);
         boolean propery2 = level.getBlockState(blockpos.above()).isSolidRender(level,blockpos);
         boolean properzx1 = level.getBlockState(blockpos.east()).isSolidRender(level,blockpos);
@@ -102,80 +98,7 @@ public interface CasingGenerator {
             }
         }
     }
-    default void generateHardenedChasing(BlockPos pos, Entity entity, int radius, int thickness, Block outerBlock, Block coreBlock) {
-        Level level = entity.level();
-        double shellOuter = radius + (thickness / 2d);
-        double shellInner = radius - (thickness / 2d);
 
-        double bandSize = (shellOuter - shellInner) / 3d;
-        double coreOuter = shellOuter - bandSize;
-        double coreInner = shellInner + bandSize;
-
-        for (int i = 0; i <= 2 * radius; ++i) {
-            for (int j = 0; j <= 2 * radius; ++j) {
-                for (int k = 0; k <= 2 * radius; ++k) {
-                    double distance = Mth.sqrt((i - radius) * (i - radius)
-                            + (j - radius) * (j - radius)
-                            + (k - radius) * (k - radius));
-
-                    if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
-                        Block blockToPlace = null;
-
-                        if (distance > coreOuter && distance <= shellOuter) {
-                            blockToPlace = outerBlock;   // outer band
-                        } else if (distance > coreInner && distance <= coreOuter) {
-                            blockToPlace = coreBlock;    // core band
-                        } else if (distance > shellInner && distance <= coreInner) {
-                            blockToPlace = outerBlock;   // inner band
-                        }
-
-                        if (blockToPlace != null) {
-                            BlockPos blockpos = pos.offset(i - radius, j - radius, k - radius);
-                            BlockState blockstate = level.getBlockState(blockpos);
-                            if (Math.random() < 0.1
-                                    && !blockstate.isSolidRender(level, blockpos)
-                                    && !blockstate.is(Blocks.BARRIER)
-                                    && compare(level, blockpos)) {
-                                level.setBlock(blockpos, blockToPlace.defaultBlockState(), 3);
-                                if (Math.random() < 0.005){
-                                    int val = blockpos.getY() - pos.getY();
-                                    val = Math.abs(val);
-                                    if (val > 75 && val < 85){
-                                        generateDownwardSpiral(blockpos,entity,randomSource.nextInt(8,32),randomSource.nextInt(4,9),randomSource.nextInt(4,7),randomSource.nextInt(6,13),2,Sblocks.MYCELIUM_BLOCK.get());
-                                    }
-                                    createFungalStalks(blockpos,level);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    List<Block> floorBlocks = List.of(Sblocks.ROOTED_MYCELIUM.get(),Sblocks.ROOTED_BIOMASS.get());
-    default void generateFloorChasing(BlockPos pos,Entity entity, int radius){
-        Level level = entity.level();
-        for(int i = 0; i <= 2*radius; ++i) {
-            for(int k = 0; k <= 2*radius; ++k) {
-                double distance = Mth.sqrt((i-radius)*(i-radius) + (k-radius)*(k-radius));
-                if (distance > radius) continue;
-                for (int y = 0;y < 3;y++){
-                    if (Math.random() > 0.01){
-                        continue;
-                    }
-                    BlockPos blockpos = pos.offset(i-radius,-y,k-radius);
-                    BlockState blockstate = level.getBlockState(blockpos);
-                    double hardness = blockstate.getDestroySpeed(level,blockpos);
-                    if (floorBlocks.contains(blockstate.getBlock()) || blockstate.is(Blocks.BARRIER)){
-                        continue;
-                    }
-                    if (blockstate.isAir() || hardness > -1 && hardness < 10){
-                        level.setBlock(blockpos,floorBlocks.get(randomSource.nextInt(floorBlocks.size())).defaultBlockState(),3);
-                    }
-                }
-            }
-        }
-    }
     default void cleanArea(Level level, BlockPos pos) {
         int radius = 58;
         for (int i = 0; i <= 2 * radius; ++i) {

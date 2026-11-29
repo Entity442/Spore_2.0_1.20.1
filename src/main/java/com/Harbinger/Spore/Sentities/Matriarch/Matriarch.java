@@ -7,7 +7,6 @@ import com.Harbinger.Spore.ExtremelySusThings.ChunkLoaderHelper;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.*;
-import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
@@ -20,7 +19,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -30,7 +28,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -48,6 +45,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -98,7 +96,11 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     protected final Map<Integer, List<TentacleVectorHelper>> clientTentacleVectors = new HashMap<>();
     protected List<AmbientSparks> clientSparks = new ArrayList<>();
     protected int damageTimer = 0;
-
+    private final List<BlockPos> floorPositions = new ArrayList<>();
+    private final List<BlockPos> casingPositionsHB = new ArrayList<>();
+    private final List<BlockPos> casingPositionsPlating = new ArrayList<>();
+    private final List<BlockPos> casingPositionsMycelium = new ArrayList<>();
+    private final List<Block> floorBlocks = List.of(Sblocks.ROOTED_MYCELIUM.get(),Sblocks.ROOTED_BIOMASS.get());
     public Matriarch(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         int o = 0;
@@ -321,10 +323,142 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType type, @Nullable SpawnGroupData p_21437_, @Nullable CompoundTag p_21438_) {
-
+        loadChunks();
+        BlockPos pos = entityData.get(DOME_SPOT);
+        if (pos.distSqr(getOnPos()) > 225){
+            BlockPos position = getOnPos().above();
+            entityData.set(DOME_SPOT,position);
+            pos = position;
+        }
+        cleanAndRecalculateFloorPositions(pos);
+        calculateCasingPos(pos,128,5,false);
+        calculateCasingPos(pos,64,3,true);
         return super.finalizeSpawn(serverLevelAccessor, instance, type, p_21437_, p_21438_);
     }
 
+    public void buildFloor(){
+        if (floorPositions.isEmpty()){
+            return;
+        }
+        for (BlockPos blockPos : floorPositions){
+            if (Math.random() < 0.1){
+                level().setBlock(blockPos,floorBlocks.get(randomSource.nextInt(floorBlocks.size())).defaultBlockState(),3);
+                floorPositions.remove(blockPos);
+            }
+        }
+    }
+    public void buildHardBiomass(){
+        if (casingPositionsHB.isEmpty()){
+            return;
+        }
+        for (BlockPos blockPos : casingPositionsHB){
+            if (Math.random() < 0.1){
+                level().setBlock(blockPos,Sblocks.CALCIFIED_BIOMASS_BLOCK.get().defaultBlockState(),3);
+                casingPositionsHB.remove(blockPos);
+            }
+        }
+    }
+
+    public void buildCasing(){
+        if (casingPositionsPlating.isEmpty()){
+            return;
+        }
+        BlockPos sit = entityData.get(DOME_SPOT);
+        for (BlockPos blockPos : casingPositionsPlating){
+            if (Math.random() < 0.1){
+                level().setBlock(blockPos,Sblocks.FUNGAL_SHELL.get().defaultBlockState(),3);
+                casingPositionsPlating.remove(blockPos);
+                if (Math.random() < 0.005){
+                    int val = blockPos.getY() - sit.getY();
+                    val = Math.abs(val);
+                    if (val > 75 && val < 85){
+                        generateDownwardSpiral(blockPos,this,randomSource.nextInt(8,32),randomSource.nextInt(4,9),randomSource.nextInt(4,7),randomSource.nextInt(6,13),2,Sblocks.MYCELIUM_BLOCK.get());
+                    }
+                    createFungalStalks(blockPos,level());
+                }
+            }
+        }
+    }
+    public void buildMyceliumCasing(){
+        if (casingPositionsMycelium.isEmpty()){
+            return;
+        }
+        for (BlockPos blockPos : casingPositionsMycelium){
+            if (Math.random() < 0.1){
+                level().setBlock(blockPos,Sblocks.MYCELIUM_BLOCK.get().defaultBlockState(),3);
+                casingPositionsMycelium.remove(blockPos);
+            }
+        }
+    }
+    public void cleanAndRecalculateFloorPositions(BlockPos pos){
+        if (level().isClientSide){
+            return;
+        }
+        floorPositions.clear();
+        int radius = 128;
+        for(int i = 0; i <= 2*radius; ++i) {
+            for(int k = 0; k <= 2*radius; ++k) {
+                double distance = Mth.sqrt((i-radius)*(i-radius) + (k-radius)*(k-radius));
+                if (distance > radius) continue;
+                for (int y = 0;y < 3;y++){
+                    BlockPos blockpos = pos.offset(i-radius,-y,k-radius);
+                    BlockState blockstate = level().getBlockState(blockpos);
+                    double hardness = blockstate.getDestroySpeed(level(),blockpos);
+                    if (floorBlocks.contains(blockstate.getBlock()) || blockstate.is(Blocks.BARRIER)){
+                        continue;
+                    }
+                    if (blockstate.isAir() || hardness > -1 && hardness < 10){
+                        floorPositions.add(blockpos);
+                    }
+                }
+            }
+        }
+    }
+
+    public void calculateCasingPos(BlockPos pos, int radius, int thickness,boolean inner) {
+        Level level = this.level();
+        double shellOuter = radius + (thickness / 2d);
+        double shellInner = radius - (thickness / 2d);
+
+        double bandSize = (shellOuter - shellInner) / 3d;
+        double coreOuter = shellOuter - bandSize;
+        double coreInner = shellInner + bandSize;
+
+        for (int i = 0; i <= 2 * radius; ++i) {
+            for (int j = 0; j <= 2 * radius; ++j) {
+                for (int k = 0; k <= 2 * radius; ++k) {
+                    double distance = Mth.sqrt((i - radius) * (i - radius)
+                            + (j - radius) * (j - radius)
+                            + (k - radius) * (k - radius));
+
+                    if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
+                        boolean outer = false;
+                        if (distance > coreOuter && distance <= shellOuter) {
+                            outer = true;
+                        } else if (distance > shellInner && distance <= coreInner) {
+                            outer = true;
+                        }
+
+                        BlockPos blockpos = pos.offset(i - radius, j - radius, k - radius);
+                        BlockState blockstate = level.getBlockState(blockpos);
+                        if (!blockstate.isSolidRender(level, blockpos)
+                                && !blockstate.is(Blocks.BARRIER)
+                                && compare(level, blockpos)) {
+                            if (outer){
+                                if (inner){
+                                    casingPositionsMycelium.add(blockpos);
+                                }else {
+                                    casingPositionsPlating.add(blockpos);
+                                }
+                            }else {
+                                casingPositionsHB.add(blockpos);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     @Override
     public boolean removeWhenFarAway(double p_21542_) {
@@ -647,14 +781,24 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             if (tickCount % 200 == 0 && MatriarchConfig.SERVER.matriarch_casing.get()){
                 BlockPos pos = entityData.get(DOME_SPOT);
                 if (pos.distSqr(getOnPos()) > 225){
-                    entityData.set(DOME_SPOT,getOnPos().above());
+                    BlockPos position = getOnPos().above();
+                    entityData.set(DOME_SPOT,position);
                 }else {
                     cleanArea(level(),pos.above());
-                    generateHardenedChasing(pos,this,64,3, Sblocks.MYCELIUM_BLOCK.get(),Sblocks.CALCIFIED_BIOMASS_BLOCK.get());
-                    generateHardenedChasing(pos,this,128,5, Sblocks.FUNGAL_SHELL.get(),Sblocks.CALCIFIED_BIOMASS_BLOCK.get());
-                    generateFloorChasing(pos,this,128);
+                    buildHardBiomass();
+                    buildMyceliumCasing();
+                    buildCasing();
+                    buildFloor();
                     if (tickCount % 600 == 0){
                         SpreadInfection(level(),70,pos);
+                    }
+                    if (tickCount % 1200 == 0){
+                        casingPositionsHB.clear();
+                        casingPositionsPlating.clear();
+                        casingPositionsMycelium.clear();
+                        cleanAndRecalculateFloorPositions(pos);
+                        calculateCasingPos(pos,128,5,false);
+                        calculateCasingPos(pos,64,3,true);
                     }
                 }
 

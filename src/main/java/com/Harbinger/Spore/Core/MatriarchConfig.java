@@ -37,6 +37,7 @@ public class MatriarchConfig {
         public final ForgeConfigSpec.ConfigValue<Double> CalamityAreChance;
         public final ForgeConfigSpec.ConfigValue<Double> ProtoAreChance;
         public final ForgeConfigSpec.ConfigValue<Double> SpecialsAreChance;
+        public final ForgeConfigSpec.ConfigValue<Integer> protoGrow;
         public Server(ForgeConfigSpec.Builder builder) {
             builder.push("The Lists for Mobs and their variants that the Matriarch will use").comment("mob:id|variant|biomass_cost");
             this.basic = builder.defineList("Basic units",
@@ -107,6 +108,7 @@ public class MatriarchConfig {
             this.SpecialsAreChance = builder.comment("Default 30%").defineInRange("The Chance for a Specter or Vanguard to send a signal to the Matriarch", 35, 0, Double.MAX_VALUE);
             this.CalamityAreChance = builder.comment("Default 100%").defineInRange("The Chance for a Calamity to send a signal to the Matriarch", 100, 0, Double.MAX_VALUE);
             this.ProtoAreChance = builder.comment("Default 100%").defineInRange("The Chance for a Proto to send a signal to the Matriarch", 100, 0, Double.MAX_VALUE);
+            this.protoGrow = builder.comment("Default 1000").defineInRange("The amount of biomass a proto needs to evolve into a Matriarch", 1000, 0, Integer.MAX_VALUE);
 
             builder.pop();
         }

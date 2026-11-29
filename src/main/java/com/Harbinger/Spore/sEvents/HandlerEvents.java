@@ -181,7 +181,12 @@ public class HandlerEvents {
                 despawns++;
             }
         }
-        System.out.println("Despawned " + despawns + " mobs in level: " + level.dimension().location());
+        List<Proto> protos = SporeSavedData.getHiveminds();
+        for (Proto proto : protos){
+            if (proto.getDormant()){
+                proto.addBiomass(despawns);
+            }
+        }
     }
     @SubscribeEvent
     public static void onWorldLoad(LevelEvent.Load event) {

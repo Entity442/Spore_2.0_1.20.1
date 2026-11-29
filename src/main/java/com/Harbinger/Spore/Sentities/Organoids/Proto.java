@@ -1,10 +1,7 @@
 package com.Harbinger.Spore.Sentities.Organoids;
 
 import com.Harbinger.Spore.Core.*;
-import com.Harbinger.Spore.ExtremelySusThings.ChunkLoadRequest;
-import com.Harbinger.Spore.ExtremelySusThings.ChunkLoaderHelper;
-import com.Harbinger.Spore.ExtremelySusThings.SporeSavedData;
-import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.ExtremelySusThings.*;
 import com.Harbinger.Spore.Sblocks.BrainRemnants;
 import com.Harbinger.Spore.Sblocks.CDUBlock;
 import com.Harbinger.Spore.Sentities.*;
@@ -12,6 +9,7 @@ import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.NeuralProcessing.ProtoAIs.ProtoTargeting;
 import com.Harbinger.Spore.Sentities.BaseEntities.*;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Scamper;
+import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.Harbinger.Spore.Sentities.Utility.GastGeber;
 import com.Harbinger.Spore.Sentities.Utility.ScentEntity;
 import net.minecraft.core.BlockPos;
@@ -149,18 +147,60 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
     }
 
     private void generateCasing(){
+        boolean val = getDormant();
         if (this.distanceToSqr(this.entityData.get(NODE).getX(),this.entityData.get(NODE).getY(),this.entityData.get(NODE).getZ()) > 100){
             if (Math.random() < 0.1){
                 this.entityData.set(NODE,this.getOnPos());
             }
         }else{
-            if (getBiomass() > 40 && !getDormant()){
+            if (getBiomass() > 40 && !val){
                 this.generateChasing(entityData.get(NODE),this,32,2);
                 this.generateChasing(entityData.get(NODE),this,16);
                 eatBiomass(5);
             }
 
         }
+        if (val && getBiomass() >= MatriarchConfig.SERVER.protoGrow.get()){
+            summonMatriarch();
+        }
+    }
+    private static BlockPos centroid(List<BlockPos> positions) {
+        long sx = 0, sy = 0, sz = 0;
+        for (BlockPos p : positions) {
+            sx += p.getX();
+            sy += p.getY();
+            sz += p.getZ();
+        }
+        int n = positions.size();
+        return new BlockPos((int) (sx / n), (int) (sy / n), (int) (sz / n));
+    }
+    public void summonMatriarch(){
+        List<Proto> protos = SporeSavedData.getHiveminds();
+        if (protos.isEmpty() || protos.size() < 2){
+            createMatriarch(this.getOnPos().above());
+            return;
+        }
+        List<BlockPos> positions = new ArrayList<>();
+        for (Proto proto : protos) {
+            BlockPos p = proto.getOnPos();
+            positions.add(p);
+        }
+        if (positions.size() < 2) {
+            createMatriarch(this.getOnPos().above());
+            return;
+        }
+        BlockPos center = centroid(positions);
+        createMatriarch(center);
+    }
+    public void createMatriarch(BlockPos pos){
+        remove(RemovalReason.DISCARDED);
+        if (!(level() instanceof ServerLevelAccessor serverLevelAccessor)){
+            return;
+        }
+        Matriarch matriarch = new Matriarch(Sentities.MATRIARCH.get(),level());
+        matriarch.moveTo(pos.getX(),pos.getY(),pos.getZ());
+        matriarch.finalizeSpawn(serverLevelAccessor,serverLevelAccessor.getCurrentDifficultyAt(pos),MobSpawnType.MOB_SUMMONED,null,null);
+        level().addFreshEntity(matriarch);
     }
 
     private void scanForHosts(){
@@ -705,6 +745,9 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
                 teleportToSurface(serverLevel, this);
             }
             boolean worldMod = data.getAmountOfHiveminds() >= SConfig.SERVER.proto_spawn_world_mod.get();
+            if (MatriarchDataStorage.MATRIARCH_LIST.isEmpty()){
+                return super.finalizeSpawn(serverLevelAccessor, p_33283_, p_33284_, p_33285_, p_33286_);
+            }
             List<Proto> protos = SporeSavedData.getHiveminds();
             boolean isNoDormant = true;
             for (Proto proto : protos){
