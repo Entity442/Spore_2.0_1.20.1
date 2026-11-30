@@ -749,6 +749,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         for(String string : attributes){
             womb.addMutation(string);
         }
+        womb.tickEmerging();
         womb.setState(terrain(pos).getValue());
         womb.setLocation(pos);
         Vec3 vec3 = Utilities.generatePositionAwayCY(new Vec3(spawn.getX(),spawn.getY(),spawn.getZ()),4);
@@ -1056,7 +1057,8 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             if (basePos.equals(BlockPos.ZERO)) {
                 return;
             }
-            for (int e = 0; e < hordeSize; e++) {
+            int size = Math.min(hordeSize,4);
+            for (int e = 0; e < size; e++) {
                 String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
                 if (mobs == null || mobs.length < 2) {
                     return;
@@ -1064,11 +1066,11 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 String mobId = mobs[0];
                 int variant = Integer.parseInt(mobs[1]);
                 int cost = Integer.parseInt(mobs[2]);
-                summonVerva(mobId,variant,serverLevel,e,hordeSize,basePos);
+                summonVerva(mobId,variant,serverLevel,e,size,basePos);
                 decision.addMobs(mobId,variant,cost);
                 decision.removeBiomass(cost);
             }
-            for (int e = 0; e < hordeSize/2; e++) {
+            for (int e = 0; e < size; e++) {
                 String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.ORGANOID);
                 if (mobs == null || mobs.length < 2) {
                     return;
@@ -1076,7 +1078,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 String mobId = mobs[0];
                 int variant = Integer.parseInt(mobs[1]);
                 int cost = Integer.parseInt(mobs[2]);
-                summonOrganoid(mobId,variant,serverLevel,e,hordeSize,basePos);
+                summonOrganoid(mobId,variant,serverLevel,e,size,basePos);
                 decision.addMobs(mobId,variant,cost);
                 decision.removeBiomass(cost);
             }
@@ -1119,23 +1121,24 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 }
             }
             int hordeSize = synapse.getHordeSize();
-            for (int e = 0; e < hordeSize; e++) {
+            int size = Math.min(hordeSize,4);
+            for (int e = 0; e < size; e++) {
                 String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.MOB);
                 if (mobs == null || mobs.length < 2) {
                     return;
                 }
                 String mobId = mobs[0];
                 int variant = Integer.parseInt(mobs[1]);
-                summonVerva(mobId,variant,serverLevel,e,hordeSize,basePos);
+                summonVerva(mobId,variant,serverLevel,e,size,basePos);
             }
-            for (int e = 0; e < hordeSize; e++) {
+            for (int e = 0; e < size; e++) {
                 String[] mobs = MatriarchDataStorage.chooseLists(synapse, MatriarchDataStorage.TYPE.ORGANOID);
                 if (mobs == null || mobs.length < 2) {
                     return;
                 }
                 String mobId = mobs[0];
                 int variant = Integer.parseInt(mobs[1]);
-                summonOrganoid(mobId,variant,serverLevel,e,hordeSize,basePos);
+                summonOrganoid(mobId,variant,serverLevel,e,size,basePos);
             }
         }else {
             if (Math.random() < 0.5f){
@@ -1150,7 +1153,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 }
                 String mobId = mutate[0];
                 int variant = Integer.parseInt(mutate[1]);
-                summonVerva(mobId,variant,serverLevel,1,1,basePos);
+                summonVerva(mobId,variant,serverLevel,1,random.nextInt(1,4),basePos);
             }else {
                 List<? extends String> val = MatriarchConfig.SERVER.organoids.get();
                 if (val.isEmpty()){
