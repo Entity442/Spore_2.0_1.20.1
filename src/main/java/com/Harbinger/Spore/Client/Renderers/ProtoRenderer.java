@@ -37,6 +37,13 @@ public class ProtoRenderer extends OrganoidMobRenderer<Proto , EntityModel<Proto
     }
 
     @Override
+    protected void scale(Proto proto, PoseStack stack, float p_115316_) {
+        float val = proto.getDormant() ? 2f : 1f;
+        stack.scale(val,val,val);
+        super.scale(proto, stack, p_115316_);
+    }
+
+    @Override
     public void render(Proto type, float value1, float value2, PoseStack stack, MultiBufferSource bufferSource, int value3) {
         this.model = type.getDormant() ? dormant :  type.isNunny() ? nunny : normalProto;
         super.render(type, value1, value2, stack, bufferSource, value3);

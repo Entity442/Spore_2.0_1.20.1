@@ -50,7 +50,7 @@ public class InfectedVendicator extends EvolvedInfected implements ArmedInfected
     }
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(1, new CustomMeleeAttackGoal(this, 1.5, false) {
+        this.goalSelector.addGoal(1, new CustomMeleeAttackGoal(this, 1, false) {
             @Override
             protected double getAttackReachSqr(LivingEntity entity) {
                 return 4.0 + entity.getBbWidth() * entity.getBbWidth();

@@ -84,7 +84,7 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         boolean dormant = getDormant();
-        return super.getDimensions(pose).scale(dormant ? 3.0F : 1.0F,dormant ? 1.5F : 1.0F);
+        return super.getDimensions(pose).scale(dormant ? 6.0F : 1.0F,dormant ? 3F : 1.0F);
     }
 
     @Override
