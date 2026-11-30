@@ -763,6 +763,20 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
 
     @Override
+    public void setHealth(float val) {
+        float current = getHealth();
+        float delta = current - val;
+
+        if (delta > 0) {
+            float cap = (float) (MatriarchConfig.SERVER.matriarch_damage_cap.get() * 1f);
+            if (delta > cap) {
+                val = current - cap;
+            }
+        }
+        super.setHealth(val);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         handleDamage();
