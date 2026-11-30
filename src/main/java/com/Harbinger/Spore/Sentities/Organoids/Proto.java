@@ -74,6 +74,20 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
     }
 
     @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> dataAccessor) {
+        if (DORMANT.equals(dataAccessor)){
+            refreshDimensions();
+        }
+        super.onSyncedDataUpdated(dataAccessor);
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        boolean dormant = getDormant();
+        return super.getDimensions(pose).scale(dormant ? 3.0F : 1.0F,dormant ? 1.5F : 1.0F);
+    }
+
+    @Override
     public ColdEndurance getEndurance() {
         return ColdEndurance.HYPER;
     }
@@ -250,7 +264,7 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
             living.setKills(0);
             return true;
         }
-        if (living instanceof Hyper && Math.random() < 0.0001){
+        if (living instanceof Hyper && Math.random() < 0.001){
             addBiomass(30);
             living.discard();
             return false;
@@ -313,6 +327,9 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
             if (this.tickCount % 200 == 0 && SConfig.SERVER.proto_casing.get()){
                 generateCasing();
             }
+            if (this.tickCount % 200 == 0){
+                addBiomass(1);
+            }
             if (getDormant()){
                 return;
             }
@@ -326,9 +343,6 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
                 if (target != null && checkForScent()){
                     SummonScent();
                 }
-            }
-            if (this.tickCount % 200 == 0){
-                addBiomass(1);
             }
 
             if (getSignal()  != null && getSignal().active() && checkForCalamities(getSignal().pos())){
