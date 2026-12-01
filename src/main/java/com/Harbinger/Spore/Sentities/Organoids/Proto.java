@@ -167,17 +167,30 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
                 this.entityData.set(NODE,this.getOnPos());
             }
         }else{
-            if (getBiomass() > 40 && !val){
+            if (getBiomass() > 40){
                 this.generateChasing(entityData.get(NODE),this,32,2);
                 this.generateChasing(entityData.get(NODE),this,16);
-                eatBiomass(5);
+                if (!val){
+                    eatBiomass(5);
+                }
             }
 
         }
         if (val && getBiomass() >= MatriarchConfig.SERVER.protoGrow.get()){
-            summonMatriarch();
+            tickBurrowing();
         }
     }
+
+    @Override
+    public void tickBurrowing() {
+        int burrowing = this.entityData.get(BORROW);
+        if (burrowing > this.getBorrow_tick()) {
+            burrowing = -1;
+            summonMatriarch();
+        }
+        this.entityData.set(BORROW, burrowing + 1);
+    }
+
     private static BlockPos centroid(List<BlockPos> positions) {
         long sx = 0, sy = 0, sz = 0;
         for (BlockPos p : positions) {

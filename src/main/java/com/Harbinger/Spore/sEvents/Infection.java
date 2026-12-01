@@ -221,7 +221,7 @@ public class Infection {
         List<Proto> protos = SporeSavedData.getHiveminds();
         if (!protos.isEmpty()) {
             for (Proto proto : protos){
-                if (proto.distanceTo(entity) <= SConfig.SERVER.proto_range.get()){
+                if (proto.distanceTo(entity) <= SConfig.SERVER.proto_range.get() && !proto.getDormant()){
                     proto.setSignal(new Signal(true, BlockPos.containing(entity.position())));
                     break;
                 }}
