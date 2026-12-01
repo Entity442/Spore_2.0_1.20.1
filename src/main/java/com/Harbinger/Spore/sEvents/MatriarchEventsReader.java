@@ -5,6 +5,7 @@ import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
+import com.Harbinger.Spore.ExtremelySusThings.SporeSavedData;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.BaseEntities.*;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
@@ -12,6 +13,7 @@ import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.*;
 import com.Harbinger.Spore.Sentities.Organoids.Proto;
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.Sentities.Organoids.Womb;
+import com.Harbinger.Spore.Sentities.Signal;
 import com.Harbinger.Spore.Sentities.Utility.Specter;
 import com.Harbinger.Spore.Sentities.Utility.Vanguard;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
@@ -43,6 +45,7 @@ import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -155,6 +158,22 @@ public class MatriarchEventsReader {
                 return;
             }
             if (storage.isDataForMobRecorded(id,null)){
+                NeocortexSynapse synapse = MatriarchDataStorage.getDataForMob(id,null);
+                if (synapse == null){
+                    return;
+                }
+                if (synapse.calamityTier()){
+                    List<Proto> SporeWorldData = SporeSavedData.getHiveminds();
+                    if (SporeWorldData.isEmpty()){
+                        findOrCreateAreaOfInterest(living.blockPosition(),serverLevel);
+                    }else {
+                        Proto proto = SporeWorldData.get(living.getRandom().nextInt(SporeWorldData.size()));
+                        if (proto.getDormant()){
+                            return;
+                        }
+                        proto.setSignal(new Signal(true,living.getOnPos()));
+                    }
+                }
                 return;
             }
             if (storage.isTestingAreaAround(id)){

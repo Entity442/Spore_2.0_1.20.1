@@ -20,6 +20,7 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -56,7 +57,7 @@ import org.joml.Vector3f;
 
 import java.util.*;
 
-public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, ArmorPersentageBypass, CasingGenerator,FoliageSpread {
+public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, ArmorPersentageBypass, CasingGenerator {
     public static final double GRAB_RANGE    = 64.0;
     public static final double RANGED_RANGE  = 48.0;
     public static final float MAX_HEAT = 100;
@@ -172,6 +173,21 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         return this.parts;
     }
 
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> dataAccessor) {
+        super.onSyncedDataUpdated(dataAccessor);
+        if (dataAccessor.equals(HEAT)){
+            AABB aabb = getBoundingBox().inflate(32);
+            List<Player> players = level().getEntitiesOfClass(Player.class,aabb);
+            if (players.isEmpty()){
+                return;
+            }
+            for (Player player : players){
+                player.displayClientMessage(Component.literal("Heat "+getHeat()),true);
+            }
+        }
+    }
 
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -840,9 +856,6 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                     buildMyceliumCasing();
                     buildCasing();
                     buildFloor();
-                    if (tickCount % 600 == 0){
-                        SpreadInfection(level(),70,pos);
-                    }
                     if (tickCount % 1200 == 0){
                         casingPositionsHB.clear();
                         casingPositionsPlating.clear();
