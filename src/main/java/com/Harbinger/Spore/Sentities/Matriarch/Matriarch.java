@@ -64,6 +64,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public static final float OPENING_HEAT = 25;
     public static final float STOP_HEALING_HEAT = 50;
     public static final float STOP_SUMMONING_HEAT = 75;
+    public static final int SPAWN_TICK = 200;
     private static final EntityDataAccessor<Float> ROTATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<BlockPos> LOOK_LOCATION = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.BLOCK_POS);
     public static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
@@ -76,6 +77,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     private static final EntityDataAccessor<BlockPos> DOME_SPOT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.BLOCK_POS);
     public static final EntityDataAccessor<Float> HEAT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Integer> SCREAM = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> SPAWN_TICKS = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
     protected final IkMatriarchBody matriarchBody;
     private final IkMatriarchCoolingTendrils Tentacle1;
     private final IkMatriarchCoolingTendrils Tentacle2;
@@ -203,6 +205,23 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         this.entityData.define(DOME_SPOT, BlockPos.ZERO);
         this.entityData.define(HEAT, 0f);
         this.entityData.define(SCREAM, 0);
+        this.entityData.define(SPAWN_TICKS, 0);
+    }
+    public int getSpawnTick(){
+        return entityData.get(SPAWN_TICKS);
+    }
+    public void setSpawnTick(int value){
+        entityData.set(SPAWN_TICKS,value);
+    }
+    public void tickSpawnAn(){
+        int val = getSpawnTick();
+        if (val <= 0){
+            return;
+        }
+        if (val > SPAWN_TICK){
+            val = -1;
+        }
+        setSpawnTick(val+1);
     }
     public boolean getSegment1HP(){
         return entityData.get(SEGMENT1) < 0;
@@ -340,6 +359,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType type, @Nullable SpawnGroupData p_21437_, @Nullable CompoundTag p_21438_) {
         loadChunks();
+        setSpawnTick(1);
         if (MatriarchConfig.SERVER.matriarch_casing.get()){
             initializeMatriarchArena();
         }
@@ -795,6 +815,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     @Override
     public void tick() {
         super.tick();
+        tickSpawnAn();
         handleDamage();
         if (tickCount % 400 == 0 && level() instanceof ServerLevel serverLevel){
             summonWombs(serverLevel);

@@ -574,6 +574,7 @@ public class MatriarchEventsReader {
                                     id = player1.getName().getString();
                                 }
                             }
+                            player.displayClientMessage(Component.literal("Calamity Level "+ neuron.calamityTier()),false);
                             player.displayClientMessage(Component.literal(neuron.getUuid()+" Synapse with target "+ id + " with counters "+ string),false);
                         }
                         player.displayClientMessage(Component.literal("============================="),false);

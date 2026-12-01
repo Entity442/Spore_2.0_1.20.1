@@ -54,7 +54,17 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
 
     @Override
     public void render(T type, float yaw, float partial, PoseStack stack, MultiBufferSource bufferSource, int light) {
-        super.render(type, yaw, partial, stack, bufferSource, light);
+        boolean spawn = type.getSpawnTick() > 0;
+        if (spawn){
+            float a = type.getBbHeight();
+            float value = -a + (a / ((float) Matriarch.SPAWN_TICK / type.getSpawnTick()));
+            stack.translate(0,value,0);
+            super.render(type, yaw, partial, stack, bufferSource, light);
+            stack.translate(0,-value,0);
+        }else {
+            super.render(type, yaw, partial, stack, bufferSource, light);
+        }
+
         handleOpening(type);
         Vec3 entityPos = type.getPosition(partial);
         stack.pushPose();

@@ -102,11 +102,20 @@ public class IkMatriarchBody {
     public MatriarchMultipart[] getHitboxes() {
         return hitboxes;
     }
+    public float getSpawnOffset(){
+        return -32f + (32f/((float) Matriarch.SPAWN_TICK / owner.getSpawnTick()));
+    }
     public Vec3 getBodyOffset() {
+        if (owner.getSpawnTick() > 0){
+            return owner.position().add(0,getSpawnOffset(),0);
+        }
         return owner.position().add(applyYaw(defaultBodyOffset));
     }
 
     public Vec3 getHeadBasePos() {
+        if (owner.getSpawnTick() > 0){
+            return owner.position().add(0,32+getSpawnOffset(),0);
+        }
         if (owner.isScreaming()){
             return owner.position().add(applyYaw(screamOffset));
         }

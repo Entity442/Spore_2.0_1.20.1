@@ -93,7 +93,7 @@ public class MatriarchExperimentingEnvironment {
             List<LivingEntity> entities = getEntitiesInAABB();
             if (entities.isEmpty()){
                 if (sampleSize-- <= 0){
-                    finishTesting(threatLevel >= 10);
+                    finishTesting(threatLevel >= 5);
                 }
             }else {
                 for (LivingEntity living : entities){
@@ -198,7 +198,7 @@ public class MatriarchExperimentingEnvironment {
         }
         int hordeSize = 1;
         if (mobsSummoned > 0) {
-            hordeSize = Math.max(1, Math.min(7, mobsSummoned));
+            hordeSize = Math.min(7, mobsSummoned);
         }
         if (EffectiveMobs.isEmpty()){
             return;

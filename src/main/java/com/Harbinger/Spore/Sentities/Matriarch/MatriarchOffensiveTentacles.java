@@ -96,13 +96,20 @@ public class MatriarchOffensiveTentacles {
         return offset.yRot(-yawRad - Mth.HALF_PI);
     }
 
-    /** World-space position of the tentacle's base (attached end). */
+
     public Vec3 getBaseWorldPos() {
+        if (matriarch.getSpawnTick() > 0){
+            return matriarch.position().add(0,-5,0);
+        }
         return matriarch.position().add(applyYaw(bodyOffset));
     }
 
-    /** World-space idle tip position (the free end). */
+
     public Vec3 getTipWorldPos() {
+        if (matriarch.getSpawnTick() > 0){
+            Vec3 vec3 = new Vec3(tipOffset.x,matriarch.getSpawnTick(),tipOffset.z);
+            return matriarch.position().add(applyYaw(vec3));
+        }
         return matriarch.position().add(applyYaw(tipOffset));
     }
 
