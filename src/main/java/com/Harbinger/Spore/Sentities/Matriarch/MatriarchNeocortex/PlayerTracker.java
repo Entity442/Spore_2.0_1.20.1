@@ -44,6 +44,11 @@ public class PlayerTracker {
         this.dimension = dimension;
         buildCostLookup();
     }
+    public void clearData(){
+        rewardMap.clear();
+        costLookup.clear();
+        attributes.clear();
+    }
 
     private void buildCostLookup() {
         String[][][] allLists = {

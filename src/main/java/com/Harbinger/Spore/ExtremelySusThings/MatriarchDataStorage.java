@@ -31,14 +31,24 @@ public class MatriarchDataStorage extends SavedData {
                 NAME
         );
     }
-    public static void clearData(){
+    public void clearData(){
         synapses.clear();
         neurons.clear();
         experimentingEnvironmentMap.clear();
         decisions.clear();
-        playerTracker.clear();
+        clearPlayerData();
         interestAreas.clear();
         MATRIARCH_LIST.clear();
+    }
+    public void clearPlayerData(){
+        List<PlayerTracker> trackerList = new ArrayList<>();
+        for (PlayerTracker tracker : getPlayer()){
+            tracker.clearData();
+            trackerList.add(tracker);
+        }
+        for (PlayerTracker tracker : trackerList){
+            playerTracker.put(tracker.getUuid(),tracker);
+        }
     }
     public static void addMatriarch(Matriarch matriarch){
         MATRIARCH_LIST.add(matriarch);
@@ -53,6 +63,9 @@ public class MatriarchDataStorage extends SavedData {
 
     public static Collection<PlayerTracker> getPlayer() {
         return playerTracker.values();
+    }
+    public static Map<UUID,PlayerTracker> getPlayerTracker(){
+        return playerTracker;
     }
 
     public static Collection<MatriarchExperimentingEnvironment> getExperimentingEnvironmentMap() {

@@ -117,21 +117,23 @@ public class MatriarchEventsReader {
         }
     }
     public static PlayerTracker tracker(ServerPlayer player){
-        ServerLevel serverLevel = player.serverLevel();
-        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
-        Collection<PlayerTracker> playerTrackers = MatriarchDataStorage.getPlayer();
-        for(PlayerTracker tracker : playerTrackers){
-            if (tracker.getUuid().equals(player.getUUID())){
-                return tracker;
-            }
+        UUID uuid = player.getUUID();
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(player.serverLevel());
+        if (MatriarchDataStorage.getPlayerTracker().containsKey(uuid)){
+            return MatriarchDataStorage.getPlayerTracker().get(uuid);
+        }else {
+            dataStorage.addPlayerTracker(new PlayerTracker(uuid,player.serverLevel().dimension()));
         }
-        dataStorage.addPlayerTracker(new PlayerTracker(player.getUUID(),serverLevel.dimension()));
-        return null;
+        return MatriarchDataStorage.getPlayerTracker().get(uuid);
     }
 
     @SubscribeEvent
     public static void eraseData(LevelEvent.Unload event){
-        MatriarchDataStorage.clearData();
+        if (!(event.getLevel() instanceof ServerLevel serverLevel)){
+            return;
+        }
+        MatriarchDataStorage storage = MatriarchDataStorage.getDataLocation(serverLevel);
+        storage.clearData();
     }
     @SubscribeEvent
     public static void onEntityEnter(EntityJoinLevelEvent event) {
@@ -600,7 +602,12 @@ public class MatriarchEventsReader {
 
         event.getDispatcher().register(Commands.literal(Spore.MODID+":lobotomize")
                 .executes(arguments -> {
-                    MatriarchDataStorage.clearData();
+                    Entity entity = arguments.getSource().getEntity();
+                    if (!(entity instanceof ServerPlayer player)){
+                        return 1;
+                    }
+                    MatriarchDataStorage storage = MatriarchDataStorage.getDataLocation(player.serverLevel());
+                    storage.clearData();
                     return 1;
                 }).requires(s -> s.hasPermission(1)));
         event.getDispatcher().register(Commands.literal(Spore.MODID+":matriarch")
