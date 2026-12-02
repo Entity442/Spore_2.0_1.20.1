@@ -587,26 +587,14 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 if (!getSegment1HP()){
                     removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
                 }
-                if (getHeatOpening() && getSegment1HP()){
-                    removeHeat(0.25f);
-                }
                 if (!getSegment2HP()){
                     removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
-                }
-                if (getHeatOpening() && getSegment2HP()){
-                    removeHeat(0.25f);
                 }
                 if (!getSegment3HP()){
                     removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
                 }
-                if (getHeatOpening() && getSegment3HP()){
-                    removeHeat(0.25f);
-                }
                 if (!getSegment4HP()){
                     removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
-                }
-                if (getHeatOpening() && getSegment4HP()){
-                    removeHeat(0.25f);
                 }
             }
         }
@@ -675,18 +663,16 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         return true;
     }
 
-
     @Override
-    public void dismountTo(double x, double y, double z) {
+    public Vec3 getDismountLocationForPassenger(LivingEntity p_20123_) {
         Vector3f slot = getGrabbedSlot();
         Vec3 vec3 = getMatriarchBody().entities[getMatriarchBody().entities.length-1];
         if (slot.length() > 0) {
-            super.dismountTo(slot.x, slot.y, slot.z);
-            return;
+            return new Vec3(slot);
         }
-
-        super.dismountTo(vec3.x, vec3.y, vec3.z);
+        return vec3;
     }
+
     @Override
     protected void positionRider(Entity entity, MoveFunction moveFunction) {
         Vector3f slot = getGrabbedSlot();
@@ -816,7 +802,6 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public void tick() {
         super.tick();
         tickSpawnAn();
-        handleDamage();
         if (tickCount % 400 == 0 && level() instanceof ServerLevel serverLevel){
             summonWombs(serverLevel);
         }
@@ -863,6 +848,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             this.makeStuckInBlock(Blocks.AIR.defaultBlockState(), new Vec3(0, 1, 0));
         }
         if (!level().isClientSide){
+            handleDamage();
             if (tickCount % 40 == 0){
                 allocateTargetsForTentacles();
             }
@@ -1040,7 +1026,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         if (getSpawnTick() > 0){
             return MatriarchOffensiveTentacles.ATTACK_TYPE.STAND;
         }
-        if (entity.isFallFlying()  && getGrabbedTarget() == -1 && !isGrabbing()){
+        if (entity.isFallFlying() && getGrabbedTarget() == -1 && !isGrabbing() && Math.random() < 0.5){
             return MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB;
         }
         if (mobDist > 128){

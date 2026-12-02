@@ -463,7 +463,7 @@ public class MatriarchOffensiveTentacles {
                     } else {
                         Vec3 tip = entities.get(0);
                         Vec3[] bodyChain = matriarch.getMatriarchBody().getEntities();
-                        Vec3 face = bodyChain[bodyChain.length - 1];
+                        Vec3 face = bodyChain[bodyChain.length - 1].add(0,2,0);
 
                         Vec3 towardFace = face.subtract(tip);
                         Vec3 direction = towardFace.lengthSqr() > 1.0E-7D

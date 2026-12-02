@@ -406,9 +406,11 @@ public class IkMatriarchCoolingTendrils {
         updateWiggleTimers();
 
         for (int i = 0;i<entities.length;i++){
+            boolean val = shouldShrink();
             MatriarchMultipart multipart = hitboxes[i];
+            Vec3 core = entities[0];
             Vec3 vec3 = entities[i];
-            setupPositionHitbox(multipart,vec3);
+            setupPositionHitbox(multipart,val ? core: vec3);
         }
     }
 
