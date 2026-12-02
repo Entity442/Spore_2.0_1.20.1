@@ -1800,7 +1800,7 @@ public class MatriarchFaceModel<T extends LivingEntity> extends EntityModel<T> i
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
 		float mawOpening = opening * 0.01f;
 		float secondOp = mawOpening * 0.25f;
-		boolean shouldOpen = entity instanceof Matriarch matriarch && (matriarch.isScreaming() || matriarch.isVehicle() || matriarch.getSpawnTick() > 0);
+		boolean shouldOpen = entity instanceof Matriarch matriarch && (matriarch.isScreaming() || matriarch.isVehicle() || matriarch.getSpawnTick() > 60);
 		if (shouldOpen){
 			if (opening < 80){
 				opening++;

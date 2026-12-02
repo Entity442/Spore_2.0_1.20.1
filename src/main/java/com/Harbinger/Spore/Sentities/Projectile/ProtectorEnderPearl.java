@@ -21,7 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 
 public class ProtectorEnderPearl extends AbstractArrow implements ItemSupplier {
-    private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(TarBall.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(ProtectorEnderPearl.class, EntityDataSerializers.INT);
     public ProtectorEnderPearl(Level level) {
         super(Sentities.TAR_BALL.get(), level);
     }

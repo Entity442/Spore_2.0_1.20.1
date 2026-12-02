@@ -921,7 +921,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             setLookLocation(pos1);
         }
 
-        if (tickCount % 200 == 0){
+        if (tickCount % 300 == 0){
             summonEntities();
         }
     }
@@ -1037,10 +1037,16 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     private MatriarchOffensiveTentacles.ATTACK_TYPE pickAttack(
             double mobDist, double bodyDist,LivingEntity entity
     ) {
+        if (getSpawnTick() > 0){
+            return MatriarchOffensiveTentacles.ATTACK_TYPE.STAND;
+        }
+        if (entity.isFallFlying()  && getGrabbedTarget() == -1 && !isGrabbing()){
+            return MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB;
+        }
         if (mobDist > 128){
             return MatriarchOffensiveTentacles.ATTACK_TYPE.STAND;
         }
-        if (mobDist > GRAB_RANGE && !(entity instanceof Player) && getGrabbedTarget() == -1 && !isGrabbing()) {
+        if (mobDist > GRAB_RANGE && entity instanceof Player && getGrabbedTarget() == -1 && !isGrabbing()) {
             return MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB;
         }
 
@@ -1316,7 +1322,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
     }
     public void MatriarchMobCleaning(){
-        int entityCap = 32;
+        int entityCap = 48;
         AABB aabb = getBoundingBox().inflate(256,64,256);
         List<Entity> entities = level().getEntities(this,aabb);
         List<Infected> potentialDespawns = new ArrayList<>();

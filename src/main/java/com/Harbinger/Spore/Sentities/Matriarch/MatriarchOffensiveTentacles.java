@@ -167,7 +167,6 @@ public class MatriarchOffensiveTentacles {
         String[] parts = value.split("\\|");
         if (parts.length < 2) return null;
         String key = parts[0] + "|" + parts[1];
-        System.out.print(key);
         return MatriarchValueMaps.ID_MAP.get(key);
     }
 
@@ -455,38 +454,43 @@ public class MatriarchOffensiveTentacles {
                 return start.lerp(strikePos, eased);
             }
             case GRAB -> {
-                if (lockedTarget == null) return strikePos;
+                if (lockedTarget == null || !lockedTarget.isAlive()) return strikePos;
 
-                if (progress >= 0.85 && matriarch.hasPassenger(lockedTarget)) {
-                    lockedTarget.stopRiding();
-                }
-
+                // If grabbed and being dragged back, run the curve.
                 if (matriarch.hasPassenger(lockedTarget) && !entities.isEmpty()) {
-                    Vec3 tip = entities.get(0); // tip
-                    Vec3[] bodyChain = matriarch.getMatriarchBody().getEntities();
-                    Vec3 face = bodyChain[bodyChain.length - 1];
+                    if (progress >= 0.85) {
+                        lockedTarget.stopRiding();
+                    } else {
+                        Vec3 tip = entities.get(0);
+                        Vec3[] bodyChain = matriarch.getMatriarchBody().getEntities();
+                        Vec3 face = bodyChain[bodyChain.length - 1];
 
-                    Vec3 towardFace = face.subtract(tip);
-                    Vec3 direction = towardFace.lengthSqr() > 1.0E-7D
-                            ? towardFace.normalize() : new Vec3(0, 0, 1);
+                        Vec3 towardFace = face.subtract(tip);
+                        Vec3 direction = towardFace.lengthSqr() > 1.0E-7D
+                                ? towardFace.normalize() : new Vec3(0, 0, 1);
 
-                    Vec3 faceTarget = face.subtract(direction.scale(1.2D));
-                    Vec3 start = stagingPos != null ? stagingPos : tip;
+                        Vec3 faceTarget = face.subtract(direction.scale(1.2D));
+                        Vec3 start = stagingPos != null ? stagingPos : tip;
 
-                    double t = Mth.clamp((progress - 0.15D) / 0.70D, 0.0D, 1.0D);
-                    double eased = t * t * (3.0D - 2.0D * t);
-                    Vec3 control = start.lerp(faceTarget, 0.5D).add(0.0D, 1.2D, 0.0D);
-                    double inv = 1.0D - eased;
+                        double t = Mth.clamp((progress - 0.15D) / 0.70D, 0.0D, 1.0D);
+                        double eased = t * t * (3.0D - 2.0D * t);
+                        Vec3 control = start.lerp(faceTarget, 0.5D).add(0.0D, 1.2D, 0.0D);
+                        double inv = 1.0D - eased;
 
-                    Vec3 curved = start.scale(inv * inv)
-                            .add(control.scale(2.0D * inv * eased))
-                            .add(faceTarget.scale(eased * eased));
+                        Vec3 curved = start.scale(inv * inv)
+                                .add(control.scale(2.0D * inv * eased))
+                                .add(faceTarget.scale(eased * eased));
 
-                    matriarch.setGrabbedSlot(new Vector3f(
-                            (float) tip.x, (float) tip.y, (float) tip.z));
-                    return curved;
+                        matriarch.setGrabbedSlot(new Vector3f(
+                                (float) tip.x, (float) tip.y, (float) tip.z));
+                        return curved;
+                    }
+                    return strikePos;
                 }
-                return strikePos;
+
+                Vec3 victimCenter = lockedTarget.position()
+                        .add(0, lockedTarget.getBbHeight() * 0.5, 0);
+                return victimCenter.add(lockedTarget.getDeltaMovement().scale(4.0));
             }
             case RANGED -> { return strikePos; }
             case STAND  -> { return defaultTip; }

@@ -381,7 +381,7 @@ public class MatriarchEventsReader {
         MatriarchExperimentingEnvironment environment = isExperimentingArea(event.getEntity().getOnPos());
         LivingEntity victim = event.getEntity();
         Entity attacker = event.getSource().getEntity();
-        if (victim.level() instanceof ServerLevel serverLevel && attacker != null){
+        if (victim.level() instanceof ServerLevel serverLevel && attacker instanceof LivingEntity living && Utilities.TARGET_SELECTOR.Test(living)){
             if (victim instanceof Hyper && Math.random() < (0.1 * MatriarchConfig.SERVER.hyperAreChance.get())){
                 findOrCreateAreaOfInterest(victim.blockPosition(),serverLevel);
             }
