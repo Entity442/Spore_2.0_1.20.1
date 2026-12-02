@@ -223,16 +223,17 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
         setSpawnTick(val+1);
     }
-    public boolean getSegment1HP(){
+
+    public boolean getSegment1HPR(){
         return entityData.get(SEGMENT1) < 0;
     }
-    public boolean getSegment2HP(){
+    public boolean getSegment2HPR(){
         return entityData.get(SEGMENT2) < 0;
     }
-    public boolean getSegment3HP(){
+    public boolean getSegment3HPR(){
         return entityData.get(SEGMENT3) < 0;
     }
-    public boolean getSegment4HP(){
+    public boolean getSegment4HPR(){
         return entityData.get(SEGMENT4) < 0;
     }
     public void tickDownScream(){
@@ -571,71 +572,89 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             if (this.getHealth() < this.getMaxHealth() && getHeat() <= STOP_HEALING_HEAT){
                 heal(1f);
             }
-            if (entityData.get(SEGMENT1) < 1){
+            if (getHeat() > 0){
+                if (entityData.get(SEGMENT1) >= 10 && Tentacle2.isFullSize()){
+                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                }
+                if (entityData.get(SEGMENT2) >= 10 && Tentacle5.isFullSize()){
+                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                }
+                if (entityData.get(SEGMENT3) >= 10 && Tentacle8.isFullSize()){
+                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                }
+                if (entityData.get(SEGMENT4) >= 10 && Tentacle11.isFullSize()){
+                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                }
+            }
+            if (entityData.get(SEGMENT1) < 10){
                 entityData.set(SEGMENT1,entityData.get(SEGMENT1)+1);
             }
-            if (entityData.get(SEGMENT2) < 1){
+            if (entityData.get(SEGMENT2) < 10){
                 entityData.set(SEGMENT2,entityData.get(SEGMENT2)+1);
             }
-            if (entityData.get(SEGMENT3) < 1){
+            if (entityData.get(SEGMENT3) < 10){
                 entityData.set(SEGMENT3,entityData.get(SEGMENT3)+1);
             }
-            if (entityData.get(SEGMENT4) < 1){
+            if (entityData.get(SEGMENT4) < 10){
                 entityData.set(SEGMENT4,entityData.get(SEGMENT4)+1);
-            }
-            if (getHeat() > 0){
-                if (!getSegment1HP()){
-                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
-                }
-                if (!getSegment2HP()){
-                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
-                }
-                if (!getSegment3HP()){
-                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
-                }
-                if (!getSegment4HP()){
-                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
-                }
             }
         }
     }
+    public void handleEntityEvent(byte value) {
+        if (value == 4) {
+            entityData.set(SEGMENT1,-20f);
+        } else if (value == 5) {
+            entityData.set(SEGMENT2,-20f);
+        } else if (value == 6) {
+            entityData.set(SEGMENT3,-20f);
+        } else if (value == 7) {
+            entityData.set(SEGMENT4,-20f);
+        } else {
+            super.handleEntityEvent(value);
+        }
+    }
+
 
     public boolean hurt(MatriarchMultipart multipart, DamageSource source, float val) {
         boolean heat = getHeatOpening();
         if (entityData.get(SEGMENT1) > 0){
             if (checkBodyPart(Tentacle1.hitboxes,multipart) || checkBodyPart(Tentacle2.hitboxes,multipart) || checkBodyPart(Tentacle3.hitboxes,multipart)){
                 entityData.set(SEGMENT1,-20f);
+                this.level().broadcastEntityEvent(this, (byte)4);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }
         if (entityData.get(SEGMENT2) > 0){
             if (checkBodyPart(Tentacle4.hitboxes,multipart) || checkBodyPart(Tentacle5.hitboxes,multipart) || checkBodyPart(Tentacle6.hitboxes,multipart)){
                 entityData.set(SEGMENT2,-20f);
+                this.level().broadcastEntityEvent(this, (byte)5);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }
         if (entityData.get(SEGMENT3) > 0){
             if (checkBodyPart(Tentacle7.hitboxes,multipart) || checkBodyPart(Tentacle8.hitboxes,multipart) || checkBodyPart(Tentacle9.hitboxes,multipart)){
                 entityData.set(SEGMENT3,-20f);
+                this.level().broadcastEntityEvent(this, (byte)6);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }
         if (entityData.get(SEGMENT4) > 0){
             if (checkBodyPart(Tentacle10.hitboxes,multipart) || checkBodyPart(Tentacle11.hitboxes,multipart) || checkBodyPart(Tentacle12.hitboxes,multipart)){
                 entityData.set(SEGMENT4,-20f);
+                this.level().broadcastEntityEvent(this, (byte)7);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }
-        if (getSegment1HP() && multipart == matriarchBody.hitboxes[0] && heat){
+        if (getSegment1HPR() && multipart == matriarchBody.hitboxes[0] && heat){
             return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
         }
-        if (getSegment2HP() && multipart == matriarchBody.hitboxes[1] && heat){
+        if (getSegment2HPR() && multipart == matriarchBody.hitboxes[1] && heat){
             return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
         }
-        if (getSegment3HP() && multipart == matriarchBody.hitboxes[2] && heat){
+        if (getSegment3HPR() && multipart == matriarchBody.hitboxes[2] && heat){
             return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
         }
-        if (getSegment4HP() && multipart == matriarchBody.hitboxes[3] && heat){
+        if (getSegment4HPR() && multipart == matriarchBody.hitboxes[3] && heat){
             return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
         }
         return false;
@@ -802,6 +821,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public void tick() {
         super.tick();
         tickSpawnAn();
+        handleDamage();
         if (tickCount % 400 == 0 && level() instanceof ServerLevel serverLevel){
             summonWombs(serverLevel);
         }
@@ -848,7 +868,6 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             this.makeStuckInBlock(Blocks.AIR.defaultBlockState(), new Vec3(0, 1, 0));
         }
         if (!level().isClientSide){
-            handleDamage();
             if (tickCount % 40 == 0){
                 allocateTargetsForTentacles();
             }

@@ -322,16 +322,16 @@ public class IkMatriarchCoolingTendrils {
     }
     public boolean shouldShrink(){
         if (bodyPart == 0){
-            return owner.getSegment1HP();
+            return owner.getSegment1HPR();
         }
         if (bodyPart == 1){
-            return owner.getSegment2HP();
+            return owner.getSegment2HPR();
         }
         if (bodyPart == 2){
-            return owner.getSegment3HP();
+            return owner.getSegment3HPR();
         }
         if (bodyPart == 3){
-            return owner.getSegment4HP();
+            return owner.getSegment4HPR();
         }
         return false;
     }
@@ -345,6 +345,7 @@ public class IkMatriarchCoolingTendrils {
             }
         }
     }
+    public boolean isFullSize(){return size == entities.length;}
     public void applySmoke(){
         if (owner.level().isClientSide && size > 0 && owner.getHeat() > Matriarch.STOP_HEALING_HEAT){
             for (int i = 0;i<size;i++){

@@ -1,15 +1,18 @@
 package com.Harbinger.Spore.sEvents;
 
 import com.Harbinger.Spore.Sentities.Calamities.Hohlfresser;
+import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.Harbinger.Spore.Sentities.Utility.NukeEntity;
 import com.Harbinger.Spore.Spore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
 
 import java.util.List;
 
@@ -23,17 +26,19 @@ public class ForgeEvents {
         if (player != null) {
             float maxShakeDistance = 25.0f; // Max distance for shake
             float maxShakeIntensity = 2.0f; // Max shake intensity
-
-            List<NukeEntity> nukes = player.level().getEntitiesOfClass(NukeEntity.class, player.getBoundingBox().inflate(maxShakeDistance));
-            List<Hohlfresser> worm = player.level().getEntitiesOfClass(Hohlfresser.class, player.getBoundingBox().inflate(maxShakeDistance));
-            for (NukeEntity nuke : nukes) {
-                double distance = player.distanceTo(nuke);
-                shakeCamera(distance,maxShakeDistance,maxShakeIntensity,event);
-            }
-            for (Hohlfresser worm1 : worm) {
-                if (worm1.isUnderground() && worm1.isMoving() && worm1.isInWall(worm1)){
-                    double distance = player.distanceTo(worm1);
+            List<Entity> entities = player.level().getEntities(player, player.getBoundingBox().inflate(maxShakeDistance), entity -> {return (entity instanceof NukeEntity || entity instanceof Hohlfresser || entity instanceof Matriarch);});
+            for (Entity nuke : entities) {
+                if (nuke instanceof NukeEntity nukeEntity){
+                    double distance = player.distanceTo(nukeEntity);
+                    shakeCamera(distance,maxShakeDistance,maxShakeIntensity,event);
+                }
+                if (nuke instanceof Hohlfresser worm && worm.isUnderground() && worm.isMoving() && worm.isInWall(worm)){
+                    double distance = player.distanceTo(worm);
                     shakeCamera(distance,maxShakeDistance,4,event);
+                }
+                if (nuke instanceof Matriarch matriarch && matriarch.getSpawnTick() > 0){
+                    double distance = player.distanceTo(matriarch);
+                    shakeCamera(distance,50,8,event);
                 }
             }
         }
