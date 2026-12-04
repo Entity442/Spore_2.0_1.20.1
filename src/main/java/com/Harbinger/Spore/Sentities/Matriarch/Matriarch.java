@@ -70,10 +70,6 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> GRABBED_TARGET = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Vector3f> GRABBED_SLOT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.VECTOR3);
-    public static final EntityDataAccessor<Float> SEGMENT1 = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
-    public static final EntityDataAccessor<Float> SEGMENT2 = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
-    public static final EntityDataAccessor<Float> SEGMENT3 = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
-    public static final EntityDataAccessor<Float> SEGMENT4 = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<BlockPos> DOME_SPOT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.BLOCK_POS);
     public static final EntityDataAccessor<Float> HEAT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Integer> SCREAM = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
@@ -99,6 +95,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     protected final Map<Integer, List<TentacleVectorHelper>> clientTentacleVectors = new HashMap<>();
     protected List<AmbientSparks> clientSparks = new ArrayList<>();
     protected int damageTimer = 0;
+    protected float segment1;
+    protected float segment2;
+    protected float segment3;
+    protected float segment4;
     private final List<BlockPos> floorPositions = new ArrayList<>();
     private final List<BlockPos> casingPositionsHB = new ArrayList<>();
     private final List<BlockPos> casingPositionsPlating = new ArrayList<>();
@@ -198,10 +198,6 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         this.entityData.define(TARGET, -1);
         this.entityData.define(GRABBED_TARGET, -1);
         this.entityData.define(GRABBED_SLOT, new Vector3f());
-        this.entityData.define(SEGMENT1,0f);
-        this.entityData.define(SEGMENT2,0f);
-        this.entityData.define(SEGMENT3,0f);
-        this.entityData.define(SEGMENT4,0f);
         this.entityData.define(DOME_SPOT, BlockPos.ZERO);
         this.entityData.define(HEAT, 0f);
         this.entityData.define(SCREAM, 0);
@@ -225,16 +221,16 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
 
     public boolean getSegment1HPR(){
-        return entityData.get(SEGMENT1) < 0;
+        return segment1 < 0;
     }
     public boolean getSegment2HPR(){
-        return entityData.get(SEGMENT2) < 0;
+        return segment2 < 0;
     }
     public boolean getSegment3HPR(){
-        return entityData.get(SEGMENT3) < 0;
+        return segment3 < 0;
     }
     public boolean getSegment4HPR(){
-        return entityData.get(SEGMENT4) < 0;
+        return segment4 < 0;
     }
     public void tickDownScream(){
         int val = entityData.get(SCREAM) -1;
@@ -266,10 +262,6 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putFloat("seg1", entityData.get(SEGMENT1));
-        tag.putFloat("seg2", entityData.get(SEGMENT2));
-        tag.putFloat("seg3", entityData.get(SEGMENT3));
-        tag.putFloat("seg4", entityData.get(SEGMENT4));
         BlockPos pos = entityData.get(DOME_SPOT);
         tag.putInt("domeX",pos.getX());
         tag.putInt("domeY",pos.getY());
@@ -279,10 +271,6 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        entityData.set(SEGMENT1, tag.getFloat("seg1"));
-        entityData.set(SEGMENT2, tag.getFloat("seg2"));
-        entityData.set(SEGMENT3, tag.getFloat("seg3"));
-        entityData.set(SEGMENT4, tag.getFloat("seg4"));
         int x = tag.getInt("domeX");
         int y = tag.getInt("domeY");
         int z = tag.getInt("domeZ");
@@ -573,42 +561,42 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 heal(1f);
             }
             if (getHeat() > 0){
-                if (entityData.get(SEGMENT1) >= 10 && Tentacle2.isFullSize()){
+                if (segment1 >= 10 && Tentacle2.isFullSize()){
                     removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
                 }
-                if (entityData.get(SEGMENT2) >= 10 && Tentacle5.isFullSize()){
+                if (segment2 >= 10 && Tentacle5.isFullSize()){
                     removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
                 }
-                if (entityData.get(SEGMENT3) >= 10 && Tentacle8.isFullSize()){
+                if (segment3 >= 10 && Tentacle8.isFullSize()){
                     removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
                 }
-                if (entityData.get(SEGMENT4) >= 10 && Tentacle11.isFullSize()){
+                if (segment4 >= 10 && Tentacle11.isFullSize()){
                     removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
                 }
             }
-            if (entityData.get(SEGMENT1) < 10){
-                entityData.set(SEGMENT1,entityData.get(SEGMENT1)+1);
+            if (segment1 < 10){
+                segment1++;
             }
-            if (entityData.get(SEGMENT2) < 10){
-                entityData.set(SEGMENT2,entityData.get(SEGMENT2)+1);
+            if (segment2 < 10){
+                segment2++;
             }
-            if (entityData.get(SEGMENT3) < 10){
-                entityData.set(SEGMENT3,entityData.get(SEGMENT3)+1);
+            if (segment3 < 10){
+                segment3++;
             }
-            if (entityData.get(SEGMENT4) < 10){
-                entityData.set(SEGMENT4,entityData.get(SEGMENT4)+1);
+            if (segment4 < 10){
+                segment4++;
             }
         }
     }
     public void handleEntityEvent(byte value) {
         if (value == 4) {
-            entityData.set(SEGMENT1,-20f);
+            segment1 = -20f;
         } else if (value == 5) {
-            entityData.set(SEGMENT2,-20f);
+            segment2 = -20f;
         } else if (value == 6) {
-            entityData.set(SEGMENT3,-20f);
+            segment3 = -20f;
         } else if (value == 7) {
-            entityData.set(SEGMENT4,-20f);
+            segment4 = -20f;
         } else {
             super.handleEntityEvent(value);
         }
@@ -617,30 +605,30 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
 
     public boolean hurt(MatriarchMultipart multipart, DamageSource source, float val) {
         boolean heat = getHeatOpening();
-        if (entityData.get(SEGMENT1) > 0){
+        if (segment1 > 0){
             if (checkBodyPart(Tentacle1.hitboxes,multipart) || checkBodyPart(Tentacle2.hitboxes,multipart) || checkBodyPart(Tentacle3.hitboxes,multipart)){
-                entityData.set(SEGMENT1,-20f);
+                segment1 = -20f;
                 this.level().broadcastEntityEvent(this, (byte)4);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }
-        if (entityData.get(SEGMENT2) > 0){
+        if (segment2 > 0){
             if (checkBodyPart(Tentacle4.hitboxes,multipart) || checkBodyPart(Tentacle5.hitboxes,multipart) || checkBodyPart(Tentacle6.hitboxes,multipart)){
-                entityData.set(SEGMENT2,-20f);
+                segment2 = -20f;
                 this.level().broadcastEntityEvent(this, (byte)5);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }
-        if (entityData.get(SEGMENT3) > 0){
+        if (segment3 > 0){
             if (checkBodyPart(Tentacle7.hitboxes,multipart) || checkBodyPart(Tentacle8.hitboxes,multipart) || checkBodyPart(Tentacle9.hitboxes,multipart)){
-                entityData.set(SEGMENT3,-20f);
+                segment3 = -20f;
                 this.level().broadcastEntityEvent(this, (byte)6);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
         }
-        if (entityData.get(SEGMENT4) > 0){
+        if (segment4 > 0){
             if (checkBodyPart(Tentacle10.hitboxes,multipart) || checkBodyPart(Tentacle11.hitboxes,multipart) || checkBodyPart(Tentacle12.hitboxes,multipart)){
-                entityData.set(SEGMENT4,-20f);
+                segment4 = -20f;
                 this.level().broadcastEntityEvent(this, (byte)7);
                 return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
             }
