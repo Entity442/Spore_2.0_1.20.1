@@ -90,8 +90,10 @@ public class ThrownBlockProjectile extends Projectile {
         super.onHitEntity(result);
         if (!level().isClientSide && result.getEntity() instanceof LivingEntity livingEntity){
             BlockPos pos = new BlockPos((int) this.getX(), (int) this.getY(), (int) this.getZ());
+            float damage = entityData.get(DAMAGE);
+            float modifier =1 + (0.25f * entityData.get(STATE).getDestroySpeed(level(),pos));
             livingEntity.hurt(level().damageSources().mobProjectile(this,this.getOwner() instanceof LivingEntity livingEntity1 ? livingEntity1 : null),
-                    entityData.get(DAMAGE)*entityData.get(STATE).getDestroySpeed(level(),pos));
+                    damage * modifier);
             FallingBlockEntity.fall(level(),pos,entityData.get(STATE));
             this.discard();
         }
