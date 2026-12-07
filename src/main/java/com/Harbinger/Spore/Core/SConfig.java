@@ -993,7 +993,7 @@ public class SConfig {
                     Lists.newArrayList("spore:inf_vindicator", "spore:busser", "spore:inf_witch", "spore:brute",
                             "spore:knight", "spore:griefer", "spore:thorn", "spore:jagd", "spore:leaper", "spore:inf_evoker", "spore:spitter", "spore:stalker",
                             "spore:howler", "spore:braiomil", "spore:wendigo","spore:hollen","spore:hevoker", "spore:scavenger", "spore:bloater","spore:ogre","spore:slasher", "spore:inquisitor", "spore:brot"
-                            , "spore:volatile","spore:mephitic","spore:gorgon", "spore:gargoyle", "spore:hvindicator", "spore:grober") , o -> o instanceof String);
+                            , "spore:volatile","spore:mephitic","spore:gorgon","spore:uber","spore:ptero", "spore:gargoyle", "spore:hvindicator", "spore:grober") , o -> o instanceof String);
 
             builder.pop();
 
@@ -1380,7 +1380,7 @@ public class SConfig {
             this.uber_effects = builder.defineList("Buffs the Uberdosis might give to its patient",
                     Lists.newArrayList("minecraft:regeneration|300|1","minecraft:resistance|400|1","minecraft:speed|200|1") , o -> o instanceof String);
             this.uber_blacklist = builder.defineList("Effects the Uberdosis cannot steal",
-                    Lists.newArrayList("spore:symbiosis") , o -> o instanceof String);
+                    Lists.newArrayList("spore:symbiosis","spore:frostbite") , o -> o instanceof String);
             builder.pop();
 
             builder.push("Pterovore");
@@ -2174,7 +2174,7 @@ public class SConfig {
             this.raid_level_3= builder.defineList("Raid level 3 spawns",
                     Lists.newArrayList("spore:griefer","spore:howler","spore:mephitic","spore:nuclea","spore:thorn","spore:busser", "spore:scavenger", "spore:bloater","spore:knight","spore:brute","spore:slasher","spore:volatile","spore:braiomil" , "spore:leaper", "spore:spitter","spore:jagd","spore:inf_pillager","spore:stalker","spore:inf_vindicator","spore:inf_evoker") , o -> o instanceof String);
             this.special= builder.defineList("Special Spawns",
-                    Lists.newArrayList("spore:brot","spore:grober","spore:hollen","spore:reaper","spore:saugling","spore:inquisitor","spore:hevoker","spore:gastgaber","spore:hvendicator","spore:biobloob" ,"spore:wendigo","spore:ogre" , "spore:specter","spore:plagued","spore:lacerator","spore:inf_construct") , o -> o instanceof String);
+                    Lists.newArrayList("spore:brot","spore:grober","spore:hollen","spore:uber","spore:ptero","spore:reaper","spore:saugling","spore:inquisitor","spore:hevoker","spore:gastgaber","spore:hvendicator","spore:biobloob" ,"spore:wendigo","spore:ogre" , "spore:specter","spore:plagued","spore:lacerator","spore:inf_construct") , o -> o instanceof String);
             this.drops= builder.defineList("Items that may drop at the end of the raid",
                     Lists.newArrayList("spore:fleshy_bone","spore:hardened_bind","spore:fleshy_claw" ,"spore:living_core" , "spore:spine","spore:armor_plate","spore:plated_muscle","spore:altered_spleen","spore:corrosive_sack","spore:sickle_fragment","spore:vigil_eye","spore:symbiotic_reagent"
                             ,"spore:cryogenic_reagent","spore:flesh_horse_armor","spore:plated_horse_armor","spore:living_horse_armor","spore:gastric_reagent","spore:corrosive_reagent","spore:serrated_reagent","spore:voracious_reagent","spore:calcified_tumor","spore:frozen_tumor","spore:sicken_tumor","spore:bile_tumor") , o -> o instanceof String);

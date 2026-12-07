@@ -53,6 +53,13 @@
     "spore:bairn_ambient2",
     "spore:bairn_ambient3"
   ]
+},"uber_ambient" :{
+  "subtitle": "sounds.spore.growl",
+  "sounds": [
+    "spore:uberdosis_ambient1",
+    "spore:uberdosis_ambient2",
+    "spore:uberdosis_ambient3"
+  ]
 },"reaper_ambient" :{
   "subtitle": "sounds.spore.growl",
   "sounds": [

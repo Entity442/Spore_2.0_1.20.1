@@ -63,19 +63,19 @@ public class MatriarchConfig {
                             ,"spore:naiad|0|3","spore:naiad|1|4","spore:naiad|2|4","spore:naiad|3|4","spore:naiad|4|4","spore:mephitic|-1|8","spore:gorgon|-1|7"), o -> o instanceof String);
             this.extreme = builder.defineList("Extreme units",
                     Lists.newArrayList("spore:wendigo|-1|8","spore:inquisitor|-1|12","spore:hollen|-1|6","spore:grober|-1|12"
-                            ,"spore:berserker|-1|16","spore:hevoker|-1|20","spore:brot|-1|8","spore:ogre|-1|10","spore:hvindicator|-1|14"), o -> o instanceof String);
+                            ,"spore:berserker|-1|16","spore:hevoker|-1|20","spore:brot|-1|8","spore:ogre|-1|10","spore:hvindicator|-1|14","spore:ptero|-1|12","spore:uber|-1|10"), o -> o instanceof String);
             this.abnormal = builder.defineList("Abnormal units",
                     Lists.newArrayList("spore:inf_contruct|-1|8","spore:vanguard|-1|12","spore:specter|-1|10","spore:reaper|-1|8"
                             ,"spore:gastgaber|-1|6"), o -> o instanceof String);
             this.flying = builder.defineList("Airborne units",
-                    Lists.newArrayList("spore:scavenger|-1|4","spore:busser|0|7","spore:busser|1|8","spore:busser|2|6","spore:busser|3|7","spore:busser|4|7"
+                    Lists.newArrayList("spore:scavenger|-1|4","spore:ptero|-1|12","spore:busser|0|7","spore:busser|1|8","spore:busser|2|6","spore:busser|3|7","spore:busser|4|7"
                             ,"spore:gargoyle|0|5","spore:gargoyle|1|6","spore:gargoyle|2|7","spore:gargoyle|3|6","spore:gargoyle|4|7"), o -> o instanceof String);
             this.organoids = builder.defineList("Organoid units",
                     Lists.newArrayList("spore:delusioner|0|5","spore:delusioner|1|8"
                             ,"spore:umarmed|0|1","spore:umarmed|1|2","spore:umarmed|2|2","spore:umarmed|3|2","spore:usurper|0|4","spore:usurper|1|4","spore:usurper|2|4"
                             ,"spore:braurei|0|4","spore:braurei|1|4"), o -> o instanceof String);
             this.support_buffs = builder.defineList("Support units",
-                    Lists.newArrayList("spore:braurei|0|4","spore:inf_witch|-1|3","spore:inebriater|-1|5" ,"spore:howler|0|6","spore:naiad|2|4"), o -> o instanceof String);
+                    Lists.newArrayList("spore:braurei|0|4","spore:inf_witch|-1|3","spore:inebriater|-1|5" ,"spore:howler|0|6","spore:naiad|2|4","spore:uber|-1|10"), o -> o instanceof String);
             this.support_debuffs = builder.defineList("Debuffs units",
                     Lists.newArrayList("spore:braurei|1|4","spore:inf_diseased_villager|-1|2","spore:griefer|1|4","spore:griefer|2|3","spore:griefer|3|3"
                             ,"spore:braiomil|-1|3","spore:biobloob|-1|8","spore:gargoyle|1|6","spore:gargoyle|4|7","spore:volatile|-1|8"

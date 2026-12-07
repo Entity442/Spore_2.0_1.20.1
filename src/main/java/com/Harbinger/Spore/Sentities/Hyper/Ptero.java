@@ -14,6 +14,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -23,15 +25,77 @@ import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.entity.PartEntity;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class Ptero extends Hyper implements FlyingInfected, RangedAttackMob {
     private static final EntityDataAccessor<Integer> CHARGE = SynchedEntityData.defineId(Ptero.class, EntityDataSerializers.INT);
+    private final PteroMultipart[] subEntities;
+    public final PteroMultipart head;
+    public final PteroMultipart rightWing;
+    public final PteroMultipart leftWing;
+    public final PteroMultipart tail;
     public Ptero(EntityType<? extends Infected> type, Level level) {
         super(type, level);
+        this.head = new PteroMultipart(this, "head", 1f, 1f);
+        this.rightWing = new PteroMultipart(this, "right_wing", 2f, 1f);
+        this.leftWing = new PteroMultipart(this, "left_wing", 2f, 1f);
+        this.tail = new PteroMultipart(this, "tail", 1f, 1f);
         this.moveControl = new InfectedArialMovementControl(this , 20,false);
         this.navigation = new ExpAirPathNavigation(this,level);
+        this.subEntities = new PteroMultipart[]{ this.head, this.rightWing,this.leftWing,this.tail};
+        this.setId(ENTITY_COUNTER.getAndAdd(this.subEntities.length + 1) + 1);
+    }
+    @Override
+    public void setId(int p_20235_) {
+        super.setId(p_20235_);
+        for (int i = 0; i < this.subEntities.length; i++)
+            this.subEntities[i].setId(p_20235_ + i + 1);
+    }
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+
+    @Override
+    public @Nullable PartEntity<?>[] getParts() {
+        return subEntities;
+    }
+
+    protected void tickPart(PteroMultipart part, Vec3 vec3i) {
+        Vec3 vec3 = (vec3i).yRot(-this.getYRot() * ((float)Math.PI / 180F) - ((float)Math.PI / 2F));
+        part.setPos(this.getX() + vec3.x, this.getY() + vec3.y, this.getZ() + vec3.z);
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        Vec3[] avec3 = new Vec3[this.subEntities.length];
+        for(int j = 0; j < this.subEntities.length; ++j) {
+            avec3[j] = new Vec3(this.subEntities[j].getX(), this.subEntities[j].getY(), this.subEntities[j].getZ());
+        }
+        this.tickPart(head,new Vec3(2.5,1.5,0));
+        this.tickPart(tail,new Vec3(-1.5,1.25,0));
+        this.tickPart(rightWing,new Vec3(0.5,0.25,-2.25));
+        this.tickPart(leftWing,new Vec3(0.5,0.25,2.25));
+        for(int l = 0; l < this.subEntities.length; ++l) {
+            this.subEntities[l].xo = avec3[l].x;
+            this.subEntities[l].yo = avec3[l].y;
+            this.subEntities[l].zo = avec3[l].z;
+            this.subEntities[l].xOld = avec3[l].x;
+            this.subEntities[l].yOld = avec3[l].y;
+            this.subEntities[l].zOld = avec3[l].z;
+        }
+    }
+
+    @Override
+    public boolean doHurtTarget(Entity entity) {
+        if (entity instanceof LivingEntity living){
+            living.addEffect(new MobEffectInstance(MobEffects.HUNGER,1200,0));
+        }
+        return super.doHurtTarget(entity);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -132,5 +196,9 @@ public class Ptero extends Hyper implements FlyingInfected, RangedAttackMob {
     public void performRangedAttack(LivingEntity livingEntity, float v) {
         VomitPteroBall.shoot(this,livingEntity,(float) (SConfig.SERVER.ptero_ranged_damage.get() * SConfig.SERVER.global_damage.get()));
         setCharge(0);
+    }
+
+    public boolean hurt(PteroMultipart pteroMultipart, DamageSource source, float amount) {
+       return hurt(source,amount);
     }
 }
