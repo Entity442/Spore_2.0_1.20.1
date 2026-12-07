@@ -428,7 +428,7 @@ public class Sentities {
             EntityType.Builder.<FleshBomb>of(FleshBomb::new, MobCategory.MISC).setCustomClientFactory(FleshBomb::new)
                     .setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.5f, 0.5f));
 
-    public static final RegistryObject<EntityType<VomitPteroBall>> PTERO_VOMIT_BALL = register("ptero_vomit_ball]",
+    public static final RegistryObject<EntityType<VomitPteroBall>> PTERO_VOMIT_BALL = register("ptero_vomit_ball",
             EntityType.Builder.<VomitPteroBall>of(VomitPteroBall::new, MobCategory.MISC).setCustomClientFactory(VomitPteroBall::new)
                     .setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.5f, 0.5f));
 
