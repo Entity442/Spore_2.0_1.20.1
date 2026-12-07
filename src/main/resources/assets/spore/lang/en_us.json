@@ -374,7 +374,7 @@
   "item.spore.hollen_spawnegg": "Hollenhund",
   "item.spore.charger_spawnegg": "Charger",
   "item.spore.berserker_spawnegg": "Berserker",
-  "item.spore.ptero_spawnegg": "Pterovore",
+  "item.spore.ptero_spawnegg": "Pteravore",
   "item.spore.uber_spawnegg": "Uberdosis",
 
   "item.spore.matriarch_spawnegg": "Matriarch",
@@ -472,7 +472,7 @@
   "entity.spore.charger": "Charger",
   "entity.spore.echo": "Echo",
   "entity.spore.berserker": "Berserker",
-  "entity.spore.ptero": "Pterovore",
+  "entity.spore.ptero": "Pteravore",
   "entity.spore.uber": "Uberdosis",
 
   "entity.spore.matriarch": "Matriarch",
