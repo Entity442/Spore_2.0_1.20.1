@@ -10,6 +10,7 @@ import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Projectile.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -45,10 +46,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class MatriarchValueMaps {
     public static final Map<String,Integer> ID_MAP = new HashMap<>(){{
@@ -155,6 +153,8 @@ public class MatriarchValueMaps {
         put("spore:reaper|-1",100);
         put("spore:scamper|-1",101);
         put("spore:gastgaber|-1",102);
+        put("spore:uber|-1",103);
+        put("spore:ptero|-1",104);
     }};
 
 
@@ -1448,6 +1448,43 @@ public class MatriarchValueMaps {
             public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
                 victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.scamper_damage.get() * SConfig.SERVER.global_damage.get() + amount));
                 victim.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),120,2));
+            }
+        });
+        put(103,new AbsorbedMobEffects(false,false,0,0){
+            @Override
+            public void doMeleeDamage(LivingEntity victim, LivingEntity Matriarch, float amount) {
+                victim.hurt(Matriarch.damageSources().mobAttack(Matriarch), (float) (SConfig.SERVER.uber_damage.get() * SConfig.SERVER.global_damage.get() + amount));
+                stealPositiveEffects(victim);
+            }
+            public void stealPositiveEffects(LivingEntity livingEntity){
+                List<MobEffect> effects = new ArrayList<>();
+                for (MobEffectInstance instance : livingEntity.getActiveEffects()){
+                    MobEffect effect = instance.getEffect();
+                    ResourceLocation id = ForgeRegistries.MOB_EFFECTS.getKey(effect);
+                    if (effect.isBeneficial() && id != null && !SConfig.SERVER.uber_blacklist.get().contains(id.toString())){
+                        effects.add(effect);
+                    }
+                }
+                if (effects.isEmpty()){
+                    return;
+                }
+                for (MobEffect effect : effects){
+                    livingEntity.removeEffect(effect);
+                }
+            }
+        });
+        put(104,new AbsorbedMobEffects(true,false,40,0){
+            @Override
+            public void rangeAttack(LivingEntity victim, LivingEntity Matriarch, Vec3 vec3) {
+                VomitPteroBall pteroBall = new VomitPteroBall(Matriarch.level());
+                pteroBall.setBaseDamage(SConfig.SERVER.ptero_damage.get() * SConfig.SERVER.global_damage.get());
+                pteroBall.moveTo(vec3);
+                double d0 = victim.getX() - vec3.x;
+                double d1 = victim.getY() - vec3.y;
+                double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+                pteroBall.shoot(d0, d1 + d3 * 0.2D, d2, 2F, 8.0F);
+                Matriarch.level().addFreshEntity(pteroBall);
             }
         });
     }};
