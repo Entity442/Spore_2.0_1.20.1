@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -103,20 +104,21 @@ public class Ptero extends Hyper implements FlyingInfected, RangedAttackMob {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.goalSelector.addGoal(3, new AOEMeleeAttackGoal(this ,1.2,true, 1.2 ,3, livingEntity -> {return TARGET_SELECTOR.test(livingEntity);}){
+        this.goalSelector.addGoal(1,new RangedAttackGoal(this,1.5,40,8){
+            @Override
+            public boolean canUse() {
+                return getCharge() >= 20 && super.canUse();
+            }
 
-        @Override
+            @Override
             public void start() {
                 super.start();
-                Ptero.this.addDeltaMovement(new Vec3(0,0.2,0));
+                Ptero.this.addDeltaMovement(new Vec3(0,0.3,0));
             }
         });
-        this.goalSelector.addGoal(2, new CustomMeleeAttackGoal(this, 1.25, false) {
-            @Override
-            protected double getAttackReachSqr(LivingEntity entity) {
-                return 4.0 + entity.getBbWidth() * entity.getBbWidth();
-            }
-            @Override
+        this.goalSelector.addGoal(2, new AOEMeleeAttackGoal(this ,1.2,true, 1.2 ,3, livingEntity -> {return TARGET_SELECTOR.test(livingEntity);}){
+
+        @Override
             public void start() {
                 super.start();
                 Ptero.this.addDeltaMovement(new Vec3(0,0.2,0));
