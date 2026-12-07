@@ -23,13 +23,13 @@ import net.minecraft.world.phys.EntityHitResult;
 public class ProtectorEnderPearl extends AbstractArrow implements ItemSupplier {
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(ProtectorEnderPearl.class, EntityDataSerializers.INT);
     public ProtectorEnderPearl(Level level) {
-        super(Sentities.TAR_BALL.get(), level);
+        super(Sentities.PRO_PEARL.get(), level);
     }
     public ProtectorEnderPearl(EntityType<ProtectorEnderPearl> acidBallEntityType, Level level) {
         super(acidBallEntityType, level);
     }
     public ProtectorEnderPearl(int var,Level level) {
-        super(Sentities.TAR_BALL.get(), level);
+        super(Sentities.PRO_PEARL.get(), level);
         entityData.set(VARIANT,var);
     }
     @Override

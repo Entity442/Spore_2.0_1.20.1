@@ -1419,10 +1419,11 @@ public class MatriarchValueMaps {
                 double d0 = victim.getX() - vec3.x;
                 double d1 = victim.getY()  - vec3.y;
                 double d2 = victim.getZ() - vec3.z;
+                double d3 = Math.sqrt(d0 * d0 + d2 * d2);
                 ItemStack stack = createExplosiveRocket();
                 FireworkRocketEntity fireworkRocket = new FireworkRocketEntity(Matriarch.level(), stack, vec3.x, vec3.y, vec3.z, false);
                 fireworkRocket.moveTo(vec3);
-                fireworkRocket.shoot(d0, d1, d2, 2, 8.0F);
+                fireworkRocket.shoot(d0, d1 + d3 * 0.1D, d2, 2, 8.0F);
                 Matriarch.level().playSound((Player)null, vec3.x(), vec3.y(), vec3.z(), Ssounds.VANGUARD_FIREWORKS.get(), Matriarch.getSoundSource(), 1f, 1.0F / (Matriarch.getRandom().nextFloat() * 0.4F + 0.8F));
                 Matriarch.level().addFreshEntity(fireworkRocket);
             }

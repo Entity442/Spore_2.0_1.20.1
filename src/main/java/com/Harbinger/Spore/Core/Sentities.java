@@ -296,6 +296,14 @@ public class Sentities {
             () -> EntityType.Builder.of(ArenaEntity::new, ORGANOID).sized(1f, 3f)
                     .build(new ResourceLocation(Spore.MODID, "arena_tendril").toString()));
 
+    public static final Supplier<EntityType<Ptero>> PTERO = SPORE_ENTITIES.register("ptero",
+            () -> EntityType.Builder.of(Ptero::new, INFECTED).sized(0.9f, 1.9f)
+                    .build(new ResourceLocation(Spore.MODID, "ptero").toString()));
+
+    public static final Supplier<EntityType<Uber>> UBER = SPORE_ENTITIES.register("uber",
+            () -> EntityType.Builder.of(Uber::new, INFECTED).sized(0.9f, 2.9f)
+                    .build(new ResourceLocation(Spore.MODID, "uber").toString()));
+
     public static final RegistryObject<EntityType<GastGeber>> GASTGABER = SPORE_ENTITIES.register("gastgaber",
             () -> EntityType.Builder.of(GastGeber::new, ORGANOID).sized(1.1f, 2f)
                     .build(new ResourceLocation(Spore.MODID, "gastgaber").toString()));
@@ -419,6 +427,11 @@ public class Sentities {
     public static final RegistryObject<EntityType<FleshBomb>> FLESH_BOMB = register("flesh_bomb",
             EntityType.Builder.<FleshBomb>of(FleshBomb::new, MobCategory.MISC).setCustomClientFactory(FleshBomb::new)
                     .setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.5f, 0.5f));
+
+    public static final RegistryObject<EntityType<VomitPteroBall>> PTERO_VOMIT_BALL = register("ptero_vomit_ball]",
+            EntityType.Builder.<VomitPteroBall>of(VomitPteroBall::new, MobCategory.MISC).setCustomClientFactory(VomitPteroBall::new)
+                    .setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.5f, 0.5f));
+
 
     public static final RegistryObject<EntityType<ScentEntity>> SCENT = SPORE_ENTITIES.register("scent",
             () -> EntityType.Builder.of(ScentEntity::new, MobCategory.MISC).sized(0.2f,0.2f)

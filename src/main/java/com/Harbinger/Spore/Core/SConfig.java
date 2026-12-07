@@ -245,9 +245,20 @@ public class SConfig {
         public final ForgeConfigSpec.ConfigValue<Double> hollen_ranged_damage;
         public final ForgeConfigSpec.ConfigValue<Double> hollen_armor;
 
+        public final ForgeConfigSpec.ConfigValue<Double> uber_hp;
+        public final ForgeConfigSpec.ConfigValue<Double> uber_damage;
+        public final ForgeConfigSpec.ConfigValue<Double> uber_armor;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> uber_effects;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> uber_blacklist;
+
         public final ForgeConfigSpec.ConfigValue<Double> thorn_hp;
         public final ForgeConfigSpec.ConfigValue<Double> thorn_damage;
         public final ForgeConfigSpec.ConfigValue<Double> thorn_armor;
+
+        public final ForgeConfigSpec.ConfigValue<Double> ptero_hp;
+        public final ForgeConfigSpec.ConfigValue<Double> ptero_damage;
+        public final ForgeConfigSpec.ConfigValue<Double> ptero_ranged_damage;
+        public final ForgeConfigSpec.ConfigValue<Double> ptero_armor;
 
         public final ForgeConfigSpec.ConfigValue<Double> gastgeber_hp;
         public final ForgeConfigSpec.ConfigValue<Double> gastgeber_damage;
@@ -1361,6 +1372,24 @@ public class SConfig {
             this.berserker_damage = builder.comment("Default 20").defineInRange("Sets Berserker Damage", 20, 1, Double.MAX_VALUE);
             this.berserker_armor = builder.comment("Default 10").defineInRange("Sets Berserker Armor", 10, 1, Double.MAX_VALUE);
             builder.pop();
+
+            builder.push("Uberdosis");
+            this.uber_hp = builder.comment("Default 80").defineInRange("Sets Uberdosis Max health", 30, 1, Double.MAX_VALUE);
+            this.uber_damage = builder.comment("Default 10").defineInRange("Sets Uberdosis Damage", 7, 1, Double.MAX_VALUE);
+            this.uber_armor = builder.comment("Default 3").defineInRange("Sets Uberdosis Armor", 3, 1, Double.MAX_VALUE);
+            this.uber_effects = builder.defineList("Buffs the Uberdosis might give to its patient",
+                    Lists.newArrayList("minecraft:regeneration|300|1","minecraft:resistance|400|1","minecraft:speed|200|1") , o -> o instanceof String);
+            this.uber_blacklist = builder.defineList("Effects the Uberdosis cannot steal",
+                    Lists.newArrayList("spore:symbiosis") , o -> o instanceof String);
+            builder.pop();
+
+            builder.push("Pterovore");
+            this.ptero_hp = builder.comment("Default 75").defineInRange("Pterovore Max health", 75, 1, Double.MAX_VALUE);
+            this.ptero_damage = builder.comment("Default 10").defineInRange("Pterovore Damage", 10, 1, Double.MAX_VALUE);
+            this.ptero_ranged_damage = builder.comment("Default 5").defineInRange("Pterovore Ranged Damage", 5, 1, Double.MAX_VALUE);
+            this.ptero_armor = builder.comment("Default 5").defineInRange("Pterovore Armor", 5, 1, Double.MAX_VALUE);
+            builder.pop();
+
             builder.push("Saugling");
             this.sau_hp = builder.comment("Default 25").defineInRange("Sets Saugling Max health", 25, 1, Double.MAX_VALUE);
             this.sau_damage = builder.comment("Default 7").defineInRange("Sets Saugling Damage", 7, 1, Double.MAX_VALUE);
@@ -1779,6 +1808,8 @@ public class SConfig {
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> gazen_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> hindie_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> howit_loot;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> ptero_loot;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> uber_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> hohl_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> sta_loot;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> howit_foot_loot;
@@ -2069,6 +2100,11 @@ public class SConfig {
             this.hollen_loot = builder.defineList("HollenHound",
                     Lists.newArrayList("spore:mutated_fiber|70|3|12","minecraft:bone|70|3|6","spore:armor_fragment|80|4|9","spore:mutated_heart|10|1|1","spore:claw_fragment|80|6|16") , o -> o instanceof String);
 
+            this.ptero_loot = builder.defineList("Pterovore",
+                    Lists.newArrayList("spore:mutated_fiber|80|3|12","minecraft:bone|70|3|13","spore:armor_fragment|50|2|5","spore:claw_fragment|80|2|7","spore:mutated_heart|10|1|1","spore:wing_membrane|60|4|12") , o -> o instanceof String);
+
+            this.uber_loot = builder.defineList("Uberdosis",
+                    Lists.newArrayList("spore:mutated_fiber|80|3|6","spore:mutated_heart|10|1|1","spore:tumor|100|4|16") , o -> o instanceof String);
 
             this.organite_loot = builder.defineList("Organite Block",
                     Lists.newArrayList("spore:mutated_fiber|50|1|4","spore:spine|80|1|3","spore:innards|70|1|5", "spore:altered_spleen|70|1|2", "spore:mutated_heart|85|1|3","spore:alveolic_sack|80|2|4") , o -> o instanceof String);

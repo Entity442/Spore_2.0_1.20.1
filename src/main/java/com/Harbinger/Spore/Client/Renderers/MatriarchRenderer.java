@@ -55,13 +55,18 @@ public class MatriarchRenderer<T extends Matriarch> extends MobRenderer<T, Matri
     @Override
     public void render(T type, float yaw, float partial, PoseStack stack, MultiBufferSource bufferSource, int light) {
         boolean spawn = type.getSpawnTick() > 0;
-        if (spawn){
+        if (spawn) {
             float a = type.getBbHeight();
-            float value = -a + (a / ((float) Matriarch.SPAWN_TICK / type.getSpawnTick()));
-            stack.translate(0,value,0);
+            int spawnTick = type.getSpawnTick();
+            float value = -a + (a / ((float) Matriarch.SPAWN_TICK / spawnTick));
+            if (!Float.isFinite(value)) {
+                value = 0;
+            }
+            stack.pushPose();
+            stack.translate(0, value, 0);
             super.render(type, yaw, partial, stack, bufferSource, light);
-            stack.translate(0,-value,0);
-        }else {
+            stack.popPose();
+        } else {
             super.render(type, yaw, partial, stack, bufferSource, light);
         }
 

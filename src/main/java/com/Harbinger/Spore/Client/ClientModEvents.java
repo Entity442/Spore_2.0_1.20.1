@@ -218,6 +218,9 @@ public class ClientModEvents {
         event.registerLayerDefinition(ChainedConductorModel.LAYER_LOCATION, ChainedConductorModel::createBodyLayer);
         event.registerLayerDefinition(SurgeConductorModel.LAYER_LOCATION, SurgeConductorModel::createBodyLayer);
         event.registerLayerDefinition(MagnetoConductorModel.LAYER_LOCATION, MagnetoConductorModel::createBodyLayer);
+        event.registerLayerDefinition(UberdosisModel.LAYER_LOCATION, UberdosisModel::createBodyLayer);
+        event.registerLayerDefinition(pteravoreModel.LAYER_LOCATION, pteravoreModel::createBodyLayer);
+
 
         event.registerLayerDefinition(BombFunnelModel.LAYER_LOCATION, BombFunnelModel::createBodyLayer);
         event.registerLayerDefinition(MushroomExplosionTop.LAYER_LOCATION, MushroomExplosionTop::createBodyLayer);
@@ -353,6 +356,9 @@ public class ClientModEvents {
         event.registerEntityRenderer(Sentities.ECHO.get(), EchoRender::new);
         event.registerEntityRenderer(Sentities.BERSERKER.get(), BerserkerRenderer::new);
         event.registerEntityRenderer(Sentities.CHAIN_PROJECTILE.get(), ChainRenderer::new);
+        event.registerEntityRenderer(Sentities.PTERO_VOMIT_BALL.get(), PteroVomitRenderer::new);
+        event.registerEntityRenderer(Sentities.PTERO.get(), PteroRenderer::new);
+        event.registerEntityRenderer(Sentities.UBER.get(), UberRenderer::new);
 
         event.registerEntityRenderer(Sentities.MATRIARCH.get(), MatriarchRenderer::new);
 
