@@ -48,6 +48,9 @@ public class PteroMultipart  extends PartEntity<Ptero> {
         return false;
     }
 
+    public boolean isPickable() {
+        return true;
+    }
 
     @Override
     protected void defineSynchedData() {
@@ -58,6 +61,6 @@ public class PteroMultipart  extends PartEntity<Ptero> {
         if (source.getEntity() == this.parentMob){
             return false;
         }
-        return !this.isInvulnerableTo(source) && parentMob.hurt(this,source, amount);
+        return !this.isInvulnerableTo(source) && parentMob.hurt(source, amount);
     }
 }

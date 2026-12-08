@@ -1,7 +1,7 @@
 package com.Harbinger.Spore.Client.Renderers;
 
-import com.Harbinger.Spore.Client.Models.MatriarchBits.SinkerModel;
-import com.Harbinger.Spore.Sentities.Utility.Sinker;
+import com.Harbinger.Spore.Client.Models.MatriarchBits.Others.SinkerModel;
+import com.Harbinger.Spore.Sentities.Matriarch.Others.Sinker;
 import com.Harbinger.Spore.Spore;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;

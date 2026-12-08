@@ -1,10 +1,10 @@
-package com.Harbinger.Spore.Client.Models.MatriarchBits;// Made with Blockbench 5.2.2
+package com.Harbinger.Spore.Client.Models.MatriarchBits.Others;// Made with Blockbench 5.2.2
 // Exported for Minecraft version 1.17 or later with Mojang mappings
 // Paste this class into your mod and generate all required imports
 
 
 import com.Harbinger.Spore.Client.Models.TentacledModel;
-import com.Harbinger.Spore.Sentities.Utility.Sinker;
+import com.Harbinger.Spore.Sentities.Matriarch.Others.Sinker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;

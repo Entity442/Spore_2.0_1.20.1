@@ -71,7 +71,6 @@ public class Ptero extends Hyper implements FlyingInfected, RangedAttackMob {
 
     @Override
     public void aiStep() {
-        super.aiStep();
         Vec3[] avec3 = new Vec3[this.subEntities.length];
         for(int j = 0; j < this.subEntities.length; ++j) {
             avec3[j] = new Vec3(this.subEntities[j].getX(), this.subEntities[j].getY(), this.subEntities[j].getZ());
@@ -88,6 +87,7 @@ public class Ptero extends Hyper implements FlyingInfected, RangedAttackMob {
             this.subEntities[l].yOld = avec3[l].y;
             this.subEntities[l].zOld = avec3[l].z;
         }
+        super.aiStep();
     }
 
     @Override
@@ -196,9 +196,5 @@ public class Ptero extends Hyper implements FlyingInfected, RangedAttackMob {
     public void performRangedAttack(LivingEntity livingEntity, float v) {
         VomitPteroBall.shoot(this,livingEntity,(float) (SConfig.SERVER.ptero_ranged_damage.get() * SConfig.SERVER.global_damage.get()));
         setCharge(0);
-    }
-
-    public boolean hurt(PteroMultipart pteroMultipart, DamageSource source, float amount) {
-       return hurt(source,amount);
     }
 }

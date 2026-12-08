@@ -359,6 +359,7 @@ public class ClientModEvents {
         event.registerEntityRenderer(Sentities.PTERO_VOMIT_BALL.get(), PteroVomitRenderer::new);
         event.registerEntityRenderer(Sentities.PTERO.get(), PteroRenderer::new);
         event.registerEntityRenderer(Sentities.UBER.get(), UberRenderer::new);
+        event.registerEntityRenderer(Sentities.CRADLE.get(), CradleRenderer::new);
 
         event.registerEntityRenderer(Sentities.MATRIARCH.get(), MatriarchRenderer::new);
 

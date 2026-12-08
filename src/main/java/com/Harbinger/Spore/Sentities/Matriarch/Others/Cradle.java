@@ -1,18 +1,22 @@
-package com.Harbinger.Spore.Sentities.Utility;
+package com.Harbinger.Spore.Sentities.Matriarch.Others;
 
 import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
+import com.Harbinger.Spore.Sentities.Matriarch.CradleGrabTentacle;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
-public class Sinker extends UtilityEntity {
-    public Sinker(EntityType<? extends PathfinderMob> type, Level level) {
+public class Cradle extends UtilityEntity {
+    private final CradleGrabTentacle tentacle;
+    public Cradle(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        tentacle = new CradleGrabTentacle(this,new Vec3(0,2,0),new Vec3(0,7.5,0));
     }
 
     @Override
@@ -20,6 +24,12 @@ public class Sinker extends UtilityEntity {
         super.defineSynchedData();
     }
 
+    @Override
+    public void tick() {
+        super.tick();
+        tentacle.applyIK();
+    }
+    public CradleGrabTentacle getTentacle(){return tentacle;}
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()

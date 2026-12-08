@@ -13,6 +13,8 @@ import com.Harbinger.Spore.Sentities.FallenMultipart.*;
 import com.Harbinger.Spore.Sentities.Hyper.Grober;
 import com.Harbinger.Spore.Sentities.Hyper.*;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
+import com.Harbinger.Spore.Sentities.Matriarch.Others.Cradle;
+import com.Harbinger.Spore.Sentities.Matriarch.Others.Sinker;
 import com.Harbinger.Spore.Sentities.Organoids.*;
 import com.Harbinger.Spore.Sentities.Projectile.*;
 import com.Harbinger.Spore.Sentities.Projectile.GunProjectiles.AssassinBullet;
@@ -488,6 +490,10 @@ public class Sentities {
     public static final RegistryObject<EntityType<Sinker>> SINKER = SPORE_ENTITIES.register("sinker",
             () -> EntityType.Builder.of(Sinker::new, MobCategory.MISC).sized(1f, 3f)
                     .build(new ResourceLocation(Spore.MODID, "sinker").toString()));
+
+    public static final RegistryObject<EntityType<Cradle>> CRADLE = SPORE_ENTITIES.register("cradle",
+            () -> EntityType.Builder.of(Cradle::new, MobCategory.MISC).sized(1.2f, 3f)
+                    .build(new ResourceLocation(Spore.MODID, "cradle").toString()));
 
     public static final RegistryObject<EntityType<Sieger>> SIEGER = SPORE_ENTITIES.register("sieger",
             () -> EntityType.Builder.of(Sieger::new, INFECTED).sized(2.5f, 3f)
