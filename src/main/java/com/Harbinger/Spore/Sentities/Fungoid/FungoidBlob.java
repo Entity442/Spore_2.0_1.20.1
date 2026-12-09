@@ -5,13 +5,12 @@ import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.MovementControls.WaterXlandMovement;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -20,11 +19,15 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.EnumSet;
 
 public class FungoidBlob extends UtilityEntity {
     public static final EntityDataAccessor<Integer> UNWIND = SynchedEntityData.defineId(FungoidBlob.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> TYPE = SynchedEntityData.defineId(FungoidBlob.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> GROWTH = SynchedEntityData.defineId(FungoidBlob.class, EntityDataSerializers.INT);
+    public static final float MAX_GROWTH = 600;
     public FungoidBlob(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.moveControl = new WaterXlandMovement(this);
@@ -34,6 +37,8 @@ public class FungoidBlob extends UtilityEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(UNWIND,20);
+        entityData.define(TYPE,0);
+        entityData.define(GROWTH,0);
     }
 
     public void tickUnwind(){
@@ -51,8 +56,49 @@ public class FungoidBlob extends UtilityEntity {
         if (tickCount % 40 == 0 && getHealth() < getMaxHealth()){
             this.heal(1f);
         }
+        tickFungoidGrowth();
     }
-
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("growth",this.entityData.get(GROWTH));
+        tag.putInt("type_fungoid",this.entityData.get(TYPE));
+    }
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.entityData.set(GROWTH,tag.getInt("growth"));
+        this.entityData.set(TYPE,tag.getInt("type_fungoid"));
+    }
+    public int getGrowth(){return entityData.get(GROWTH);}
+    public int getFungoidType(){return entityData.get(TYPE);}
+    public void setFungoidType(int i){entityData.set(TYPE,i);}
+    public void tickFungoidGrowth(){
+        int i = getGrowth();
+        if (i >= MAX_GROWTH){
+            i = -1;
+            summonEntity("spore:knight");
+            discard();
+        }
+        entityData.set(GROWTH,i+1);
+    }
+    public void summonEntity(String value){
+        if (level().isClientSide){
+            return;
+        }
+        ResourceLocation location = new ResourceLocation(value);
+        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(location);
+        if (type != null){
+            Entity entity = type.create(level());
+            if (entity == null){
+                return;
+            }
+            entity.setPos(this.position());
+            entity.setCustomName(this.getCustomName());
+            entity.setXRot(this.getXRot());
+            level().addFreshEntity(entity);
+        }
+    }
     @Override
     public boolean canDrownInFluidType(FluidType type) {
         return false;

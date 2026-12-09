@@ -7,6 +7,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.PartEntity;
 
 public class MatriarchMultipart extends PartEntity<Matriarch> {
@@ -36,8 +37,22 @@ public class MatriarchMultipart extends PartEntity<Matriarch> {
     protected void addAdditionalSaveData(CompoundTag p_20139_) {
 
     }
+    boolean canBeHit(){
+        boolean value = false;
+        MatriarchMultipart[] multiparts = parentMob.getMatriarchBody().getHitboxes();
+        for(MatriarchMultipart multipart : multiparts){
+            if (multipart.equals(this)){
+                value = true;
+                break;
+            }
+        }
+        return value;
+    }
 
     public boolean isPickable() {
+        if (canBeHit()){
+            return parentMob.getHeatOpening();
+        }
         return true;
     }
 

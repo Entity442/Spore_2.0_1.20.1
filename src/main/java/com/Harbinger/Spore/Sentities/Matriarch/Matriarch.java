@@ -27,6 +27,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
@@ -175,6 +176,47 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         return this.parts;
     }
 
+    @Override
+    public void playAmbientSound() {
+        SoundEvent soundevent = this.getAmbientSound();
+        if (soundevent != null) {
+            playSoundsForPlayersInRange(soundevent);
+        }
+
+    }
+
+    public void playSoundsForPlayersInRange(SoundEvent event) {
+        AABB aabb = getBoundingBox().inflate(128);
+        List<Player> players = level().getEntitiesOfClass(Player.class, aabb);
+        for (Player player : players) {
+            Vec3 playerPos = player.position();
+            Vec3 toMob = this.position().subtract(playerPos);
+            Vec3 dir = toMob.lengthSqr() > 1.0E-6 ? toMob.normalize() : new Vec3(0, 0, 1);
+            double px = playerPos.x + dir.x * 5.0;
+            double py = playerPos.y + dir.y * 5.0;
+            double pz = playerPos.z + dir.z * 5.0;
+            float pitch = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F;
+            this.level().playSound(player, px, py, pz, event, this.getSoundSource(), 1f, pitch);
+        }
+    }
+    public void playSoundsTowardsLocationForPlayersInRange(SoundEvent event,Vec3 vec3) {
+        AABB aabb = getBoundingBox().inflate(128);
+        List<Player> players = level().getEntitiesOfClass(Player.class, aabb);
+        for (Player player : players) {
+            Vec3 playerPos = player.position();
+            Vec3 toMob = vec3.subtract(playerPos);
+            Vec3 dir = toMob.lengthSqr() > 1.0E-6 ? toMob.normalize() : new Vec3(0, 0, 1);
+            double px = playerPos.x + dir.x * 7.5;
+            double py = playerPos.y + dir.y * 7.5;
+            double pz = playerPos.z + dir.z * 7.5;
+            float pitch = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F;
+            this.level().playSound(player, px, py, pz, event, this.getSoundSource(), 1f, pitch);
+        }
+    }
+
+    protected SoundEvent getAmbientSound() {
+        return Ssounds.PROTO_AMBIENT.get();
+    }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> dataAccessor) {
@@ -609,41 +651,57 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             if (checkBodyPart(Tentacle1.hitboxes,multipart) || checkBodyPart(Tentacle2.hitboxes,multipart) || checkBodyPart(Tentacle3.hitboxes,multipart)){
                 segment1 = -20f;
                 this.level().broadcastEntityEvent(this, (byte)4);
-                return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
+                playSoundsTowardsLocationForPlayersInRange(Ssounds.ORGANOID_DAMAGE.get(),Tentacle2.getBodyOffset());
+                hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
+                return false;
             }
         }
         if (segment2 > 0){
             if (checkBodyPart(Tentacle4.hitboxes,multipart) || checkBodyPart(Tentacle5.hitboxes,multipart) || checkBodyPart(Tentacle6.hitboxes,multipart)){
                 segment2 = -20f;
                 this.level().broadcastEntityEvent(this, (byte)5);
-                return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
+                playSoundsTowardsLocationForPlayersInRange(Ssounds.ORGANOID_DAMAGE.get(),Tentacle5.getBodyOffset());
+                hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
+                return false;
             }
         }
         if (segment3 > 0){
             if (checkBodyPart(Tentacle7.hitboxes,multipart) || checkBodyPart(Tentacle8.hitboxes,multipart) || checkBodyPart(Tentacle9.hitboxes,multipart)){
                 segment3 = -20f;
                 this.level().broadcastEntityEvent(this, (byte)6);
-                return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
+                playSoundsTowardsLocationForPlayersInRange(Ssounds.ORGANOID_DAMAGE.get(),Tentacle8.getBodyOffset());
+                hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
+                return false;
             }
         }
         if (segment4 > 0){
             if (checkBodyPart(Tentacle10.hitboxes,multipart) || checkBodyPart(Tentacle11.hitboxes,multipart) || checkBodyPart(Tentacle12.hitboxes,multipart)){
                 segment4 = -20f;
                 this.level().broadcastEntityEvent(this, (byte)7);
-                return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
+                playSoundsTowardsLocationForPlayersInRange(Ssounds.ORGANOID_DAMAGE.get(),Tentacle11.getBodyOffset());
+                hurt(SdamageTypes.organ_damage(this,source.getEntity()),val * 0.1f);
+                return false;
             }
         }
         if (getSegment1HPR() && multipart == matriarchBody.hitboxes[0] && heat){
-            return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
+            playSoundsTowardsLocationForPlayersInRange(Ssounds.HYPER_DAMAGE.get(),matriarchBody.getEntities()[0]);
+            hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
+            return false;
         }
         if (getSegment2HPR() && multipart == matriarchBody.hitboxes[1] && heat){
-            return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
+            playSoundsTowardsLocationForPlayersInRange(Ssounds.HYPER_DAMAGE.get(),matriarchBody.getEntities()[1]);
+            hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
+            return false;
         }
         if (getSegment3HPR() && multipart == matriarchBody.hitboxes[2] && heat){
-            return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
+            playSoundsTowardsLocationForPlayersInRange(Ssounds.HYPER_DAMAGE.get(),matriarchBody.getEntities()[2]);
+            hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
+            return false;
         }
         if (getSegment4HPR() && multipart == matriarchBody.hitboxes[3] && heat){
-            return hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
+            playSoundsTowardsLocationForPlayersInRange(Ssounds.HYPER_DAMAGE.get(),matriarchBody.getEntities()[3]);
+            hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
+            return false;
         }
         return false;
     }
