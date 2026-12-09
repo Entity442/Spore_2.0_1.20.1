@@ -1,8 +1,11 @@
 package com.Harbinger.Spore.Client.Renderers;
 
+import com.Harbinger.Spore.Client.Layers.SporeRenderTypes;
+import com.Harbinger.Spore.Client.Models.InebriaterModel;
 import com.Harbinger.Spore.Client.Models.MatriarchBits.Others.CradleModel;
 import com.Harbinger.Spore.Client.Models.MatriarchBits.Others.CradleTendrilEndModel;
 import com.Harbinger.Spore.Client.Models.MatriarchBits.Others.CradleTendrilModel;
+import com.Harbinger.Spore.Sentities.EvolvedInfected.Inebriator;
 import com.Harbinger.Spore.Sentities.Matriarch.CradleGrabTentacle;
 import com.Harbinger.Spore.Sentities.Matriarch.IkMatriarchBody;
 import com.Harbinger.Spore.Sentities.Matriarch.Others.Cradle;
@@ -15,6 +18,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -25,7 +30,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
-public class CradleRenderer<Type extends Cradle> extends MobRenderer<Type , CradleModel<Type>> {
+public class CradleRenderer<Type extends Cradle> extends OrganoidMobRenderer<Type , CradleModel<Type>> {
     protected final CradleTendrilModel<Type> tendrilModel = new CradleTendrilModel<>();
     protected final CradleTendrilEndModel<Type> tendrilEndModel = new CradleTendrilEndModel<>();
 
@@ -37,6 +42,7 @@ public class CradleRenderer<Type extends Cradle> extends MobRenderer<Type , Crad
             "textures/entity/matriarch/cradle_tendril_end.png");
     public CradleRenderer(EntityRendererProvider.Context context) {
         super(context, new CradleModel<>(), 0.5f);
+        this.addLayer(new CradleGlow<>(this));
     }
     @Override
     public ResourceLocation getTextureLocation(Type entity) {
@@ -103,5 +109,21 @@ public class CradleRenderer<Type extends Cradle> extends MobRenderer<Type , Crad
             stack.popPose();
         }
         stack.popPose();
+    }
+
+    static class CradleGlow<T extends Cradle,M extends CradleModel<T>> extends RenderLayer<T, M> {
+        private static final ResourceLocation TOXIN_TEXTURE = new ResourceLocation(Spore.MODID,
+                "textures/entity/eyes/cradle_glow.png");
+        public CradleGlow(RenderLayerParent<T, M> p_117346_) {
+            super(p_117346_);
+        }
+        @Override
+        public void render(PoseStack matrixStack, MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+            if (!entity.isInvisible()){
+                float alpha = 0.5F + 0.5F * Mth.sin(ageInTicks * 0.1F);
+                VertexConsumer vertexConsumer = buffer.getBuffer(SporeRenderTypes.glowingTranslucent(TOXIN_TEXTURE));
+                getParentModel().renderToBuffer(matrixStack, vertexConsumer, packedLight, 15728640, 1.0F, 1.0F, 1.0F, alpha);
+            }
+        }
     }
 }

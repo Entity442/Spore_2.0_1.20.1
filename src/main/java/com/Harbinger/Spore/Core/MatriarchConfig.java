@@ -38,6 +38,13 @@ public class MatriarchConfig {
         public final ForgeConfigSpec.ConfigValue<Double> ProtoAreChance;
         public final ForgeConfigSpec.ConfigValue<Double> SpecialsAreChance;
         public final ForgeConfigSpec.ConfigValue<Integer> protoGrow;
+        public final ForgeConfigSpec.ConfigValue<Double> sinkerHp;
+        public final ForgeConfigSpec.ConfigValue<Double> sinkerArmor;
+        public final ForgeConfigSpec.ConfigValue<Double> sinkerDamage;
+        public final ForgeConfigSpec.ConfigValue<Integer> sinkerExplosion;
+        public final ForgeConfigSpec.ConfigValue<Double> blobHp;
+        public final ForgeConfigSpec.ConfigValue<Double> blobArmor;
+
         public Server(ForgeConfigSpec.Builder builder) {
             builder.push("The Lists for Mobs and their variants that the Matriarch will use").comment("mob:id|variant|biomass_cost");
             this.basic = builder.defineList("Basic units",
@@ -109,7 +116,16 @@ public class MatriarchConfig {
             this.CalamityAreChance = builder.comment("Default 100%").defineInRange("The Chance for a Calamity to send a signal to the Matriarch", 100, 0, Double.MAX_VALUE);
             this.ProtoAreChance = builder.comment("Default 100%").defineInRange("The Chance for a Proto to send a signal to the Matriarch", 100, 0, Double.MAX_VALUE);
             this.protoGrow = builder.comment("Default 1000").defineInRange("The amount of biomass a proto needs to evolve into a Matriarch", 1000, 0, Integer.MAX_VALUE);
-
+            builder.pop();
+            builder.push("Sinker");
+            this.sinkerHp = builder.comment("Default 15").defineInRange("The Health Value of the Sinker", 15, 1, Double.MAX_VALUE);
+            this.sinkerArmor = builder.comment("Default 5").defineInRange("The Armor Value of the Sinker", 5, 1, Double.MAX_VALUE);
+            this.sinkerDamage = builder.comment("Default 10").defineInRange("The Damage Value of the Sinker", 10, 1, Double.MAX_VALUE);
+            this.sinkerExplosion = builder.comment("Default 5").defineInRange("The Explosion Value of the Sinker", 5, 0, Integer.MAX_VALUE);
+            builder.pop();
+            builder.push("Blob");
+            this.blobHp = builder.comment("Default 10").defineInRange("The Health Value of the Blob", 10, 1, Double.MAX_VALUE);
+            this.blobArmor = builder.comment("Default 1").defineInRange("The Armor Value of the Blob", 1, 1, Double.MAX_VALUE);
             builder.pop();
         }
     }

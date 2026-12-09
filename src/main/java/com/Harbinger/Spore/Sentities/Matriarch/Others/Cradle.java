@@ -2,6 +2,7 @@ package com.Harbinger.Spore.Sentities.Matriarch.Others;
 
 import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
+import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Matriarch.CradleGrabTentacle;
 import net.minecraft.world.entity.EntityType;
@@ -12,11 +13,11 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public class Cradle extends UtilityEntity {
+public class Cradle extends Organoid {
     private final CradleGrabTentacle tentacle;
     public Cradle(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
-        tentacle = new CradleGrabTentacle(this,new Vec3(0,2,0),new Vec3(0,7.5,0));
+        tentacle = new CradleGrabTentacle(this,new Vec3(0,1.5,0),new Vec3(0,7.5,0));
     }
 
     @Override
@@ -37,7 +38,7 @@ public class Cradle extends UtilityEntity {
                 .add(Attributes.MOVEMENT_SPEED, 0)
                 .add(Attributes.ATTACK_DAMAGE, MatriarchConfig.SERVER.matriarch_melee_damage.get() * SConfig.SERVER.global_damage.get())
                 .add(Attributes.ARMOR, MatriarchConfig.SERVER.matriarch_armor.get() * SConfig.SERVER.global_armor.get())
-                .add(Attributes.FOLLOW_RANGE, 256)
+                .add(Attributes.FOLLOW_RANGE, 16)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 10)
                 .add(Attributes.ATTACK_KNOCKBACK, 3);
 

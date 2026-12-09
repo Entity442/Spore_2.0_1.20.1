@@ -348,6 +348,12 @@ public class Sitems {
     public  static final RegistryObject<Item> HIVE_SPAWNEGG = ITEMS.register("hive_spawnegg",
             () -> new SporeSpawnEgg(Sentities.HIVETUMOR,321344,SpawnEggType.ORGANOID));
 
+    public  static final RegistryObject<Item> SINKER_SPAWNEGG = ITEMS.register("sinker_spawnegg",
+            () -> new SporeSpawnEgg(Sentities.SINKER,534534,SpawnEggType.ORGANOID));
+
+    public  static final RegistryObject<Item> CRADLE_SPAWNEGG = ITEMS.register("cradle_spawnegg",
+            () -> new SporeSpawnEgg(Sentities.CRADLE,4564564,SpawnEggType.ORGANOID));
+
     public  static final RegistryObject<Item> WENDIGO_SPAWNEGG = ITEMS.register("wendigo_spawnegg",
             () -> new SporeSpawnEgg(Sentities.WENDIGO,-354345818,SpawnEggType.HYPER));
 

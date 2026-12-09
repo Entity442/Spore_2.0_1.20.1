@@ -376,6 +376,9 @@
   "item.spore.berserker_spawnegg": "Berserker",
   "item.spore.ptero_spawnegg": "Pteravore",
   "item.spore.uber_spawnegg": "Uberdosis",
+  "item.spore.cradle_spawnegg": "Cradle",
+  "item.spore.sinker_spawnegg": "Sinker",
+
 
   "item.spore.matriarch_spawnegg": "Matriarch",
 
@@ -474,6 +477,11 @@
   "entity.spore.berserker": "Berserker",
   "entity.spore.ptero": "Pteravore",
   "entity.spore.uber": "Uberdosis",
+  "entity.spore.sinker": "Sinker",
+  "entity.spore.cradle": "Cradle",
+  "entity.spore.fungoid_blob": "Blob",
+
+
 
   "entity.spore.matriarch": "Matriarch",
 

@@ -11,6 +11,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 public class SinkerModel<T extends Sinker> extends EntityModel<T> implements TentacledModel {
 	private final ModelPart body;
@@ -226,7 +227,34 @@ public class SinkerModel<T extends Sinker> extends EntityModel<T> implements Ten
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
+		float val1 = Mth.sin(ageInTicks/6)/7;
+		float val2 = Mth.cos(ageInTicks/7)/5;
+        animateTumor(tumors,val2);
+		animateTumor(tumors2,val1);
+		animateTentacleX(bulbBase,Mth.sin(ageInTicks/7)/10);
+		animateTentacleZ(bulbBase,Mth.cos(ageInTicks/6)/11);
+		animateTentacleY(bulbBase,Mth.sin(ageInTicks/8)/12);
+		float arms = 0.03f * entity.getSinkData();
+		animateTentacleZ(arm1,arms);
+		animateTentacleZ(arm1Seg1,arms);
+		animateTentacleZ(arm1Seg2,arms);
+		animateTentacleZ(arm2,arms);
+		animateTentacleZ(arm2Seg1,arms);
+		animateTentacleZ(arm2Seg2,arms);
+		animateTentacleZ(arm3,arms);
+		animateTentacleZ(arm3Seg1,arms);
+		animateTentacleZ(arm3Seg2,arms);
+		animateTentacleZ(arm4,arms);
+		animateTentacleZ(arm4Seg1,arms);
+		animateTentacleZ(arm4Seg2,arms);
+		animateTentacleZ(arm5,arms);
+		animateTentacleZ(arm5Seg1,arms);
+		animateTentacleZ(arm5Seg2,arms);
+		animateTentacleZ(arm6,arms);
+		animateTentacleZ(arm6Seg1,arms);
+		animateTentacleZ(arm6Seg2,arms);
+		animateTentacleZ(arm1Seg1,arms);
+		animateTentacleZ(arm1Seg2,arms);
 	}
 
 	@Override

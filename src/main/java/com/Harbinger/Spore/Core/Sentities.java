@@ -10,6 +10,7 @@ import com.Harbinger.Spore.Sentities.Experiments.Lacerator;
 import com.Harbinger.Spore.Sentities.Experiments.Plagued;
 import com.Harbinger.Spore.Sentities.Experiments.Saugling;
 import com.Harbinger.Spore.Sentities.FallenMultipart.*;
+import com.Harbinger.Spore.Sentities.Fungoid.FungoidBlob;
 import com.Harbinger.Spore.Sentities.Hyper.Grober;
 import com.Harbinger.Spore.Sentities.Hyper.*;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
@@ -492,8 +493,12 @@ public class Sentities {
                     .build(new ResourceLocation(Spore.MODID, "sinker").toString()));
 
     public static final RegistryObject<EntityType<Cradle>> CRADLE = SPORE_ENTITIES.register("cradle",
-            () -> EntityType.Builder.of(Cradle::new, MobCategory.MISC).sized(1.2f, 3f)
+            () -> EntityType.Builder.of(Cradle::new, MobCategory.MISC).sized(1.2f, 4f)
                     .build(new ResourceLocation(Spore.MODID, "cradle").toString()));
+
+    public static final RegistryObject<EntityType<FungoidBlob>> FUNGOID_BLOB = SPORE_ENTITIES.register("fungoid_blob",
+            () -> EntityType.Builder.of(FungoidBlob::new, MobCategory.MISC).sized(0.9f, 0.9f)
+                    .build(new ResourceLocation(Spore.MODID, "fungoid_blob").toString()));
 
     public static final RegistryObject<EntityType<Sieger>> SIEGER = SPORE_ENTITIES.register("sieger",
             () -> EntityType.Builder.of(Sieger::new, INFECTED).sized(2.5f, 3f)

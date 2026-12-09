@@ -360,6 +360,7 @@ public class ClientModEvents {
         event.registerEntityRenderer(Sentities.PTERO.get(), PteroRenderer::new);
         event.registerEntityRenderer(Sentities.UBER.get(), UberRenderer::new);
         event.registerEntityRenderer(Sentities.CRADLE.get(), CradleRenderer::new);
+        event.registerEntityRenderer(Sentities.FUNGOID_BLOB.get(), FormingFungoidBlobRender::new);
 
         event.registerEntityRenderer(Sentities.MATRIARCH.get(), MatriarchRenderer::new);
 
