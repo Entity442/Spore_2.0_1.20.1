@@ -117,16 +117,21 @@ public class FormingFungoidModel<T extends FungoidBlob> extends EntityModel<T> i
 	}
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		float moveValue = Mth.cos(limbSwing * 0.5F) * 0.75F * limbSwingAmount;
+		float moveValue = Mth.cos(limbSwing * 0.5F) * 0.5F * limbSwingAmount;
 		if (!(limbSwingAmount > -0.15F && limbSwingAmount < 0.15F)){
 			animateMove(moveValue);
-			if (entity.unWound()){
-				animateTentacleY(tailSeg1,moveValue);
-				animateTentacleY(tailSeg2,moveValue);
-				animateTentacleY(tailSeg3,moveValue);
-			}
 		}else {
 			animateIdle(Mth.sin(ageInTicks/10)/16);
+		}
+		if (entity.unWound()){
+			animateTentacleY(tailSeg1,moveValue);
+			animateTentacleY(tailSeg2,moveValue);
+			animateTentacleY(tailSeg3,moveValue);
+		}else {
+			float val = 0.1f * entity.getWound();
+			animateTentacleY(tailSeg1,val);
+			animateTentacleY(tailSeg2,val);
+			animateTentacleY(tailSeg3,val);
 		}
 	}
 

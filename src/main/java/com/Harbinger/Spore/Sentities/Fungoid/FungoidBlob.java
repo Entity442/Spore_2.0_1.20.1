@@ -43,6 +43,7 @@ public class FungoidBlob extends UtilityEntity {
         }
     }
     public boolean unWound(){return entityData.get(UNWIND) <= 0;}
+    public int getWound(){return entityData.get(UNWIND);}
     @Override
     public void tick() {
         super.tick();
