@@ -27,7 +27,7 @@ public class FungoidBlob extends UtilityEntity {
     public static final EntityDataAccessor<Integer> UNWIND = SynchedEntityData.defineId(FungoidBlob.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> TYPE = SynchedEntityData.defineId(FungoidBlob.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> GROWTH = SynchedEntityData.defineId(FungoidBlob.class, EntityDataSerializers.INT);
-    public static final float MAX_GROWTH = 600;
+    public static final int MAX_GROWTH = 600;
     public FungoidBlob(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.moveControl = new WaterXlandMovement(this);
@@ -40,7 +40,9 @@ public class FungoidBlob extends UtilityEntity {
         entityData.define(TYPE,0);
         entityData.define(GROWTH,0);
     }
-
+    protected int calculateFallDamage(float p_149389_, float p_149390_) {
+        return super.calculateFallDamage(p_149389_, p_149390_) - 15;
+    }
     public void tickUnwind(){
         int i = entityData.get(UNWIND);
         if (i > 0){

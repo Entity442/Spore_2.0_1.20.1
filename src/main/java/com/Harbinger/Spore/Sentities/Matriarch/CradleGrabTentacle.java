@@ -1,7 +1,9 @@
 package com.Harbinger.Spore.Sentities.Matriarch;
 
 import com.Harbinger.Spore.Sentities.Matriarch.Others.Cradle;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
@@ -51,7 +53,32 @@ public class CradleGrabTentacle {
     public Vec3 getTipBasePos() { return getTipWorldPos(); }
     public Vec3 getBodyOffset() { return getBaseWorldPos(); }
 
-
+    public Vec3 moveTowardsLocation(){
+        if (entities.isEmpty()){
+            return null;
+        }
+        boolean nonClient = !matriarch.level().isClientSide;
+        Entity entity = matriarch.getSyncTarget();
+        if (matriarch.isVehicle()){
+            if (entity != null && nonClient && entity.distanceToSqr(getBaseWorldPos()) < 4){
+                matriarch.playSound(SoundEvents.GENERIC_EAT);
+                matriarch.addBiomass(10);
+                entity.discard();
+            }
+            return getBaseWorldPos();
+        }
+        if (entity != null){
+            Vec3 tip = entities.get(0);
+            Vec3 position = entity.position().subtract(tip);
+            position.normalize();
+            position.multiply(2,2,2);
+            if (tip.distanceTo(entity.position()) < 4 && nonClient){
+                entity.startRiding(matriarch,true);
+            }
+            return tip.add(position);
+        }
+        return null;
+    }
 
 
     private Vec3 moveTipSmoothly(Vec3 current, Vec3 target) {
@@ -69,7 +96,7 @@ public class CradleGrabTentacle {
         smoothedBasePos = smoothedBasePos.lerp(rawBase, BASE_LERP);
 
         double distance = smoothedBasePos.distanceTo(smoothedTipPos);
-        int desiredSegments = Math.max(3, (int) Math.ceil(distance / SEGMENT_LENGTH * 1.25));
+        int desiredSegments = Math.max(3, (int) Math.ceil(distance / SEGMENT_LENGTH * 2));
 
         if (entities.isEmpty()) {
             for (int i = 0; i < desiredSegments; i++) {
@@ -157,7 +184,8 @@ public class CradleGrabTentacle {
 
     public void applyIK() {
         Vec3 basePos = getBaseWorldPos();
-        Vec3 rawTip  = getTipBasePos();
+        Vec3 posTip = moveTowardsLocation();
+        Vec3 rawTip  = posTip == null ? getTipBasePos() : posTip;
         if (smoothedTipPos == null) smoothedTipPos = rawTip;
         else smoothedTipPos = moveTipSmoothly(smoothedTipPos, rawTip);
 

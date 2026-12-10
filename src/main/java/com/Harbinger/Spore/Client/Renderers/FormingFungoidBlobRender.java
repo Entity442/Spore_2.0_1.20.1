@@ -50,14 +50,15 @@ public class FormingFungoidBlobRender extends MobRenderer<FungoidBlob, EntityMod
         float f1 = Mth.rotLerp(ticks, fungoidBlob.yHeadRotO, fungoidBlob.yHeadRot);
         float f6 = Mth.lerp(ticks, fungoidBlob.xRotO, fungoidBlob.getXRot());
         float f2 = f1 - f;
+        float g = Math.max(1,fungoidBlob.getGrowth());
+        float t = Mth.clamp(g / (float) FungoidBlob.MAX_GROWTH, 0f, 1f);
         stack.pushPose();
-        float size = 1 - (1 * (Math.max(1,fungoidBlob.getGrowth())/FungoidBlob.MAX_GROWTH));
+        float size = 1f - t;
         stack.scale(size,size,size);
         super.render(fungoidBlob, yaw, ticks, stack, bufferSource, light);
         stack.popPose();
         stack.pushPose();
-        float size2 = 1 - ((float) 1 / Math.max(1,fungoidBlob.getGrowth()));
-        stack.scale(size2,size2,size2);
+        stack.scale(t, t, t);
         FungoidRenderMap.BodyBit bodyBit = FungoidRenderMap.RENDERING_PARTS.get(fungoidBlob.getFungoidType());
         bodyBit.render(fungoidBlob,stack,bufferSource,light,(fungoidBlob.tickCount + ticks),f5,f8,f6,f2);
         stack.popPose();
