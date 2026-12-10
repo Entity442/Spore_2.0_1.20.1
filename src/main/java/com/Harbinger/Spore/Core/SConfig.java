@@ -705,7 +705,7 @@ public class SConfig {
             this.max_scent_cap = builder.define("Maximum number of scents",30);
             this.dissableDespawnSystem = builder.define("Dissable despawn system?",false);
             this.despawn_blacklist = builder.defineList("Mobs that will not be despawned by the system",
-                    Lists.newArrayList("spore:proto","spore:reconstructor","spore:gastgaber","spore:vanguard","spore:reaper","spore:specter","spore:inf_construct","spore:scamper") , o -> o instanceof String);
+                    Lists.newArrayList("spore:proto","spore:cradle","spore:reconstructor","spore:gastgaber","spore:vanguard","spore:reaper","spore:specter","spore:inf_construct","spore:scamper") , o -> o instanceof String);
             builder.pop();
             builder.push("Compatibilities");
             this.faw_target = builder.comment("Default true").define("Should there be a compatibility with FAW?",true);
@@ -1374,8 +1374,8 @@ public class SConfig {
             builder.pop();
 
             builder.push("Uberdosis");
-            this.uber_hp = builder.comment("Default 80").defineInRange("Sets Uberdosis Max health", 30, 1, Double.MAX_VALUE);
-            this.uber_damage = builder.comment("Default 10").defineInRange("Sets Uberdosis Damage", 7, 1, Double.MAX_VALUE);
+            this.uber_hp = builder.comment("Default 80").defineInRange("Sets Uberdosis Max health", 80, 1, Double.MAX_VALUE);
+            this.uber_damage = builder.comment("Default 10").defineInRange("Sets Uberdosis Damage", 10, 1, Double.MAX_VALUE);
             this.uber_armor = builder.comment("Default 3").defineInRange("Sets Uberdosis Armor", 3, 1, Double.MAX_VALUE);
             this.uber_effects = builder.defineList("Buffs the Uberdosis might give to its patient",
                     Lists.newArrayList("minecraft:regeneration|300|1","minecraft:resistance|400|1","minecraft:speed|200|1") , o -> o instanceof String);

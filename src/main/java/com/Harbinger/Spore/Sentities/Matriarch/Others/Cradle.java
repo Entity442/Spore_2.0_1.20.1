@@ -82,6 +82,11 @@ public class Cradle extends Organoid {
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>
                 (this, Infected.class,  true){
             @Override
+            public boolean canUse() {
+                return getBiomass() < 100 && super.canUse();
+            }
+
+            @Override
             protected AABB getTargetSearchArea(double value) {
                 return this.mob.getBoundingBox().inflate(value, value, value);
             }
@@ -101,9 +106,12 @@ public class Cradle extends Organoid {
         if (!level().isClientSide){
             Vec3 vec3 = tentacle.getEntities().get(0);
             entityData.set(ARM,new Vector3f(vec3.toVector3f()));
-            if (tickCount % 200 == 0 && getBiomass() > 10){
-                summonBlob();
-                removeBiomass(10);
+            if (tickCount % 200 == 0){
+                int biomass = MatriarchConfig.SERVER.cradleBiomassCost.get();
+                if (getBiomass() > biomass){
+                    summonBlob();
+                    removeBiomass(biomass);
+                }
             }
         }
     }
@@ -123,7 +131,7 @@ public class Cradle extends Organoid {
                 .add(Attributes.MAX_HEALTH, MatriarchConfig.SERVER.cradle_hp.get() * SConfig.SERVER.global_health.get())
                 .add(Attributes.MOVEMENT_SPEED, 0)
                 .add(Attributes.ARMOR, MatriarchConfig.SERVER.cradle_armor.get() * SConfig.SERVER.global_armor.get())
-                .add(Attributes.FOLLOW_RANGE, 32)
+                .add(Attributes.FOLLOW_RANGE, 16)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 10)
                 .add(Attributes.ATTACK_KNOCKBACK, 3);
 

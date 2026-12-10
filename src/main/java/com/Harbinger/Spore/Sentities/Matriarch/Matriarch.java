@@ -75,6 +75,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public static final EntityDataAccessor<Float> HEAT = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Integer> SCREAM = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> SPAWN_TICKS = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> DOME_DELAY = SynchedEntityData.defineId(Matriarch.class, EntityDataSerializers.INT);
     protected final IkMatriarchBody matriarchBody;
     private final IkMatriarchCoolingTendrils Tentacle1;
     private final IkMatriarchCoolingTendrils Tentacle2;
@@ -244,6 +245,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         this.entityData.define(HEAT, 0f);
         this.entityData.define(SCREAM, 0);
         this.entityData.define(SPAWN_TICKS, 0);
+        this.entityData.define(DOME_DELAY, 0);
     }
     public int getSpawnTick(){
         return entityData.get(SPAWN_TICKS);
@@ -754,6 +756,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
     }
     public void summonWombs(ServerLevel serverLevel){
+        List<Womb> wombs = level().getEntitiesOfClass(Womb.class,getBoundingBox().inflate(128));
+        if (wombs.size() > 24){
+            return;
+        }
         MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
         Collection<AreaOfInterest> areas = MatriarchDataStorage.getAreas();
         if (areas.isEmpty()){
@@ -761,9 +767,12 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
         AreaOfInterest area = null;
         for (AreaOfInterest areaOfInterest : areas){
-            if (areaOfInterest.getPositionsOfInterest().size() > 8){
+            if (area == null && areaOfInterest.getPositionsOfInterest().size() > 8){
                 area = areaOfInterest;
-                break;
+            }else {
+                if (area != null && area.getPositionsOfInterest().size() < areaOfInterest.getPositionsOfInterest().size()){
+                    area = areaOfInterest;
+                }
             }
         }
         if (area == null){
@@ -804,9 +813,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                             + (j - radius) * (j - radius)
                             + (k - radius) * (k - radius));
                     if (Math.abs(i) != 2 || Math.abs(j) != 2 || Math.abs(k) != 2) {
-                        if (distance > radius) continue;
-                        BlockPos blockpos = pos.offset(i - radius, j - radius, k - radius);
-                        level().setBlock(blockpos,Sblocks.MEMBRANE_BLOCK.get().defaultBlockState(),3);
+                        if (distance > radius - 1.5 && distance<radius+ 1.5){
+                            BlockPos blockpos = pos.offset(i - radius, j - radius, k - radius);
+                            level().setBlock(blockpos,Sblocks.MEMBRANE_BLOCK.get().defaultBlockState(),3);
+                        }
                     }
                 }
             }
@@ -862,6 +872,8 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
         super.setHealth(val);
     }
+    public int getDomeDelay(){return entityData.get(DOME_DELAY);}
+    public void setDomeDelay(int val){entityData.set(DOME_DELAY,val);}
 
     @Override
     public void tick() {
@@ -916,8 +928,14 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         if (!level().isClientSide){
             if (tickCount % 40 == 0){
                 allocateTargetsForTentacles();
+                if (getTarget() instanceof Player){
+                    setDomeDelay(30);
+                }
             }
-            if (tickCount % 100 == 0 && MatriarchConfig.SERVER.matriarch_casing.get()){
+            if (tickCount % 20 == 0 && getDomeDelay() > 0){
+                setDomeDelay(getDomeDelay()-1);
+            }
+            if (tickCount % 100 == 0 && MatriarchConfig.SERVER.matriarch_casing.get() && getDomeDelay() <= 0){
                 BlockPos pos = entityData.get(DOME_SPOT);
                 if (pos.distSqr(getOnPos()) > 225){
                     BlockPos position = getOnPos().above();
@@ -987,6 +1005,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             return;
         }
         for(LivingEntity living : targets){
+            if (noInfected(living)){
+                continue;
+            }
             if (Utilities.TARGET_SELECTOR.Test(living)){
                 spawnAndLearnStuff(living);
             } else if (living instanceof ServerPlayer serverPlayer && !serverPlayer.getAbilities().instabuild) {
@@ -1128,16 +1149,13 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         setRotation(getRotation() + step);
     }
     public boolean noInfected(LivingEntity living){
-        AABB aabb1 = living.getBoundingBox().inflate(8,6,8);
+        AABB aabb1 = living.getBoundingBox().inflate(12,12,12);
         List<Entity> entities = level().getEntities(living,aabb1,entity -> {return entity.getType().is(MatriarchEventsReader.INFECTED);});
-        return entities.size() > 3;
+        return !entities.isEmpty();
     }
     protected void spawnAndLearnStuff(LivingEntity living){
         String entityId = living.getEncodeId();
         if (entityId == null || entityId.isEmpty()) {
-            return;
-        }
-        if (noInfected(living)){
             return;
         }
         if (!(level() instanceof ServerLevel serverLevel)){
@@ -1203,9 +1221,6 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
     }
     protected void spawnAndLearnStuff(ServerPlayer living){
-        if (noInfected(living)){
-            return;
-        }
         BlockPos basePos = living.blockPosition();
         if (basePos.equals(BlockPos.ZERO)) {
             return;

@@ -1,5 +1,8 @@
 package com.Harbinger.Spore.Sentities.Matriarch;
 
+import com.Harbinger.Spore.Core.MatriarchConfig;
+import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
+import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
 import com.Harbinger.Spore.Sentities.Matriarch.Others.Cradle;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -53,6 +56,15 @@ public class CradleGrabTentacle {
     public Vec3 getTipBasePos() { return getTipWorldPos(); }
     public Vec3 getBodyOffset() { return getBaseWorldPos(); }
 
+    public int getBiomass(Entity entity){
+        if (entity instanceof Hyper){
+            return MatriarchConfig.SERVER.cradleHyperBiomass.get();
+        }
+        if (entity instanceof EvolvedInfected){
+            return MatriarchConfig.SERVER.cradleEvoBiomass.get();
+        }
+        return MatriarchConfig.SERVER.cradleDefBiomass.get();
+    }
     public Vec3 moveTowardsLocation(){
         if (entities.isEmpty()){
             return null;
@@ -62,7 +74,7 @@ public class CradleGrabTentacle {
         if (matriarch.isVehicle()){
             if (entity != null && nonClient && entity.distanceToSqr(getBaseWorldPos()) < 4){
                 matriarch.playSound(SoundEvents.GENERIC_EAT);
-                matriarch.addBiomass(10);
+                matriarch.addBiomass(getBiomass(entity));
                 entity.discard();
             }
             return getBaseWorldPos();
@@ -72,7 +84,7 @@ public class CradleGrabTentacle {
             Vec3 position = entity.position().subtract(tip);
             position.normalize();
             position.multiply(2,2,2);
-            if (tip.distanceTo(entity.position()) < 4 && nonClient){
+            if (tip.distanceTo(entity.position()) < 2 && nonClient){
                 entity.startRiding(matriarch,true);
             }
             return tip.add(position);

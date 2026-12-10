@@ -46,6 +46,10 @@ public class MatriarchConfig {
         public final ForgeConfigSpec.ConfigValue<Double> blobArmor;
         public final ForgeConfigSpec.ConfigValue<Double> cradle_armor;
         public final ForgeConfigSpec.ConfigValue<Double> cradle_hp;
+        public final ForgeConfigSpec.ConfigValue<Integer> cradleDefBiomass;
+        public final ForgeConfigSpec.ConfigValue<Integer> cradleEvoBiomass;
+        public final ForgeConfigSpec.ConfigValue<Integer> cradleHyperBiomass;
+        public final ForgeConfigSpec.ConfigValue<Integer> cradleBiomassCost;
         public Server(ForgeConfigSpec.Builder builder) {
             builder.push("The Lists for Mobs and their variants that the Matriarch will use").comment("mob:id|variant|biomass_cost");
             this.basic = builder.defineList("Basic units",
@@ -131,6 +135,10 @@ public class MatriarchConfig {
             builder.push("Cradle");
             this.cradle_hp = builder.comment("Default 80").defineInRange("The Health Value of the Cradle", 80, 1, Double.MAX_VALUE);
             this.cradle_armor = builder.comment("Default 5").defineInRange("The Armor Value of the Cradle", 5, 1, Double.MAX_VALUE);
+            this.cradleDefBiomass = builder.comment("Default 5").defineInRange("The Default Amount of Biomass Harvested from Infected", 5, 0, Integer.MAX_VALUE);
+            this.cradleEvoBiomass = builder.comment("Default 10").defineInRange("The Default Amount of Biomass Harvested from Evolved Infected", 10, 0, Integer.MAX_VALUE);
+            this.cradleHyperBiomass = builder.comment("Default 20").defineInRange("The Default Amount of Biomass Harvested from Hyper Infected", 20, 0, Integer.MAX_VALUE);
+            this.cradleBiomassCost = builder.comment("Default 20").defineInRange("The Default Amount of Biomass a Placenta need to Form", 20, 0, Integer.MAX_VALUE);
             builder.pop();
         }
     }
