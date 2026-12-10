@@ -44,7 +44,8 @@ public class MatriarchConfig {
         public final ForgeConfigSpec.ConfigValue<Integer> sinkerExplosion;
         public final ForgeConfigSpec.ConfigValue<Double> blobHp;
         public final ForgeConfigSpec.ConfigValue<Double> blobArmor;
-
+        public final ForgeConfigSpec.ConfigValue<Double> cradle_armor;
+        public final ForgeConfigSpec.ConfigValue<Double> cradle_hp;
         public Server(ForgeConfigSpec.Builder builder) {
             builder.push("The Lists for Mobs and their variants that the Matriarch will use").comment("mob:id|variant|biomass_cost");
             this.basic = builder.defineList("Basic units",
@@ -123,9 +124,13 @@ public class MatriarchConfig {
             this.sinkerDamage = builder.comment("Default 10").defineInRange("The Damage Value of the Sinker", 10, 1, Double.MAX_VALUE);
             this.sinkerExplosion = builder.comment("Default 5").defineInRange("The Explosion Value of the Sinker", 5, 0, Integer.MAX_VALUE);
             builder.pop();
-            builder.push("Blob");
-            this.blobHp = builder.comment("Default 10").defineInRange("The Health Value of the Blob", 10, 1, Double.MAX_VALUE);
-            this.blobArmor = builder.comment("Default 1").defineInRange("The Armor Value of the Blob", 1, 1, Double.MAX_VALUE);
+            builder.push("Placenta");
+            this.blobHp = builder.comment("Default 10").defineInRange("The Health Value of the Placenta", 10, 1, Double.MAX_VALUE);
+            this.blobArmor = builder.comment("Default 1").defineInRange("The Armor Value of the Placenta", 1, 1, Double.MAX_VALUE);
+            builder.pop();
+            builder.push("Cradle");
+            this.cradle_hp = builder.comment("Default 80").defineInRange("The Health Value of the Cradle", 80, 1, Double.MAX_VALUE);
+            this.cradle_armor = builder.comment("Default 5").defineInRange("The Armor Value of the Cradle", 5, 1, Double.MAX_VALUE);
             builder.pop();
         }
     }

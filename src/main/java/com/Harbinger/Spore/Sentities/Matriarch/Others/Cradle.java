@@ -108,9 +108,11 @@ public class Cradle extends Organoid {
         }
     }
     public void summonBlob(){
+        double randomX = (random.nextFloat() - random.nextFloat()) * 0.5f;
+        double randomZ = (random.nextFloat() - random.nextFloat()) * 0.5f;
         FungoidBlob blob = new FungoidBlob(Sentities.FUNGOID_BLOB.get(),level());
         blob.moveTo(this.position().add(0,3.5,0));
-        blob.setDeltaMovement(new Vec3(0,0.01,0));
+        blob.setDeltaMovement(new Vec3(randomX,0.1,randomZ));
         blob.setFungoidType(0);
         level().addFreshEntity(blob);
     }
@@ -118,10 +120,9 @@ public class Cradle extends Organoid {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, MatriarchConfig.SERVER.matriarch_hp.get() * SConfig.SERVER.global_health.get())
+                .add(Attributes.MAX_HEALTH, MatriarchConfig.SERVER.cradle_hp.get() * SConfig.SERVER.global_health.get())
                 .add(Attributes.MOVEMENT_SPEED, 0)
-                .add(Attributes.ATTACK_DAMAGE, MatriarchConfig.SERVER.matriarch_melee_damage.get() * SConfig.SERVER.global_damage.get())
-                .add(Attributes.ARMOR, MatriarchConfig.SERVER.matriarch_armor.get() * SConfig.SERVER.global_armor.get())
+                .add(Attributes.ARMOR, MatriarchConfig.SERVER.cradle_armor.get() * SConfig.SERVER.global_armor.get())
                 .add(Attributes.FOLLOW_RANGE, 32)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 10)
                 .add(Attributes.ATTACK_KNOCKBACK, 3);
