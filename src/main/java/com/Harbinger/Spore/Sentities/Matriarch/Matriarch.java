@@ -799,8 +799,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
         BlockPos position = getRandomPositionAround(getOnPos().above());
         generateProtectiveWomb(position);
-        for (BlockPos pos : area.getPositionsOfInterest()){
-            summonWomb(values,pos,position.above());
+        int size = area.getPositionsOfInterest().size();
+        int randomized = random.nextInt(size/2 ,size+1);
+        for (int i = 0;i<randomized;i++){
+            summonWomb(values,area.getPositionsOfInterest().get(random.nextInt(size)),position.above());
         }
         dataStorage.removeArea(area);
     }

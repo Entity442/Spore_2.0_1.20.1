@@ -108,7 +108,7 @@ public class CradleGrabTentacle {
         smoothedBasePos = smoothedBasePos.lerp(rawBase, BASE_LERP);
 
         double distance = smoothedBasePos.distanceTo(smoothedTipPos);
-        int desiredSegments = Math.max(3, (int) Math.ceil(distance / SEGMENT_LENGTH * 2));
+        int desiredSegments = Math.max(3, (int) Math.ceil(distance / SEGMENT_LENGTH * 1.5));
 
         if (entities.isEmpty()) {
             for (int i = 0; i < desiredSegments; i++) {
