@@ -62,9 +62,9 @@ public class ProtectorEnderPearl extends AbstractArrow implements ItemSupplier {
     public void summonProtector(BlockPos pos, ServerLevel serverLevel){
         Protector protector = new Protector(Sentities.PROTECTOR.get(),level());
         protector.setVariant(entityData.get(VARIANT));
+        protector.setHealth(protector.getMaxHealth() * 0.5f);
         protector.moveTo(pos.getX(),pos.getY(),pos.getZ());
-        protector.addEffect(new MobEffectInstance(MobEffects.REGENERATION,400,1,false,false));
-        protector.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,200,0,false,false));
+        protector.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,200,0,false,false));
         protector.finalizeSpawn(serverLevel,serverLevel.getCurrentDifficultyAt(pos), MobSpawnType.MOB_SUMMONED,null,null);
         level().addFreshEntity(protector);
         playSound(SoundEvents.ENDERMAN_TELEPORT);

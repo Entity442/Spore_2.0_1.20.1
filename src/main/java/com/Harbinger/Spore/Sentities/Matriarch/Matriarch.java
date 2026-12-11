@@ -802,7 +802,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         int size = area.getPositionsOfInterest().size();
         int randomized = random.nextInt(size/2 ,size+1);
         for (int i = 0;i<randomized;i++){
-            summonWomb(values,area.getPositionsOfInterest().get(random.nextInt(size)),position.above());
+            summonWomb(values,area.getPositionsOfInterest().get(random.nextInt(size)),position.above(),size);
         }
         dataStorage.removeArea(area);
     }
@@ -843,10 +843,18 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
 
         return new BlockPos(x, center.getY(), z);
     }
-    public void summonWomb(List<String> attributes,BlockPos pos,BlockPos spawn){
+    public void summonWomb(List<String> attributes,BlockPos pos,BlockPos spawn,int size){
         Womb womb = new Womb(Sentities.RECONSTRUCTOR.get(),level());
-        for(String string : attributes){
-            womb.addMutation(string);
+        if (!attributes.isEmpty()){
+            int random = randomSource.nextInt(size);
+            String value = null;
+            for (int i = 0;i < random;i++){
+                String string = attributes.get(randomSource.nextInt(attributes.size()));
+                if (value == null || !value.equals(string)){
+                    womb.addMutation(string);
+                    value = string;
+                }
+            }
         }
         womb.tickEmerging();
         womb.setState(terrain(pos).getValue());
