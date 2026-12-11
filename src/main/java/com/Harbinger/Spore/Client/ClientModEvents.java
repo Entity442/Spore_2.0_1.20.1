@@ -363,6 +363,8 @@ public class ClientModEvents {
         event.registerEntityRenderer(Sentities.FUNGOID_BLOB.get(), FormingFungoidBlobRender::new);
 
         event.registerEntityRenderer(Sentities.MATRIARCH.get(), MatriarchRenderer::new);
+        event.registerEntityRenderer(Sentities.WORKER.get(), WorkerMobRenderer::new);
+
 
         event.registerBlockEntityRenderer(SblockEntities.OVERGROWN_SPAWNER.get(), new OvergrownSpawnerRenderer());
         event.registerBlockEntityRenderer(SblockEntities.BRAIN_REMNANTS.get(), new BrainRemnantsRenderer());

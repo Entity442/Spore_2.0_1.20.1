@@ -10,6 +10,7 @@ import com.Harbinger.Spore.Sentities.Experiments.Plagued;
 import com.Harbinger.Spore.Sentities.Experiments.Saugling;
 import com.Harbinger.Spore.Sentities.FallenMultipart.*;
 import com.Harbinger.Spore.Sentities.Fungoid.FungoidBlob;
+import com.Harbinger.Spore.Sentities.Fungoid.Worker;
 import com.Harbinger.Spore.Sentities.Hyper.Grober;
 import com.Harbinger.Spore.Sentities.Hyper.*;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
@@ -124,6 +125,7 @@ public class Attributes {
         event.put(Sentities.UBER.get(), Uber.createAttributes().build());
         event.put(Sentities.PTERO.get(), Ptero.createAttributes().build());
         event.put(Sentities.FUNGOID_BLOB.get(), FungoidBlob.createAttributes().build());
+        event.put(Sentities.WORKER.get(), Worker.createAttributes().build());
     }
 }
 

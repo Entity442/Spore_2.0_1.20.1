@@ -11,6 +11,7 @@ import com.Harbinger.Spore.Sentities.Experiments.Plagued;
 import com.Harbinger.Spore.Sentities.Experiments.Saugling;
 import com.Harbinger.Spore.Sentities.FallenMultipart.*;
 import com.Harbinger.Spore.Sentities.Fungoid.FungoidBlob;
+import com.Harbinger.Spore.Sentities.Fungoid.Worker;
 import com.Harbinger.Spore.Sentities.Hyper.Grober;
 import com.Harbinger.Spore.Sentities.Hyper.*;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
@@ -290,6 +291,10 @@ public class Sentities {
     public static final RegistryObject<EntityType<Tentacle>> TENTACLE = SPORE_ENTITIES.register("tentacle",
             () -> EntityType.Builder.of(Tentacle::new, ORGANOID).sized(1f, 1f)
                     .build(new ResourceLocation(Spore.MODID, "tentacle").toString()));
+
+    public static final RegistryObject<EntityType<Worker>> WORKER = SPORE_ENTITIES.register("worker",
+            () -> EntityType.Builder.of(Worker::new, INFECTED).sized(0.9f, 0.9f)
+                    .build(new ResourceLocation(Spore.MODID, "worker").toString()));
 
     public static final RegistryObject<EntityType<Illusion>> ILLUSION = SPORE_ENTITIES.register("illusion",
             () -> EntityType.Builder.of(Illusion::new, MobCategory.MISC).sized(1f, 2f)
