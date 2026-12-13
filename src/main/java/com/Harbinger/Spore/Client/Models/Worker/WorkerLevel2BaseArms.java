@@ -9,9 +9,12 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
+
+import java.util.List;
 
 
-public class WorkerLevel2BaseArms<T extends Worker> extends EntityModel<T> implements TentacledModel{
+public class WorkerLevel2BaseArms<T extends Worker> extends EntityModel<T> implements TentacledModel ,ArmPositioning{
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	private final ModelPart lvl2_worker_base_arms;
 	private final ModelPart right_lower_arm_1;
@@ -53,11 +56,30 @@ public class WorkerLevel2BaseArms<T extends Worker> extends EntityModel<T> imple
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
+		int attackAnimationTick = entity.getAttackAnimTicks();
+		if (attackAnimationTick > 0) {
+			float swing = -1F + 0.75F * Mth.triangleWave((float)attackAnimationTick, 10.0F);
+			this.animateTentacleX(right_lower_arm_1,swing);
+			this.animateTentacleX(left_lower_arm_2,swing);
+		}else {
+			float val = Mth.sin(ageInTicks/7)/7;
+			this.animateTentacleX(right_lower_arm_1,val);
+			this.animateTentacleX(left_lower_arm_2,val);
+		}
 	}
 
 	@Override
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
 		lvl2_worker_base_arms.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+	}
+
+	@Override
+	public List<ModelPart> getRightArm() {
+		return List.of(lvl2_worker_base_arms,right_lower_arm_1,right_lower_arm_2);
+	}
+
+	@Override
+	public List<ModelPart> getLeftArm() {
+		return List.of(left_lower_arm_2);
 	}
 }

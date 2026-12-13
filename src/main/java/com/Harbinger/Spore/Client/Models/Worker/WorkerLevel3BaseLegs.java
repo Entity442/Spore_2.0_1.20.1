@@ -8,6 +8,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 
 public class WorkerLevel3BaseLegs<T extends Worker> extends EntityModel<T> implements TentacledModel{
@@ -348,10 +349,62 @@ public class WorkerLevel3BaseLegs<T extends Worker> extends EntityModel<T> imple
 
 		return LayerDefinition.create(meshdefinition, 256, 256);
 	}
-
+	public void moveY(ModelPart part, float val){
+		if (val < -0.2){
+			return;
+		}
+		part.y = part.getInitialPose().y+val;
+	}
+	public void moveZ(ModelPart part,float val){
+		part.z = part.getInitialPose().z+val;
+	}
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+		float moveVal = Mth.cos(limbSwing * 0.4F)  * 0.4f * limbSwingAmount;
 
+		float val = moveVal* 4f;
+		float val1 = moveVal* 10f;
+		moveY(right_front_leg_joint,val);
+		moveY(right_back_leg_joint,val);
+		moveY(left_middle_leg_joint,val);
+		moveZ(right_front_leg_joint,val1);
+		moveZ(right_back_leg_joint,val1);
+		moveZ(left_middle_leg_joint,val1);
+
+		float revVal = -val;
+		float revVal1 = -val1;
+		moveY(left_front_leg_joint,revVal);
+		moveY(left_back_leg_joint,revVal);
+		moveY(right_middle_leg_joint,revVal);
+		moveZ(left_front_leg_joint,revVal1);
+		moveZ(left_back_leg_joint,revVal1);
+		moveZ(right_middle_leg_joint,revVal1);
+		float moveVal2 = moveVal * -3;
+
+		animateTentacleZ(right_front_leg_1,moveVal2);
+		animateTentacleZ(right_front_leg_2,-moveVal2);
+		animateTentacleZ(right_front_leg_3,moveVal2);
+
+		animateTentacleZ(right_back_leg_1,moveVal2);
+		animateTentacleZ(right_back_leg_2,-moveVal2);
+		animateTentacleZ(right_back_leg_3,moveVal2);
+
+		animateTentacleZ(left_middle_leg_1,moveVal2);
+		animateTentacleZ(left_middle_leg_2,-moveVal2);
+		animateTentacleZ(left_middle_leg_3,moveVal2);
+
+
+		animateTentacleZ(left_front_leg_1,-moveVal2);
+		animateTentacleZ(left_front_leg_2,moveVal2);
+		animateTentacleZ(left_front_leg_3,-moveVal2);
+
+		animateTentacleZ(left_back_leg_1,-moveVal2);
+		animateTentacleZ(left_back_leg_2,moveVal2);
+		animateTentacleZ(left_back_leg_3,-moveVal2);
+
+		animateTentacleZ(right_middle_leg_1,-moveVal2);
+		animateTentacleZ(right_middle_leg_2,moveVal2);
+		animateTentacleZ(right_middle_leg_3,-moveVal2);
 	}
 
 	@Override

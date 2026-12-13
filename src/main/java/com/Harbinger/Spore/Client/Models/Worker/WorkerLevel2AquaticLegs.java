@@ -9,6 +9,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 public class WorkerLevel2AquaticLegs<T extends Worker> extends EntityModel<T> implements TentacledModel{
 	private final ModelPart lvl2_worker_aquatic_legs;
@@ -167,7 +168,25 @@ public class WorkerLevel2AquaticLegs<T extends Worker> extends EntityModel<T> im
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
+		float val1 = Mth.cos(ageInTicks/8)/10;
+		float val2 = Mth.cos(ageInTicks/8)/14;
+		animateTentacleY(right_front_leg_1,val2);
+		animateTentacleZ(right_front_leg_2,val2);
+		animateTentacleZ(right_front_leg_3,val2);
+		animateTentacleY(left_front_leg_1,-val2);
+		animateTentacleZ(left_front_leg_2,val2);
+		animateTentacleZ(left_front_leg_3,val2);
+		animateTentacleZ(right_middle_leg_1,val1);
+		animateTentacleZ(right_middle_leg_2,val1);
+		animateTentacleZ(right_middle_leg_3,val1);
+		animateTentacleZ(left_middle_leg_1,val1);
+		animateTentacleZ(left_middle_leg_2,val1);
+		animateTentacleZ(left_middle_leg_3,val1);
+		float xRot = headPitch /  ( 90F / (float) Math.PI);
+		this.animateTentacleX(right_front_leg_joint,xRot);
+		this.animateTentacleX(right_middle_leg_joint,xRot);
+		this.animateTentacleX(left_front_leg_joint,-xRot);
+		this.animateTentacleX(left_middle_leg_joint,-xRot);
 	}
 
 	@Override

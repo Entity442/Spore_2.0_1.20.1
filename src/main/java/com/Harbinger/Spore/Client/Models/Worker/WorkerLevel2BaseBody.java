@@ -9,6 +9,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 
 public class WorkerLevel2BaseBody<T extends Worker> extends EntityModel<T> implements TentacledModel{
@@ -451,7 +452,28 @@ public class WorkerLevel2BaseBody<T extends Worker> extends EntityModel<T> imple
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
+		float mouth = Mth.sin(ageInTicks/8)/12;
+		float v1 = Mth.sin(ageInTicks/6)/6;
+		float v2 = Mth.cos(ageInTicks/8)/7;
+		float v3 = Mth.sin(ageInTicks/7)/6;
+		animateTentacleZ(right_jaw,mouth);
+		animateTentacleZ(left_jaw,-mouth);
+		animateTentacleZ(rib_1,v1);
+		animateTentacleZ(rib_2,v2);
+		animateTentacleZ(rib_3,-v1);
+		animateTentacleZ(rib_4,v3);
+		animateTentacleZ(rib_5,v1);
+		animateTentacleZ(rib_6,-v2);
+		animateTentacleZ(medium_vigil_eye_1,-v3);
+		animateTentacleZ(developing_upper_arm,v3);
+		animateTentacleZ(developing_arm_2,v3);
+		animateTentacleX(developing_arm_2,v1);
+		animateTentacleZ(developing_arm_hand,v3);
+		animateTentacleZ(developing_claw_1,v2);
+		animateTentacleZ(developing_claw_2,v2);
+		animateTentacleZ(developing_claw_3,-v2);
+		animateTentacleY(malformed_skull_1,netHeadYaw / (180F / (float) Math.PI));
+		animateTentacleX(malformed_skull_1,headPitch /  ( 90F / (float) Math.PI));
 	}
 
 	@Override

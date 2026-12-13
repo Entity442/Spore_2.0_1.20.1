@@ -344,7 +344,7 @@ public class MatriarchExperimentingEnvironment {
         // Find a valid spawn position using ray tracing
         Vec3 spawnPos = findValidSpawnPosition(serverLevel, pos);
         if (spawnPos == null) {
-            return; // No valid position found
+            spawnPos = blockPos.getCenter();
         }
 
         Entity summoned = type.create(serverLevel);

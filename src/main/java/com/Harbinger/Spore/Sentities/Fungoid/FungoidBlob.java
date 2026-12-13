@@ -79,7 +79,7 @@ public class FungoidBlob extends UtilityEntity {
         int i = getGrowth();
         if (i >= MAX_GROWTH){
             i = -1;
-            summonEntity("spore:knight");
+            summonEntity("spore:worker");
             discard();
         }
         entityData.set(GROWTH,i+1);

@@ -33,7 +33,7 @@ public class AssassinBullet extends AbstractGunProjectile implements ArmorPersen
 
     @Override
     public float getMaxBlockRange() {
-        return 200;
+        return 400;
     }
 
     @Override

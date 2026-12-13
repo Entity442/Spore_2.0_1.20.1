@@ -8,6 +8,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 
 public class WorkerLevel3BaseTail<T extends Worker> extends EntityModel<T> implements TentacledModel{
@@ -116,7 +117,18 @@ public class WorkerLevel3BaseTail<T extends Worker> extends EntityModel<T> imple
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
+		float val = Mth.cos(ageInTicks/6)/6;
+		float val1 = Mth.sin(ageInTicks/7)/6;
+		float val2 = Mth.cos(ageInTicks/5)/8;
+		animateTentacleY(lvl3_worker_base_tail,val);
+		animateTentacleY(base_tail_2,val);
+		animateTentacleY(base_tail_3,val);
+		animateTentacleY(base_tail_end_split_1,val);
+		animateTentacleY(base_tail_end_split_2,-val);
+		animateTentacleZ(base_tail_3_bone_1,val1);
+		animateTentacleZ(base_tail_3_bone_2,-val2);
+		animateTentacleZ(base_tail_3_bone_3,-val1);
+		animateTentacleZ(base_tail_3_bone_4,val2);
 	}
 
 	@Override

@@ -9,6 +9,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 
 public class WorkerLevel2BaseLegs<T extends Worker> extends EntityModel<T> implements TentacledModel{
@@ -183,10 +184,41 @@ public class WorkerLevel2BaseLegs<T extends Worker> extends EntityModel<T> imple
 
 		return LayerDefinition.create(meshdefinition, 128, 128);
 	}
-
+	public void moveY(ModelPart part, float val){
+		if (val < -0.2){
+			return;
+		}
+		part.y = part.getInitialPose().y+val;
+	}
+	public void moveZ(ModelPart part,float val){
+		part.z = part.getInitialPose().z+val;
+	}
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+		float moveVal = Mth.cos(limbSwing * 0.4F)  * 0.4f * limbSwingAmount;
 
+		float val = moveVal* 4f;
+		float val1 = moveVal* 10f;
+		moveY(lower_right_leg_1,val);
+		moveY(lower_left_leg_1,-val);
+		moveZ(lower_right_leg_1,val1);
+		moveZ(lower_left_leg_1,-val1);
+
+		animateTentacleZ(lower_left_leg_2, moveVal);
+		animateTentacleZ(lower_right_leg_2, -moveVal);
+		animateTentacleZ(lower_left_leg_3, -moveVal);
+		animateTentacleZ(lower_right_leg_3, moveVal);
+
+		moveY(upper_right_leg_1,-val);
+		moveY(upper_left_leg_1,val);
+		moveZ(upper_right_leg_1,-val1);
+		moveZ(upper_left_leg_1,val1);
+
+		float moveVal2 = moveVal * -3;
+		animateTentacleX(upper_right_leg_2,moveVal2);
+		animateTentacleX(upper_right_leg_3,moveVal2);
+		animateTentacleX(upper_left_leg_2,moveVal2);
+		animateTentacleZ(upper_left_leg_3,moveVal2);
 	}
 
 	@Override

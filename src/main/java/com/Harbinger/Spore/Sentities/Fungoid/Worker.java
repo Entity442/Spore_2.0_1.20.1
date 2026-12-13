@@ -2,7 +2,6 @@ package com.Harbinger.Spore.Sentities.Fungoid;
 
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Sentities.BaseEntities.Fungoid;
-import com.Harbinger.Spore.Sentities.Variants.BairnSkins;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -21,6 +20,8 @@ public class Worker extends Fungoid {
     private static final EntityDataAccessor<Integer> LEG_TYPE = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TAIL_TYPE = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> EXOSKELETON = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.BOOLEAN);
+
+    public int attackTick = 0;
     public Worker(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }
@@ -39,6 +40,37 @@ public class Worker extends Fungoid {
     @Override
     public boolean removeWhenFarAway(double p_21542_) {
         return false;
+    }
+
+    public int getAttackAnimTicks(){
+        return attackTick;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (attackTick > 0){
+            attackTick--;
+        }
+        //For Swing Testing
+        if (tickCount % 200 == 0){
+            attackTick = 10;
+        }
+    }
+
+    @Override
+    public boolean doHurtTarget(Entity entity) {
+        attackTick = 10;
+        this.level().broadcastEntityEvent(this, (byte)4);
+        return super.doHurtTarget(entity);
+    }
+
+    public void handleEntityEvent(byte value) {
+        if (value == 4) {
+            this.attackTick = 10;
+        } else {
+            super.handleEntityEvent(value);
+        }
     }
 
     public void defineSynchedData() {
@@ -117,7 +149,7 @@ public class Worker extends Fungoid {
         setArmType(Util.getRandom(WorkerArms.values(), this.random));
         setLegType(Util.getRandom(WorkerLegs.values(), this.random));
         setTailType(Util.getRandom(WorkerTail.values(), this.random));
-        setExoskeleton(Math.random() < 0.5f);
+        setExoskeletonP(Math.random() < 0.5f);
         return super.finalizeSpawn(p_21434_, p_21435_, p_21436_, p_21437_, p_21438_);
     }
 }

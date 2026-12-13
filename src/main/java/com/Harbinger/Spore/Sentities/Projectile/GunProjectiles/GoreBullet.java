@@ -28,7 +28,7 @@ public class GoreBullet extends AbstractGunProjectile {
 
     @Override
     public float getMaxBlockRange() {
-        return 8;
+        return 16;
     }
 
     @Override

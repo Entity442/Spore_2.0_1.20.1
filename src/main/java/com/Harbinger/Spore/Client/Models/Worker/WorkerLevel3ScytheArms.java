@@ -9,6 +9,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 public class WorkerLevel3ScytheArms<T extends Worker> extends EntityModel<T> implements TentacledModel{
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
@@ -87,7 +88,25 @@ public class WorkerLevel3ScytheArms<T extends Worker> extends EntityModel<T> imp
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
+		int rangedAttackAnimationTick = entity.getAttackAnimTicks();
+		float r1 = Mth.sin(ageInTicks/6)/8;
+		float r2 = Mth.cos(ageInTicks/7)/6;
+		float r3 = Mth.sin(ageInTicks/8)/5;
+		float r4 = Mth.cos(ageInTicks/9)/4;
+		if (rangedAttackAnimationTick > 0){
+			float swing = -2.0F + 1.5F * Mth.triangleWave(rangedAttackAnimationTick, 20.0F);
+			animateTentacleX(right_lower_sickle_2,-swing);
+			animateTentacleX(left_lower_sickle_2,-swing);
+			animateTentacleX(right_lower_sickle_3,swing);
+			animateTentacleX(left_lower_sickle_3,swing);
+		}else {
+			animateTentacleX(right_lower_sickle_1,r1);
+			animateTentacleX(left_lower_sickle_1,r2);
+			animateTentacleX(right_lower_sickle_2,-r2);
+			animateTentacleX(left_lower_sickle_2,r3);
+			animateTentacleX(right_lower_sickle_3,-r1);
+			animateTentacleX(left_lower_sickle_3,r4);
+		}
 	}
 
 	@Override

@@ -31,7 +31,7 @@ public class BileBullet extends AbstractGunProjectile {
 
     @Override
     public float getMaxBlockRange() {
-        return 16;
+        return 32;
     }
 
     @Override

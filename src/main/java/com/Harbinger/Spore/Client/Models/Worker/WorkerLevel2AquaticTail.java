@@ -9,10 +9,11 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 
-public class WorkerLevel2AquaticTail<T extends Worker> extends EntityModel<T> {
-		private final ModelPart lvl2_worker_aquatic_tail;
+public class WorkerLevel2AquaticTail<T extends Worker> extends EntityModel<T> implements TentacledModel{
+	private final ModelPart lvl2_worker_aquatic_tail;
 	private final ModelPart aquatic_tail_spine;
 	private final ModelPart aquatic_tail_2;
 	private final ModelPart aquatic_tail_2_fin_1;
@@ -97,7 +98,20 @@ public class WorkerLevel2AquaticTail<T extends Worker> extends EntityModel<T> {
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
+		float moveValue;
+		if (!(limbSwingAmount > -0.05F && limbSwingAmount < 0.15F)){
+			moveValue = Mth.cos(limbSwing * 0.8F) * 0.8F * limbSwingAmount;
+		}else {
+			moveValue = Mth.cos(ageInTicks/8)/8;
+		}
+		animateTentacleY(lvl2_worker_aquatic_tail,moveValue);
+		animateTentacleY(aquatic_tail_2,moveValue);
+		animateTentacleY(aquatic_tail_3,moveValue);
+		float moveS = moveValue * 2f;
+		animateTentacleY(aquatic_tail_2_fin_1,moveS);
+		animateTentacleY(aquatic_tail_2_fin_2,moveS);
+		animateTentacleY(aquatic_tail_2_fin_3,moveS);
+		animateTentacleY(aquatic_tail_2_fin_4,moveS);
 	}
 
 	@Override

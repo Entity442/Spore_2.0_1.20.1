@@ -8,6 +8,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 public class WorkerLevel3BaseBody<T extends Worker> extends EntityModel<T> implements TentacledModel{
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
@@ -835,7 +836,43 @@ public class WorkerLevel3BaseBody<T extends Worker> extends EntityModel<T> imple
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+		float val1 = Mth.cos(ageInTicks/6)/5;
+		float val2 = Mth.sin(ageInTicks/6)/7;
+		float val3 = Mth.cos(ageInTicks/8)/7;
+		float val4 = Mth.sin(ageInTicks/6)/8;
 
+		animateTentacleZ(right_maw_ribs,val4);
+		animateTentacleZ(left_maw_ribs,-val4);
+		animateTentacleX(right_upper_arm_1,val3);
+		animateTentacleY(right_upper_arm_1,-val4);
+		animateTentacleX(right_upper_arm_2,val2);
+		animateTentacleX(right_upper_arm_3,-val1);
+		animateTentacleX(right_upper_hand,val4);
+
+		animateTentacleX(right_upper_finger_1,val4);
+		animateTentacleX(right_upper_finger_3,-val2);
+		animateTentacleZ(right_upper_finger_2,val3);
+		animateTentacleZ(right_upper_finger_4,-val3);
+
+		animateTentacleX(left_upper_arm_1,-val3);
+		animateTentacleY(left_upper_arm_2,val4);
+		animateTentacleX(left_upper_arm_2,-val2);
+		animateTentacleX(left_upper_arm_3,val1);
+		animateTentacleX(left_upper_hand,val3);
+
+		animateTentacleX(left_upper_finger_3,val4);
+		animateTentacleX(left_upper_finger_2,val3);
+		animateTentacleZ(left_upper_finger_1,val3);
+		animateTentacleZ(right_upper_finger_4,-val3);
+
+		animateTentacleZ(medium_vigil_eye_1,val3);
+		animateTentacleY(medium_vigil_eye_1,val2);
+
+		animateTentacleZ(medium_vigil_eye_2,val1);
+		animateTentacleY(medium_vigil_eye_2,val4);
+
+		animateTentacleZ(medium_vigil_eye_3,val2);
+		animateTentacleY(medium_vigil_eye_3,val3);
 	}
 
 	@Override
