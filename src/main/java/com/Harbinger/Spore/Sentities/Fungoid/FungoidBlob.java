@@ -27,7 +27,7 @@ public class FungoidBlob extends UtilityEntity {
     public static final EntityDataAccessor<Integer> UNWIND = SynchedEntityData.defineId(FungoidBlob.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> TYPE = SynchedEntityData.defineId(FungoidBlob.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> GROWTH = SynchedEntityData.defineId(FungoidBlob.class, EntityDataSerializers.INT);
-    public static final int MAX_GROWTH = 600;
+    public static final int MAX_GROWTH = 2400;
     public FungoidBlob(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.moveControl = new WaterXlandMovement(this);

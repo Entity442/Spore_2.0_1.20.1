@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.Client.Renderers;
 
+import com.Harbinger.Spore.Client.Layers.AbstractWorkerBodyPart;
 import com.Harbinger.Spore.Client.Models.Worker.*;
 import com.Harbinger.Spore.Sentities.Fungoid.*;
 import com.Harbinger.Spore.Spore;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 
 public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> {
     private final EntityModel<Worker> smallModel = getModel();
@@ -32,6 +34,7 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
         this.addLayer(new WorkerExo(this));
     }
 
+
     @Override
     public ResourceLocation getTextureLocation(Worker fungoidBlob) {
         if (fungoidBlob.getLevel() == FungoidLevels.LARGE.getLevel()){
@@ -46,10 +49,13 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
     @Override
     public void render(Worker worker, float tick, float yaw, PoseStack stack, MultiBufferSource bufferSource, int light) {
         model = worker.getLevel() == FungoidLevels.LARGE.getLevel() ? largeModel : worker.getLevel() == FungoidLevels.MEDIUM.getLevel() ? mediumModel : smallModel;
+        stack.pushPose();
+        stack.translate(0,worker.getSwimValue(),0);
         super.render(worker, tick, yaw, stack, bufferSource, light);
+        stack.popPose();
     }
 
-    public static class WorkerLegLayer extends RenderLayer<Worker, EntityModel<Worker>> {
+    public static class WorkerLegLayer extends AbstractWorkerBodyPart {
         private final EntityModel<Worker> lv2RegLeg = new WorkerLevel2BaseLegs<>();
         private final EntityModel<Worker> lv2WaterLeg = new WorkerLevel2AquaticLegs<>();
         private final EntityModel<Worker> lv3RegLeg = new WorkerLevel3BaseLegs<>();
@@ -70,36 +76,39 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
         public WorkerLegLayer(RenderLayerParent<Worker, EntityModel<Worker>> p_117346_) {
             super(p_117346_);
         }
-        public EntityModel<Worker> getModel(Worker entity){
-            if (entity.getLevel() == FungoidLevels.MEDIUM.getLevel()){
-                if (entity.getLegType() == WorkerLegs.WATER.getLevel()){
+
+        @Override
+        public EntityModel<Worker> getModel(int level, int part) {
+            if (level == FungoidLevels.MEDIUM.getLevel()){
+                if (part == WorkerLegs.WATER.getLevel()){
                     return lv2WaterLeg;
                 }else {
                     return lv2RegLeg;
                 }
             }
-            if (entity.getLevel() == FungoidLevels.LARGE.getLevel()){
-                if (entity.getLegType() == WorkerLegs.WATER.getLevel()){
+            if (level == FungoidLevels.LARGE.getLevel()){
+                if (part == WorkerLegs.WATER.getLevel()){
                     return lv3WaterLeg;
-                }else if (entity.getLegType() == WorkerLegs.ROUGH.getLevel()){
+                }else if (part == WorkerLegs.ROUGH.getLevel()){
                     return lv3StepLeg;
                 }
             }
             return lv3RegLeg;
         }
 
-        public ResourceLocation getResource(Worker entity){
-            if (entity.getLevel() == FungoidLevels.MEDIUM.getLevel()){
-                if (entity.getLegType() == WorkerLegs.WATER.getLevel()){
+        @Override
+        public ResourceLocation getResource(int level, int part) {
+            if (level == FungoidLevels.MEDIUM.getLevel()){
+                if (part == WorkerLegs.WATER.getLevel()){
                     return LV2_W_LEG;
                 }else {
                     return LV2_LEG;
                 }
             }
-            if (entity.getLevel() == FungoidLevels.LARGE.getLevel()){
-                if (entity.getLegType() == WorkerLegs.WATER.getLevel()){
+            if (level == FungoidLevels.LARGE.getLevel()){
+                if (part == WorkerLegs.WATER.getLevel()){
                     return LV3_W_LEG;
-                }else if (entity.getLegType() == WorkerLegs.ROUGH.getLevel()){
+                }else if (part == WorkerLegs.ROUGH.getLevel()){
                     return LV3_S_LEG;
                 }
             }
@@ -107,19 +116,11 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
         }
 
         @Override
-        public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Worker t, float v, float v1, float v2, float v3, float v4, float v5) {
-            if (t.isInvisible() || t.getLevel() == 0){
-                return;
-            }
-            EntityModel<Worker> model = getModel(t);
-            ResourceLocation location = getResource(t);
-            this.getParentModel().copyPropertiesTo(model);
-            model.prepareMobModel(t, v, v1, v5);
-            model.setupAnim(t, v, v1, v2+t.tickCount, v3, v4);
-            renderColoredCutoutModel(model, location, poseStack, multiBufferSource, i, t, 1,1,1);
+        public int getBodyPartType(Worker T) {
+            return T.getLegType();
         }
     }
-    public static class WorkerTailLayer extends RenderLayer<Worker, EntityModel<Worker>> {
+    public static class WorkerTailLayer extends AbstractWorkerBodyPart {
         private final EntityModel<Worker> lv2RegTail = new WorkerLevel2BaseTail<>();
         private final EntityModel<Worker> lv2WaterTail = new WorkerLevel2AquaticTail<>();
         private final EntityModel<Worker> lv2RangedTail = new WorkerLevel2ProjectileTail<>();
@@ -143,65 +144,45 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
         public WorkerTailLayer(RenderLayerParent<Worker, EntityModel<Worker>> p_117346_) {
             super(p_117346_);
         }
-        public EntityModel<Worker> getModel(Worker entity){
-            if (entity.getLevel() == FungoidLevels.MEDIUM.getLevel()){
-                if (entity.getLegType() == WorkerTail.WATER.getLevel()){
-                    return lv2WaterTail;
-                }else if (entity.getLegType() == WorkerTail.RANGED.getLevel()) {
-                    return lv2RangedTail;
-                }else {
-                    return lv2RegTail;
-                }
+
+        @Override
+        public EntityModel<Worker> getModel(int level, int part) {
+            if (level == FungoidLevels.MEDIUM.getLevel()) {
+                if (part == WorkerTail.WATER.getLevel())  return lv2WaterTail;
+                if (part == WorkerTail.RANGED.getLevel()) return lv2RangedTail;
+                return lv2RegTail;
             }
-            if (entity.getLevel() == FungoidLevels.LARGE.getLevel()){
-                if (entity.getLegType() == WorkerTail.WATER.getLevel()){
-                    return lv3WaterTail;
-                }else if (entity.getLegType() == WorkerTail.RANGED.getLevel()) {
-                    return lv3RangedTail;
-                }else {
-                    return lv3RegTail;
-                }
+            if (level == FungoidLevels.LARGE.getLevel()) {
+                if (part == WorkerTail.WATER.getLevel())  return lv3WaterTail;
+                if (part == WorkerTail.RANGED.getLevel()) return lv3RangedTail;
+                return lv3RegTail;
             }
             return lv3RegTail;
         }
 
-        public ResourceLocation getResource(Worker entity){
-            if (entity.getLevel() == FungoidLevels.MEDIUM.getLevel()){
-                if (entity.getLegType() == WorkerTail.WATER.getLevel()){
-                    return LV2_W_TAIL;
-                }else if (entity.getLegType() == WorkerTail.RANGED.getLevel()) {
-                    return LV2_S_TAIL;
-                }else {
-                    return LV2_TAIL;
-                }
+        @Override
+        public ResourceLocation getResource(int level, int part) {
+            if (level == FungoidLevels.MEDIUM.getLevel()) {
+                if (part == WorkerTail.WATER.getLevel())  return LV2_W_TAIL;
+                if (part == WorkerTail.RANGED.getLevel()) return LV2_S_TAIL;
+                return LV2_TAIL;
             }
-            if (entity.getLevel() == FungoidLevels.LARGE.getLevel()){
-                if (entity.getLegType() == WorkerTail.WATER.getLevel()){
-                    return LV3_W_TAIL;
-                }else if (entity.getLegType() == WorkerTail.RANGED.getLevel()) {
-                    return LV3_S_TAIL;
-                }else {
-                    return LV3_TAIL;
-                }
+            if (level == FungoidLevels.LARGE.getLevel()) {
+                if (part == WorkerTail.WATER.getLevel())  return LV3_W_TAIL;
+                if (part == WorkerTail.RANGED.getLevel()) return LV3_S_TAIL;
+                return LV3_TAIL;
             }
             return LV3_TAIL;
         }
 
         @Override
-        public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Worker t, float v, float v1, float v2, float v3, float v4, float v5) {
-            if (t.isInvisible() || t.getLevel() == 0){
-                return;
-            }
-            EntityModel<Worker> model = getModel(t);
-            ResourceLocation location = getResource(t);
-            this.getParentModel().copyPropertiesTo(model);
-            model.prepareMobModel(t, v, v1, v5);
-            model.setupAnim(t, v, v1, v2+t.tickCount, v3, v4);
-            renderColoredCutoutModel(model, location, poseStack, multiBufferSource, i, t, 1,1,1);
+        public int getBodyPartType(Worker T) {
+            return T.getTailType();
         }
     }
-    public static class WorkerArm extends RenderLayer<Worker, EntityModel<Worker>> {
+    public static class WorkerArm extends AbstractWorkerBodyPart {
         private final EntityModel<Worker> lv2arms = new WorkerLevel2BaseArms<>();
+        private final EntityModel<Worker> lv3arms = new WorkerLevel3BaseArms<>();
         private final EntityModel<Worker> lv2Sarms = new WorkerLevel2ScytheArms<>();
         private final EntityModel<Worker> lv3Sarms = new WorkerLevel3ScytheArms<>();
         private static final ResourceLocation LV2_ARM = new ResourceLocation(Spore.MODID,
@@ -213,43 +194,39 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
         public WorkerArm(RenderLayerParent<Worker, EntityModel<Worker>> p_117346_) {
             super(p_117346_);
         }
-        public EntityModel<Worker> getModel(Worker entity){
-            if (entity.getLevel() == FungoidLevels.MEDIUM.getLevel()){
-                if (entity.getLegType() == WorkerArms.ATTACK.getLevel()){
+
+        @Override
+        public EntityModel<Worker> getModel(int level, int part) {
+            if (level == FungoidLevels.MEDIUM.getLevel()){
+                if (part == WorkerArms.ATTACK.getLevel()){
                     return lv2Sarms;
                 }else {
                     return lv2arms;
                 }
             }
-            if (entity.getLevel() == FungoidLevels.LARGE.getLevel()){
-                if (entity.getLegType() == WorkerArms.ATTACK.getLevel()){
+            if (level == FungoidLevels.LARGE.getLevel()){
+                if (part == WorkerArms.ATTACK.getLevel()){
                     return lv3Sarms;
+                }else {
+                    return lv3arms;
                 }
             }
-            return null;
-        }
-
-        public ResourceLocation getResource(Worker entity){
-            return entity.getLegType() == WorkerArms.ATTACK.getLevel() ? LV2_S_ARM : LV2_ARM;
+            return lv2Sarms;
         }
 
         @Override
-        public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Worker t, float v, float v1, float v2, float v3, float v4, float v5) {
-            if (t.isInvisible() || t.getLevel() == 0){
-                return;
-            }
-            EntityModel<Worker> model = getModel(t);
-            ResourceLocation location = getResource(t);
-            if (model == null){
-                return;
-            }
-            this.getParentModel().copyPropertiesTo(model);
-            model.prepareMobModel(t, v, v1, v5);
-            model.setupAnim(t, v, v1, v2+t.tickCount, v3, v4);
-            renderColoredCutoutModel(model, location, poseStack, multiBufferSource, i, t, 1,1,1);
+        public ResourceLocation getResource(int level, int part) {
+            return part == WorkerArms.ATTACK.getLevel() ? LV2_S_ARM : LV2_ARM;
+        }
+
+        @Override
+        public int getBodyPartType(Worker T) {
+            return T.getArmType();
         }
     }
     public static class WorkerExo extends RenderLayer<Worker, EntityModel<Worker>> {
+        public boolean oldExo;
+        public int delay;
         private final EntityModel<Worker> exo = new WorkerLevel3Exoskeleton<>();
         private static final ResourceLocation EXO = new ResourceLocation(Spore.MODID,
                 "textures/entity/worker/worker_lvl3_exoskeleton_texture.png");
@@ -261,13 +238,30 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
 
         @Override
         public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Worker t, float v, float v1, float v2, float v3, float v4, float v5) {
-            if (t.isInvisible() || t.getLevel() < 2 || !t.getExoskeleton()){
+            boolean currentExo = t.getExoskeleton();
+            if (currentExo != oldExo){
+                oldExo = currentExo;
+                delay = 20;
+            }
+            delay--;
+            if (t.getLevel() < 2 || (!currentExo && delay <= 0)){
                 return;
             }
+            float g = Math.max(1,delay);
+            float rate = Mth.clamp(g / (float) 20, 0f, 1f);
+            float inflation;
+            if (currentExo){
+                inflation =1-rate;
+            }else {
+                inflation = rate;
+            }
+            poseStack.pushPose();
+            poseStack.scale(inflation,inflation,inflation);
             this.getParentModel().copyPropertiesTo(exo);
             exo.prepareMobModel(t, v, v1, v5);
             exo.setupAnim(t, v, v1, v2+t.tickCount, v3, v4);
             renderColoredCutoutModel(exo, EXO, poseStack, multiBufferSource, i, t, 1,1,1);
+            poseStack.popPose();
         }
     }
 }

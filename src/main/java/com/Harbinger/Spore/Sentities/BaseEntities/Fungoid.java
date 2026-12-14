@@ -10,7 +10,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.Level;
 
 public class Fungoid extends UtilityEntity{
-    private static final EntityDataAccessor<Integer> LEVEL = SynchedEntityData.defineId(Fungoid.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Integer> LEVEL = SynchedEntityData.defineId(Fungoid.class, EntityDataSerializers.INT);
     public Fungoid(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }
