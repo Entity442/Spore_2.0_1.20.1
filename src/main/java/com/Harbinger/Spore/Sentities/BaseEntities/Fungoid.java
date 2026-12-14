@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.fluids.FluidType;
 
 public class Fungoid extends UtilityEntity{
     protected static final EntityDataAccessor<Integer> LEVEL = SynchedEntityData.defineId(Fungoid.class, EntityDataSerializers.INT);
@@ -18,6 +19,10 @@ public class Fungoid extends UtilityEntity{
     public void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(LEVEL, FungoidLevels.SMALL.getLevel());
+    }
+    @Override
+    public boolean canDrownInFluidType(FluidType type) {
+        return false;
     }
 
     @Override

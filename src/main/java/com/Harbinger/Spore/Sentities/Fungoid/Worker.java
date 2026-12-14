@@ -1,7 +1,11 @@
 package com.Harbinger.Spore.Sentities.Fungoid;
 
 import com.Harbinger.Spore.Core.SConfig;
+import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
+import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
 import com.Harbinger.Spore.Sentities.BaseEntities.Fungoid;
+import com.Harbinger.Spore.Sentities.MovementControls.WaterXlandMovement;
+import com.Harbinger.Spore.Sentities.Projectile.ThrownTumor;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -9,26 +13,40 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.JumpControl;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class Worker extends Fungoid {
+public class Worker extends Fungoid implements RangedAttackMob {
     private static final EntityDataAccessor<Integer> ARM_TYPE = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LEG_TYPE = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TAIL_TYPE = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> EXOSKELETON = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> MODEL_HEIGHT = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.FLOAT);
     public static final float SWIM_VALUE = -1.5f;
+    public int shootTimeOut;
     public int legOffset = 0;
     public int attackTick = 0;
+    public int meleeTimeOut = 0;
+    public int waterTicks = 0;
+    public int rangedTicks = 0;
+    public int damageTicks = 0;
+    public int stepUpTicks = 0;
     public Worker(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        jumpControl = new Worker.FungoidJumpControl(this);
+        this.moveControl = new WaterXlandMovement(this);
+        this.navigation = new HybridPathNavigation(this,this.level());
     }
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -40,6 +58,14 @@ public class Worker extends Fungoid {
                 .add(Attributes.ATTACK_KNOCKBACK, 1)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1);
 
+    }
+    public void countCounters(){
+        if (meleeTimeOut > 0) meleeTimeOut--;
+        if (waterTicks > 0) waterTicks--;
+        if (rangedTicks > 0) rangedTicks--;
+        if (damageTicks > 0) damageTicks--;
+        if (stepUpTicks > 0) stepUpTicks--;
+        if (shootTimeOut > 0) shootTimeOut--;
     }
     public void travel(Vec3 vec3) {
         if (this.isEffectiveAi() && this.isInFluidType()) {
@@ -68,7 +94,15 @@ public class Worker extends Fungoid {
 
     @Override
     public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> entityDataAccessor) {
-        if (LEVEL.equals(entityDataAccessor) || LEG_TYPE.equals(entityDataAccessor)){
+        boolean val = LEG_TYPE.equals(entityDataAccessor);
+        int i = getLevel();
+        int e = getLegType();
+        int stepUp = i > 0 ? 1 : 0;
+        stepUp = e == 2 ? 2 : stepUp;
+        if (LEVEL.equals(entityDataAccessor) || val){
+            if (val){
+                setMaxUpStep(stepUp);
+            }
             refreshDimensions();
         }
         super.onSyncedDataUpdated(entityDataAccessor);
@@ -88,6 +122,42 @@ public class Worker extends Fungoid {
         return entityData.get(MODEL_HEIGHT);
     }
 
+    public void countUpMelee(){
+        if (meleeTimeOut < 20){
+            meleeTimeOut++;
+        }
+    }
+    public void countUpWater(int i){
+        if (waterTicks < 10){
+            waterTicks = waterTicks + i;
+        }
+    }
+    public void countUpRange(){
+        if (rangedTicks < 20){
+            rangedTicks++;
+        }
+    }
+    public void countUpDamageTicks(int i){
+        if (damageTicks < 20){
+            damageTicks  = damageTicks +i;
+        }
+    }
+    public void countUpStep(){
+        if (stepUpTicks < 10 && getLevel() == FungoidLevels.LARGE.getLevel()){
+            stepUpTicks++;
+        }
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float val) {
+        if (val > 10 && getLevel() == FungoidLevels.LARGE.getLevel()){
+            countUpDamageTicks(5);
+        }
+        if (getExoskeleton()){
+            val = val * 0.8f;
+        }
+        return super.hurt(source, val);
+    }
 
     @Override
     public void tick() {
@@ -95,18 +165,40 @@ public class Worker extends Fungoid {
         if (attackTick > 0){
             attackTick--;
         }
-        //For Swing Testing
-        if (tickCount % 200 == 0 && !level().isClientSide){
-            this.level().broadcastEntityEvent(this, (byte)4);
-            attackTick = 10;
-            int i = getLevel();
-            if (i > 0){
-                setArmType(Util.getRandom(WorkerArms.values(), this.random));
-                setLegType(Util.getRandom(WorkerLegs.values(), this.random));
-                setTailType(Util.getRandom(WorkerTail.values(), this.random));
-                setExoskeletonP(Math.random() < 0.5f);
+
+
+        if (tickCount % 20 == 0 && !level().isClientSide){
+            if (this.isInWater()){
+                countUpWater(2);
+            }
+            if (tickCount % 40 == 0){
+                countCounters();
+                WorkerLegs legs;
+                legs = waterTicks > 5 ? WorkerLegs.WATER : stepUpTicks > 1 ? WorkerLegs.ROUGH : WorkerLegs.NORMAL;
+                setLegType(legs);
+                setExoskeletonP(damageTicks > 0);
+                WorkerTail tail;
+                tail = rangedTicks > 0 ? WorkerTail.RANGED : waterTicks > 0 ? WorkerTail.WATER : WorkerTail.NORMAL;
+                setTailType(tail);
+                setArmType(meleeTimeOut > 10 ? WorkerArms.ATTACK : WorkerArms.NORMAL);
+            }
+            if (tickCount % 60 == 0){
+                LivingEntity target = getTarget();
+                if (getTailType() == WorkerTail.RANGED.getLevel() && target != null && target.hasLineOfSight(target)){
+                    for (int i = 0;i<random.nextInt(1,3);i++){
+                        performRangedAttack(target,0);
+                    }
+                }
             }
         }
+    }
+
+    @Override
+    protected void registerGoals() {
+        addTargettingGoals();
+        goalSelector.addGoal(3,new FungoidMeleeAttackGoal(this));
+        goalSelector.addGoal(4, new RandomStrollGoal(this,1));
+        goalSelector.addGoal(5, new RandomLookAroundGoal(this));
     }
 
     @Override
@@ -200,6 +292,13 @@ public class Worker extends Fungoid {
         }
     }
     public void setTailType(WorkerTail type){
+        int e = getTailType();
+        if (e == type.getLevel()){
+            return;
+        }
+        if (type.getLevel() == WorkerTail.RANGED.getLevel()){
+            shootTimeOut = 2;
+        }
         if (getLevel() > FungoidLevels.SMALL.getLevel()){
             setTailType(type.getLevel());
         }
@@ -213,4 +312,50 @@ public class Worker extends Fungoid {
         setLevel(Util.getRandom(FungoidLevels.values(), this.random));
         return super.finalizeSpawn(p_21434_, p_21435_, p_21436_, p_21437_, p_21438_);
     }
+
+    @Override
+    public void performRangedAttack(LivingEntity livingEntity, float v) {
+        Vec3 vec3 = (new Vec3(0.5, 3.5, 0.0D)).yRot(-this.getYRot() * ((float)Math.PI / 180F) - ((float)Math.PI / 2F));
+        ThrownTumor tumor = new ThrownTumor(level(), this);
+        double dx = livingEntity.getX() - this.getX();
+        double dy = livingEntity.getY() + livingEntity.getEyeHeight();
+        double dz = livingEntity.getZ() - this.getZ();
+        tumor.moveTo(position().add(vec3));
+        tumor.shoot(dx, dy - tumor.getY() + Math.hypot(dx, dz) * 0.1F, dz, 2f, 8.0F);
+        level().addFreshEntity(tumor);
+    }
+
+    private static class FungoidJumpControl extends JumpControl{
+        private final Worker worker;
+        public FungoidJumpControl(Worker mob) {
+            super(mob);
+            worker = mob;
+        }
+
+        @Override
+        public void jump() {
+            worker.countUpStep();
+            super.jump();
+        }
+    }
+
+    private class FungoidMeleeAttackGoal extends AOEMeleeAttackGoal{
+        public FungoidMeleeAttackGoal(PathfinderMob mob) {
+            super(mob, 2, true,1.2 ,5, livingEntity -> {return TARGET_SELECTOR.test(livingEntity);});
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (tickCount % 5 == 0 && mob instanceof Worker worker){
+                worker.countUpMelee();
+                LivingEntity livingentity = this.mob.getTarget();
+                if (livingentity != null && livingentity.distanceToSqr(mob) > 100 && !mob.isInWater()){
+                    worker.countUpRange();
+                }
+            }
+        }
+    }
+
+
 }

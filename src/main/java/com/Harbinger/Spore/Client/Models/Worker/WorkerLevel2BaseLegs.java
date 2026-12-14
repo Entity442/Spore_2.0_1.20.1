@@ -195,7 +195,7 @@ public class WorkerLevel2BaseLegs<T extends Worker> extends EntityModel<T> imple
 	}
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		float moveVal = Mth.cos(limbSwing * 0.4F)  * 0.4f * limbSwingAmount;
+		float moveVal = Mth.cos(limbSwing * 0.4F)  * 0.2f * limbSwingAmount;
 
 		float val = moveVal* 4f;
 		float val1 = moveVal* 10f;

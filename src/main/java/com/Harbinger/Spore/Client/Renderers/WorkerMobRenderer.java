@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 
 public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> {
     private final EntityModel<Worker> smallModel = getModel();

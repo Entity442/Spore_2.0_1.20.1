@@ -303,7 +303,7 @@ public class WorkerLevel3HoovedLegs<T extends Worker> extends EntityModel<T> imp
 	}
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		float moveVal = Mth.cos(limbSwing * 0.4F)  * 0.4f * limbSwingAmount;
+		float moveVal = Mth.cos(limbSwing * 0.4F)  * 0.2f * limbSwingAmount;
 		float val = moveVal* 25f;
 		float val1 = moveVal* 15f;
 		moveY(right_front_leg_joint,val);

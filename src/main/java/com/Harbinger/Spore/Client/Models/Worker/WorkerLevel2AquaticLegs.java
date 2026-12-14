@@ -183,6 +183,7 @@ public class WorkerLevel2AquaticLegs<T extends Worker> extends EntityModel<T> im
 		animateTentacleZ(left_middle_leg_2,val1);
 		animateTentacleZ(left_middle_leg_3,val1);
 		float xRot = headPitch /  ( 90F / (float) Math.PI);
+		xRot = xRot * -0.5f;
 		this.animateTentacleX(right_front_leg_joint,xRot);
 		this.animateTentacleX(right_middle_leg_joint,xRot);
 		this.animateTentacleX(left_front_leg_joint,-xRot);
