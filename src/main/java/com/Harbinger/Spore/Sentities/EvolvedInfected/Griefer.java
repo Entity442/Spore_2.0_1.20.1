@@ -258,7 +258,7 @@ public class Griefer extends EvolvedInfected implements VariantKeeper {
     }
 
     private GrieferVariants getSpawnVariant(){
-        GrieferVariants variants = Util.getRandom(GrieferVariants.values(), this.random);
+        GrieferVariants variants = ProtoAround(level()) ? Util.getRandom(GrieferVariants.values(), this.random) : GrieferVariants.DEFAULT;
         if (variants == GrieferVariants.TOXIC || variants == GrieferVariants.RADIOACTIVE){
             if (checkForNucMod()){
                 return GrieferVariants.RADIOACTIVE;

@@ -185,14 +185,18 @@ public class Worker extends Fungoid {
     }
     public void setLegType(WorkerLegs type){
         int i = getLegType();
+        if (getLevel() == FungoidLevels.MEDIUM.getLevel() && type != WorkerLegs.ROUGH){
+            triggerLegAnim(i,type);
+            setLegType(type.getLevel());
+        }else if (getLevel() == FungoidLevels.LARGE.getLevel()){
+            triggerLegAnim(i,type);
+            setLegType(type.getLevel());
+        }
+    }
+    public void triggerLegAnim(int i,WorkerLegs type){
         if (i != type.getLevel() && !level().isClientSide){
             this.legOffset = 100;
             this.level().broadcastEntityEvent(this, (byte)5);
-        }
-        if (getLevel() == FungoidLevels.MEDIUM.getLevel() && type != WorkerLegs.ROUGH){
-            setLegType(type.getLevel());
-        }else if (getLevel() == FungoidLevels.LARGE.getLevel()){
-            setLegType(type.getLevel());
         }
     }
     public void setTailType(WorkerTail type){

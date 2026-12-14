@@ -225,8 +225,6 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
         }
     }
     public static class WorkerExo extends RenderLayer<Worker, EntityModel<Worker>> {
-        public boolean oldExo;
-        public int delay;
         private final EntityModel<Worker> exo = new WorkerLevel3Exoskeleton<>();
         private static final ResourceLocation EXO = new ResourceLocation(Spore.MODID,
                 "textures/entity/worker/worker_lvl3_exoskeleton_texture.png");
@@ -239,29 +237,13 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
         @Override
         public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Worker t, float v, float v1, float v2, float v3, float v4, float v5) {
             boolean currentExo = t.getExoskeleton();
-            if (currentExo != oldExo){
-                oldExo = currentExo;
-                delay = 20;
-            }
-            delay--;
-            if (t.getLevel() < 2 || (!currentExo && delay <= 0)){
+            if (t.getLevel() < 2 || !currentExo){
                 return;
             }
-            float g = Math.max(1,delay);
-            float rate = Mth.clamp(g / (float) 20, 0f, 1f);
-            float inflation;
-            if (currentExo){
-                inflation =1-rate;
-            }else {
-                inflation = rate;
-            }
-            poseStack.pushPose();
-            poseStack.scale(inflation,inflation,inflation);
             this.getParentModel().copyPropertiesTo(exo);
             exo.prepareMobModel(t, v, v1, v5);
             exo.setupAnim(t, v, v1, v2+t.tickCount, v3, v4);
             renderColoredCutoutModel(exo, EXO, poseStack, multiBufferSource, i, t, 1,1,1);
-            poseStack.popPose();
         }
     }
 }

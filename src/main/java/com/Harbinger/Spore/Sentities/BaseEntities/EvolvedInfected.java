@@ -2,9 +2,12 @@ package com.Harbinger.Spore.Sentities.BaseEntities;
 
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Ssounds;
+import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
+import com.Harbinger.Spore.ExtremelySusThings.SporeSavedData;
 import com.Harbinger.Spore.Sentities.ColdEndurance;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Scamper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -58,5 +61,18 @@ public class EvolvedInfected extends Infected {
     @Override
     public boolean removeWhenFarAway(double p_21542_) {
         return this.getLinked() && !(this instanceof Scamper);
+    }
+
+    public boolean ProtoAround(Level level){
+        if (level instanceof ServerLevel serverLevel){
+            SporeSavedData data = SporeSavedData.getDataLocation(serverLevel);
+            boolean val = !MatriarchDataStorage.MATRIARCH_LIST.isEmpty();
+            if (data != null && data.getAmountOfHiveminds() > 0 || val){
+                return true;
+            }else {
+                return Math.random() < 0.5f;
+            }
+        }
+        return false;
     }
 }

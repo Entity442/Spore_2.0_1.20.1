@@ -234,7 +234,7 @@ public class Slasher extends EvolvedInfected implements ArmorPersentageBypass, V
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor p_146746_, DifficultyInstance p_146747_,
                                         MobSpawnType p_146748_, @Nullable SpawnGroupData p_146749_,
                                         @Nullable CompoundTag p_146750_) {
-        SlasherVariants variant = Util.getRandom(SlasherVariants.values(), this.random);
+        SlasherVariants variant = ProtoAround(level()) ? Util.getRandom(SlasherVariants.values(), this.random) : SlasherVariants.DEFAULT;
         setVariant(variant);
         return super.finalizeSpawn(p_146746_, p_146747_, p_146748_, p_146749_, p_146750_);
     }

@@ -438,7 +438,7 @@ public class Howler extends EvolvedInfected implements VariantKeeper, ArmorPerse
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor p_146746_, DifficultyInstance p_146747_,
                                         MobSpawnType p_146748_, @Nullable SpawnGroupData p_146749_,
                                         @Nullable CompoundTag p_146750_) {
-        HowlerVariants variant = Util.getRandom(HowlerVariants.values(), this.random);
+        HowlerVariants variant = ProtoAround(level()) ? Util.getRandom(HowlerVariants.values(), this.random) : HowlerVariants.DEFAULT;
         setVariant(variant);
         return super.finalizeSpawn(p_146746_, p_146747_, p_146748_, p_146749_, p_146750_);
     }

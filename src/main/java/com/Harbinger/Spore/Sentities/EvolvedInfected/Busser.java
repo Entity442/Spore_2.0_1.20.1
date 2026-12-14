@@ -33,7 +33,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
@@ -324,7 +323,7 @@ public class Busser extends EvolvedInfected implements Carrier, FlyingInfected, 
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor p_146746_, DifficultyInstance p_146747_,
                                         MobSpawnType p_146748_, @Nullable SpawnGroupData p_146749_,
                                         @Nullable CompoundTag p_146750_) {
-        BusserVariants variant = Util.getRandom(BusserVariants.values(), this.random);
+        BusserVariants variant = ProtoAround(level()) ? Util.getRandom(BusserVariants.values(), this.random) : BusserVariants.DEFAULT;
         setVariant(variant);
         if (this.getTypeVariant() == 1){
             AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
@@ -334,7 +333,6 @@ public class Busser extends EvolvedInfected implements Carrier, FlyingInfected, 
         }
         return super.finalizeSpawn(p_146746_, p_146747_, p_146748_, p_146749_, p_146750_);
     }
-
 
 
 
