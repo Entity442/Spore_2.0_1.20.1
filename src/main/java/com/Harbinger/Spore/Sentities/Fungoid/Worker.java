@@ -10,6 +10,7 @@ import com.Harbinger.Spore.Sentities.MovementControls.WaterXlandMovement;
 import com.Harbinger.Spore.Sentities.Projectile.ThrownTumor;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -110,6 +111,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         if (shootTimeOut > 0) shootTimeOut--;
     }
     public void travel(Vec3 vec3) {
+        boolean lv1 = getLevel() == 0;
         float swimValue1 = getTailType() == WorkerTail.WATER.getLevel() ? 0.35f : 0;
         float swimValue2 = getLegType() == WorkerLegs.WATER.getLevel() ? 0.5f : 0;
         float combine = swimValue1 + swimValue2;
@@ -125,7 +127,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
                 super.travel(vec3);
             }
         } else {
-            super.travel(swimValue2 > 0 || legOffset > 0 ? vec3.scale(0.1) : vec3);
+            super.travel(swimValue2 > 0 || legOffset > 0 ? vec3.scale(0.1) : lv1 ? vec3.scale(1.1) : vec3);
         }
     }
     @Override
@@ -293,7 +295,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         goalSelector.addGoal(2,new FleeUntilUnseenGoal(this){
             @Override
             public boolean canUse() {
-                return getLevel() == 0 && !shouldAttack() && super.canUse();
+                return !shouldAttack() && super.canUse();
             }
         });
         goalSelector.addGoal(3, new WorkerSplitGoal(this));
@@ -509,7 +511,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         @Override
         public boolean canUse() {
             if (worker.level().isClientSide) return false;
-            if (worker.getLevel() > 0) return false;
+            if (worker.getLevel() == 0) return false;
             if (worker.shouldAttack()) return false;
             return worker.isAlive();
         }
@@ -519,7 +521,8 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
             if (!(worker.level() instanceof ServerLevel serverLevel)) return;
             Vec3 center = worker.position();
             float yaw = worker.getYRot();
-            for (int i = 0;i<worker.getLevel();i++){
+            serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0, 0, 0, 1);
+            for (int i = 0;i<=worker.getLevel();i++){
                 spawnChild(serverLevel, center, yaw, worker);
             }
             worker.discard();
@@ -570,8 +573,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
                     Worker.class, box,
                     w -> w != worker
                             && w.isAlive()
-                            && (w.getLevel() == FungoidLevels.MEDIUM.getLevel()
-                            || w.getLevel() == FungoidLevels.SMALL.getLevel())
+                            && (w.getLevel() < 2)
             );
             Worker best = null;
             double bestDist = Double.MAX_VALUE;
@@ -599,13 +601,15 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
 
         @Override
         public void tick() {
-            if (mergeTarget == null || worker.tickCount % 20 != 0) return;
+            if (mergeTarget == null && worker.tickCount % 10 != 0) return;
 
             worker.getLookControl().setLookAt(mergeTarget, 30f, 30f);
 
             double distSq = worker.distanceToSqr(mergeTarget);
-            if (distSq <= MERGE_DISTANCE_SQ && worker.random.nextInt(5) == 0) {
-                performMerge();
+            if (distSq <= MERGE_DISTANCE_SQ) {
+                if (worker.random.nextInt(5) == 0 && mergeTarget.isAlive()){
+                    performMerge();
+                }
                 return;
             }
             PathNavigation nav = worker.getNavigation();

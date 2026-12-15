@@ -49,7 +49,7 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
     protected void scale(Worker worker, PoseStack poseStack, float value) {
         int i = worker.getGrowAnim();
         if (i > 0){
-            float val = 0.75f + (0.25f * (1f/i));
+            float val = 0.5f + (0.5f * (1f/i));
             poseStack.scale(val,val,val);
         }
         super.scale(worker, poseStack, value);
