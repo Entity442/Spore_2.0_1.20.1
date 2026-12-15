@@ -589,7 +589,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
 
         @Override
         public boolean canContinueToUse() {
-            if (mergeTarget == null || !mergeTarget.isAlive()) return false;
+            if (mergeTarget == null || !mergeTarget.isAlive() || mergeTarget.getLevel() > 1) return false;
             if (worker.getLevel() > 0) return false;
             if (worker.getHealth() < worker.getMaxHealth()) return false;
             return !(worker.distanceToSqr(mergeTarget) > SEARCH_RANGE * SEARCH_RANGE);
