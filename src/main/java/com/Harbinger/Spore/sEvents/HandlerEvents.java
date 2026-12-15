@@ -132,6 +132,7 @@ public class HandlerEvents {
         List<Hyper> hyper = new ArrayList<>();
         List<Organoid> organoid = new ArrayList<>();
         List<ScentEntity> scent = new ArrayList<>();
+        List<Fungoid> fungoid = new ArrayList<>();
 
         for (Entity entity : level.getAllEntities()) {
             if (!SConfig.SERVER.despawn_blacklist.get().contains(entity.getEncodeId()) &&
@@ -142,6 +143,7 @@ public class HandlerEvents {
                 else if (entity instanceof Hyper h) hyper.add(h);
                 else if (entity instanceof ScentEntity s) scent.add(s);
                 else if (entity instanceof Infected i) infected.add(i);
+                else if (entity instanceof Fungoid i) fungoid.add(i);
                 else if (entity instanceof AcidBall i) projectileExcess.add(i);
                 else if (entity instanceof BileProjectile i) projectileExcess.add(i);
                 else if (entity instanceof StingerProjectile i) projectileExcess.add(i);
@@ -157,6 +159,7 @@ public class HandlerEvents {
         despawnExcess(level, hyper, SConfig.SERVER.max_hyper_cap.get());
         despawnExcess(level, organoid, SConfig.SERVER.max_organoid_cap.get());
         despawnExcess(level, scent, SConfig.SERVER.max_scent_cap.get());
+        despawnExcess(level, fungoid, SConfig.SERVER.max_scent_cap.get());
         despawnExcess(level, projectileExcess, 100);
     }
 

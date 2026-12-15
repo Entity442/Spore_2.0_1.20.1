@@ -39,6 +39,7 @@ public class SConfig {
         public final ForgeConfigSpec.ConfigValue<Integer> max_hyper_cap;
         public final ForgeConfigSpec.ConfigValue<Integer> max_organoid_cap;
         public final ForgeConfigSpec.ConfigValue<Integer> max_scent_cap;
+        public final ForgeConfigSpec.ConfigValue<Integer> max_fungoid_cap;
         public final ForgeConfigSpec.ConfigValue<Boolean> dissableDespawnSystem;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> despawn_blacklist;
 
@@ -703,6 +704,7 @@ public class SConfig {
             this.max_hyper_cap = builder.define("Maximum number of hyper infected",20);
             this.max_organoid_cap = builder.define("Maximum number of organoids",40);
             this.max_scent_cap = builder.define("Maximum number of scents",30);
+            this.max_fungoid_cap = builder.define("Maximum number of fungoids",20);
             this.dissableDespawnSystem = builder.define("Dissable despawn system?",false);
             this.despawn_blacklist = builder.defineList("Mobs that will not be despawned by the system",
                     Lists.newArrayList("spore:proto","spore:cradle","spore:reconstructor","spore:gastgaber","spore:vanguard","spore:reaper","spore:specter","spore:inf_construct","spore:scamper") , o -> o instanceof String);

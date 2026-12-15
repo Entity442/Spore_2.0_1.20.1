@@ -50,6 +50,14 @@ public class MatriarchConfig {
         public final ForgeConfigSpec.ConfigValue<Integer> cradleEvoBiomass;
         public final ForgeConfigSpec.ConfigValue<Integer> cradleHyperBiomass;
         public final ForgeConfigSpec.ConfigValue<Integer> cradleBiomassCost;
+        public final ForgeConfigSpec.ConfigValue<Double> worker_armor;
+        public final ForgeConfigSpec.ConfigValue<Double> worker_hardening_reduction;
+        public final ForgeConfigSpec.ConfigValue<Double> worker_hp_small;
+        public final ForgeConfigSpec.ConfigValue<Double> worker_hp_medium;
+        public final ForgeConfigSpec.ConfigValue<Double> worker_hp_big;
+        public final ForgeConfigSpec.ConfigValue<Double> worker_damage_small;
+        public final ForgeConfigSpec.ConfigValue<Double> worker_damage_medium;
+        public final ForgeConfigSpec.ConfigValue<Double> worker_damage_big;
         public Server(ForgeConfigSpec.Builder builder) {
             builder.push("The Lists for Mobs and their variants that the Matriarch will use").comment("mob:id|variant|biomass_cost");
             this.basic = builder.defineList("Basic units",
@@ -140,6 +148,19 @@ public class MatriarchConfig {
             this.cradleHyperBiomass = builder.comment("Default 20").defineInRange("The Default Amount of Biomass Harvested from Hyper Infected", 20, 0, Integer.MAX_VALUE);
             this.cradleBiomassCost = builder.comment("Default 20").defineInRange("The Default Amount of Biomass a Placenta need to Form", 20, 0, Integer.MAX_VALUE);
             builder.pop();
+            builder.push("Fungoids");
+            builder.push("Worker");
+            this.worker_armor = builder.comment("Default 5").defineInRange("The General Armor value for a Worker", 5, 1, Double.MAX_VALUE);
+            this.worker_hardening_reduction = builder.comment("Default 20%").defineInRange("The General Damage reduction of the keratin of a level 3 Worker", 20, 1, Double.MAX_VALUE);
+            this.worker_damage_small = builder.comment("Default 5").defineInRange("The Damage value for a Worker level 1", 5, 1, Double.MAX_VALUE);
+            this.worker_damage_medium = builder.comment("Default 12").defineInRange("The Damage value for a Worker level 2", 12, 1, Double.MAX_VALUE);
+            this.worker_damage_big = builder.comment("Default 20").defineInRange("The Damage value for a Worker level 3", 20, 1, Double.MAX_VALUE);
+            this.worker_hp_small = builder.comment("Default 20").defineInRange("The Health value for a Worker level 1", 20, 1, Double.MAX_VALUE);
+            this.worker_hp_medium = builder.comment("Default 55").defineInRange("The Health value for a Worker level 2", 55, 1, Double.MAX_VALUE);
+            this.worker_hp_big = builder.comment("Default 85").defineInRange("The Health value for a Worker level 3", 85, 1, Double.MAX_VALUE);
+            builder.pop();
+            builder.pop();
+
         }
     }
 

@@ -1,12 +1,17 @@
 package com.Harbinger.Spore.Sentities.Fungoid;
 
+import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
+import com.Harbinger.Spore.Core.Sblocks;
+import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
+import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
 import com.Harbinger.Spore.Sentities.BaseEntities.Fungoid;
 import com.Harbinger.Spore.Sentities.MovementControls.WaterXlandMovement;
 import com.Harbinger.Spore.Sentities.Projectile.ThrownTumor;
 import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -14,25 +19,34 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.JumpControl;
+import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class Worker extends Fungoid implements RangedAttackMob {
+import static com.Harbinger.Spore.ExtremelySusThings.Utilities.biomass;
+
+public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentageBypass {
     private static final EntityDataAccessor<Integer> ARM_TYPE = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LEG_TYPE = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TAIL_TYPE = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> EXOSKELETON = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> MODEL_HEIGHT = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> FUNGOID_GROW_AN = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     public static final float SWIM_VALUE = -1.5f;
     public int shootTimeOut;
     public int legOffset = 0;
@@ -50,14 +64,38 @@ public class Worker extends Fungoid implements RangedAttackMob {
     }
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, SConfig.SERVER.brute_hp.get() * SConfig.SERVER.global_health.get())
+                .add(Attributes.MAX_HEALTH, MatriarchConfig.SERVER.worker_hp_small.get() * SConfig.SERVER.global_health.get())
                 .add(Attributes.MOVEMENT_SPEED, 0.2)
-                .add(Attributes.ATTACK_DAMAGE, SConfig.SERVER.brute_damage.get() * SConfig.SERVER.global_damage.get())
-                .add(Attributes.ARMOR, SConfig.SERVER.brute_armor.get() * SConfig.SERVER.global_armor.get())
-                .add(Attributes.FOLLOW_RANGE, 64)
+                .add(Attributes.ATTACK_DAMAGE, MatriarchConfig.SERVER.worker_damage_small.get() * SConfig.SERVER.global_damage.get())
+                .add(Attributes.ARMOR, MatriarchConfig.SERVER.worker_armor.get() * SConfig.SERVER.global_armor.get())
+                .add(Attributes.FOLLOW_RANGE, 48)
                 .add(Attributes.ATTACK_KNOCKBACK, 1)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1);
-
+    }
+    public void updateAttributes(){
+        int i = getLevel();
+        AttributeInstance hp = getAttribute(Attributes.MAX_HEALTH);
+        AttributeInstance damage = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (hp != null){
+            hp.setBaseValue(getHealthPerLevel(i));
+        }
+        if (damage != null){
+            damage.setBaseValue(getDamagePerLevel(i));
+        }
+    }
+    private double getHealthPerLevel(int i){
+        return switch (i) {
+            case 1 -> MatriarchConfig.SERVER.worker_hp_medium.get() * SConfig.SERVER.global_health.get();
+            case 2 -> MatriarchConfig.SERVER.worker_hp_big.get() * SConfig.SERVER.global_health.get();
+            default -> MatriarchConfig.SERVER.worker_hp_small.get() * SConfig.SERVER.global_health.get();
+        };
+    }
+    private double getDamagePerLevel(int i){
+        return switch (i) {
+            case 1 -> MatriarchConfig.SERVER.worker_damage_medium.get() * SConfig.SERVER.global_damage.get();
+            case 2 -> MatriarchConfig.SERVER.worker_damage_big.get() * SConfig.SERVER.global_damage.get();
+            default -> MatriarchConfig.SERVER.worker_damage_small.get() * SConfig.SERVER.global_damage.get();
+        };
     }
     public void countCounters(){
         if (meleeTimeOut > 0) meleeTimeOut--;
@@ -68,11 +106,14 @@ public class Worker extends Fungoid implements RangedAttackMob {
         if (shootTimeOut > 0) shootTimeOut--;
     }
     public void travel(Vec3 vec3) {
+        float swimValue1 = getTailType() == WorkerTail.WATER.getLevel() ? 0.35f : 0;
+        float swimValue2 = getLegType() == WorkerLegs.WATER.getLevel() ? 0.5f : 0;
+        float combine = swimValue1 + swimValue2;
         if (this.isEffectiveAi() && this.isInFluidType()) {
-            float swimValue1 = getTailType() == WorkerTail.WATER.getLevel() ? 0.35f : 0;
-            float swimValue2 = getLegType() == WorkerLegs.WATER.getLevel() ? 0.5f : 0;
-            float combine = swimValue1 + swimValue2;
             if (combine > 0){
+                if (horizontalCollision){
+                    this.addDeltaMovement(new Vec3(0,0.1,0));
+                }
                 this.moveRelative(0.1F, vec3);
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 this.setDeltaMovement(this.getDeltaMovement().scale(combine));
@@ -80,12 +121,19 @@ public class Worker extends Fungoid implements RangedAttackMob {
                 super.travel(vec3);
             }
         } else {
-            super.travel(vec3);
+            super.travel(swimValue2 > 0 || legOffset > 0 ? vec3.scale(0.1) : vec3);
         }
     }
     @Override
     public boolean removeWhenFarAway(double p_21542_) {
         return false;
+    }
+    @Override
+    public boolean addEffect(MobEffectInstance instance, @org.jetbrains.annotations.Nullable Entity entity) {
+        if (instance.getEffect().getCategory() == MobEffectCategory.HARMFUL && instance.getAmplifier() < 1){
+            return false;
+        }
+        return super.addEffect(instance, entity);
     }
 
     public int getAttackAnimTicks(){
@@ -95,15 +143,20 @@ public class Worker extends Fungoid implements RangedAttackMob {
     @Override
     public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> entityDataAccessor) {
         boolean val = LEG_TYPE.equals(entityDataAccessor);
+        boolean levelUp = LEVEL.equals(entityDataAccessor);
         int i = getLevel();
         int e = getLegType();
         int stepUp = i > 0 ? 1 : 0;
         stepUp = e == 2 ? 2 : stepUp;
-        if (LEVEL.equals(entityDataAccessor) || val){
+        if (levelUp || val){
             if (val){
                 setMaxUpStep(stepUp);
             }
             refreshDimensions();
+        }
+        if (levelUp){
+            updateAttributes();
+            setFungoidGrowAn(20);
         }
         super.onSyncedDataUpdated(entityDataAccessor);
     }
@@ -113,18 +166,15 @@ public class Worker extends Fungoid implements RangedAttackMob {
         boolean offset = legOffset > 0;
         if (getLegType() == WorkerLegs.WATER.getLevel() || offset){
             entityData.set(MODEL_HEIGHT, Mth.lerp(0.025f,height,SWIM_VALUE));
-            if (offset){
-                legOffset--;
-            }
         }else {
             entityData.set(MODEL_HEIGHT, Mth.lerp(0.025f,height,0));
         }
         return entityData.get(MODEL_HEIGHT);
     }
 
-    public void countUpMelee(){
+    public void countUpMelee(int e){
         if (meleeTimeOut < 20){
-            meleeTimeOut++;
+            meleeTimeOut = meleeTimeOut + e;
         }
     }
     public void countUpWater(int i){
@@ -143,8 +193,8 @@ public class Worker extends Fungoid implements RangedAttackMob {
         }
     }
     public void countUpStep(){
-        if (stepUpTicks < 10 && getLevel() == FungoidLevels.LARGE.getLevel()){
-            stepUpTicks++;
+        if (stepUpTicks < 30 && getLevel() == FungoidLevels.LARGE.getLevel()){
+            stepUpTicks = stepUpTicks + 5;
         }
     }
 
@@ -154,9 +204,39 @@ public class Worker extends Fungoid implements RangedAttackMob {
             countUpDamageTicks(5);
         }
         if (getExoskeleton()){
-            val = val * 0.8f;
+            val = (float) (val * (1 - (0.01f * MatriarchConfig.SERVER.worker_hardening_reduction.get())));
         }
         return super.hurt(source, val);
+    }
+
+    protected void breakNearbyBlocks() {
+        int i = getLevel();
+        if (i <= 0){
+            return;
+        }
+        double breaking = i == 1 ? SConfig.SERVER.hyper_bd.get() : SConfig.SERVER.calamity_bd.get();
+        MoveControl moveControl1 = getMoveControl();
+        boolean below = moveControl1.getWantedY() < getY()- 1;
+        boolean above = moveControl1.getWantedY() < getY()+ 1;
+        double digVal = below ? -0.5 : above ? 1 : 0.5;
+        AABB aabb = getBoundingBox().inflate(0.2D).move(0, digVal, 0);
+        for (BlockPos pos : BlockPos.betweenClosed(
+                Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ),
+                Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
+
+            BlockState state = level().getBlockState(pos);
+            float value = state.getDestroySpeed(this.level(),pos);
+            if (breaking > value  || state.is(biomass)) {
+                interactBlock(pos, level());
+            }
+        }
+    }
+    public boolean interactBlock(BlockPos blockPos, Level level) {
+        BlockState state = level.getBlockState(blockPos);
+        if (state.is(biomass)){
+            return level.setBlock(blockPos, Sblocks.MEMBRANE_BLOCK.get().defaultBlockState(), 3);
+        }
+        return level.destroyBlock(blockPos, false, this);
     }
 
     @Override
@@ -165,16 +245,26 @@ public class Worker extends Fungoid implements RangedAttackMob {
         if (attackTick > 0){
             attackTick--;
         }
-
+        if (legOffset > 0){
+            legOffset--;
+        }
+        tickAnim();
 
         if (tickCount % 20 == 0 && !level().isClientSide){
-            if (this.isInWater()){
+            boolean water = isInWater();
+            if (horizontalCollision || (water && verticalCollisionBelow)){
+                breakNearbyBlocks();
+            }
+            if (water){
                 countUpWater(2);
             }
             if (tickCount % 40 == 0){
+                if (getHealth() < getMaxHealth()){
+                    heal(1);
+                }
                 countCounters();
                 WorkerLegs legs;
-                legs = waterTicks > 5 ? WorkerLegs.WATER : stepUpTicks > 1 ? WorkerLegs.ROUGH : WorkerLegs.NORMAL;
+                legs = waterTicks > 5 ? WorkerLegs.WATER : stepUpTicks > 5 ? WorkerLegs.ROUGH : WorkerLegs.NORMAL;
                 setLegType(legs);
                 setExoskeletonP(damageTicks > 0);
                 WorkerTail tail;
@@ -182,7 +272,7 @@ public class Worker extends Fungoid implements RangedAttackMob {
                 setTailType(tail);
                 setArmType(meleeTimeOut > 10 ? WorkerArms.ATTACK : WorkerArms.NORMAL);
             }
-            if (tickCount % 60 == 0){
+            if (tickCount % 60 == 0 && shootTimeOut <= 0){
                 LivingEntity target = getTarget();
                 if (getTailType() == WorkerTail.RANGED.getLevel() && target != null && target.hasLineOfSight(target)){
                     for (int i = 0;i<random.nextInt(1,3);i++){
@@ -212,6 +302,12 @@ public class Worker extends Fungoid implements RangedAttackMob {
 
     @Override
     public boolean doHurtTarget(Entity entity) {
+        if (entity instanceof  LivingEntity living){
+            if (living.getArmorValue() > 0){
+                countUpMelee(5);
+            }
+            living.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),200,1));
+        }
         attackTick = 10;
         this.level().broadcastEntityEvent(this, (byte)4);
         return super.doHurtTarget(entity);
@@ -234,6 +330,15 @@ public class Worker extends Fungoid implements RangedAttackMob {
         this.entityData.define(TAIL_TYPE, WorkerTail.NORMAL.getLevel());
         this.entityData.define(EXOSKELETON, false);
         this.entityData.define(MODEL_HEIGHT, 0f);
+        this.entityData.define(FUNGOID_GROW_AN, 0);
+    }
+    public int getGrowAnim(){return entityData.get(FUNGOID_GROW_AN);}
+    public void setFungoidGrowAn(int val){entityData.set(FUNGOID_GROW_AN,val);}
+    public void tickAnim(){
+        int i = getGrowAnim();
+        if (i > 0){
+            setFungoidGrowAn(i-1);
+        }
     }
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -296,10 +401,10 @@ public class Worker extends Fungoid implements RangedAttackMob {
         if (e == type.getLevel()){
             return;
         }
-        if (type.getLevel() == WorkerTail.RANGED.getLevel()){
-            shootTimeOut = 2;
-        }
         if (getLevel() > FungoidLevels.SMALL.getLevel()){
+            if (type.getLevel() == WorkerTail.RANGED.getLevel()){
+                shootTimeOut = 3;
+            }
             setTailType(type.getLevel());
         }
     }
@@ -320,9 +425,19 @@ public class Worker extends Fungoid implements RangedAttackMob {
         double dx = livingEntity.getX() - this.getX();
         double dy = livingEntity.getY() + livingEntity.getEyeHeight();
         double dz = livingEntity.getZ() - this.getZ();
+        tumor.setMobEffect(Seffects.MYCELIUM.get());
         tumor.moveTo(position().add(vec3));
         tumor.shoot(dx, dy - tumor.getY() + Math.hypot(dx, dz) * 0.1F, dz, 2f, 8.0F);
         level().addFreshEntity(tumor);
+    }
+
+    @Override
+    public float amountOfDamage(float value) {
+        if (getArmType() == WorkerArms.ATTACK.getLevel()){
+            int i = getLevel();
+            return (float) (0.1f * getDamagePerLevel(i));
+        }
+        return value;
     }
 
     private static class FungoidJumpControl extends JumpControl{
@@ -348,9 +463,8 @@ public class Worker extends Fungoid implements RangedAttackMob {
         public void tick() {
             super.tick();
             if (tickCount % 5 == 0 && mob instanceof Worker worker){
-                worker.countUpMelee();
                 LivingEntity livingentity = this.mob.getTarget();
-                if (livingentity != null && livingentity.distanceToSqr(mob) > 100 && !mob.isInWater()){
+                if (livingentity != null && livingentity.distanceToSqr(mob) > 100 && (!mob.isInWater() || !livingentity.isInWater())){
                     worker.countUpRange();
                 }
             }
