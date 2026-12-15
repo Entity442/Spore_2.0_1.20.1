@@ -439,9 +439,9 @@ public class Worker_lv1Model<T extends LivingEntity> extends EntityModel<T> impl
 		float moveValue = Mth.cos(limbSwing * 0.5F) * 0.75F * limbSwingAmount;
 		float val = Mth.sin(ageInTicks/7)/12;
 		if (!(limbSwingAmount > -0.15F && limbSwingAmount < 0.15F)){
-			animateTentacleY(LeftFrontFoot,moveValue);
+			animateTentacleY(LeftFrontFoot,-moveValue);
 			animateTentacleY(LeftBackFoot,-moveValue);
-			animateTentacleY(RightFrontFoot,-moveValue);
+			animateTentacleY(RightFrontFoot,moveValue);
 			animateTentacleY(RightBackFoot,moveValue);
 		}
 		animateTentacleY(RightArm,Mth.sin(ageInTicks/6)/6);
