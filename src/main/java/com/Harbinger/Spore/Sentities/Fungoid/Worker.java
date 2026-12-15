@@ -1,10 +1,8 @@
 package com.Harbinger.Spore.Sentities.Fungoid;
 
-import com.Harbinger.Spore.Core.MatriarchConfig;
-import com.Harbinger.Spore.Core.SConfig;
-import com.Harbinger.Spore.Core.Sblocks;
-import com.Harbinger.Spore.Core.Seffects;
+import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
+import com.Harbinger.Spore.Sentities.AI.FleeUntilUnseenGoal;
 import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
 import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
 import com.Harbinger.Spore.Sentities.BaseEntities.Fungoid;
@@ -16,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -27,8 +26,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.JumpControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -37,6 +38,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumSet;
+import java.util.List;
 
 import static com.Harbinger.Spore.ExtremelySusThings.Utilities.biomass;
 
@@ -286,9 +290,17 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     @Override
     protected void registerGoals() {
         addTargettingGoals();
-        goalSelector.addGoal(3,new FungoidMeleeAttackGoal(this));
-        goalSelector.addGoal(4, new RandomStrollGoal(this,1));
-        goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(2,new FleeUntilUnseenGoal(this){
+            @Override
+            public boolean canUse() {
+                return getLevel() == 0 && !shouldAttack() && super.canUse();
+            }
+        });
+        goalSelector.addGoal(3, new WorkerSplitGoal(this));
+        goalSelector.addGoal(3, new WorkerMergeGoal(this));
+        goalSelector.addGoal(4,new FungoidMeleeAttackGoal(this));
+        goalSelector.addGoal(5, new RandomStrollGoal(this,1));
+        goalSelector.addGoal(6, new RandomLookAroundGoal(this));
     }
 
     @Override
@@ -321,6 +333,17 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         } else {
             super.handleEntityEvent(value);
         }
+    }
+    public boolean shouldAttack(){
+        if (horizontalCollision){
+            return true;
+        }
+        int level = getLevel();
+        double health = getHealth();
+        if (level == 0){
+            return health > (getMaxHealth() * 0.75);
+        }
+        return health > (getMaxHealth() * 0.5);
     }
 
     public void defineSynchedData() {
@@ -413,12 +436,6 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     }
 
     @Override
-    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor p_21434_, DifficultyInstance p_21435_, MobSpawnType p_21436_, @Nullable SpawnGroupData p_21437_, @Nullable CompoundTag p_21438_) {
-        setLevel(Util.getRandom(FungoidLevels.values(), this.random));
-        return super.finalizeSpawn(p_21434_, p_21435_, p_21436_, p_21437_, p_21438_);
-    }
-
-    @Override
     public void performRangedAttack(LivingEntity livingEntity, float v) {
         Vec3 vec3 = (new Vec3(0.5, 3.5, 0.0D)).yRot(-this.getYRot() * ((float)Math.PI / 180F) - ((float)Math.PI / 2F));
         ThrownTumor tumor = new ThrownTumor(level(), this);
@@ -460,6 +477,16 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         }
 
         @Override
+        public boolean canUse() {
+            return shouldAttack() && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return shouldAttack() && super.canContinueToUse();
+        }
+
+        @Override
         public void tick() {
             super.tick();
             if (tickCount % 5 == 0 && mob instanceof Worker worker){
@@ -472,4 +499,136 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     }
 
 
+    public static class WorkerSplitGoal extends Goal {
+        private final Worker worker;
+        public WorkerSplitGoal(Worker worker) {
+            this.worker = worker;
+            this.setFlags(EnumSet.noneOf(Flag.class));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (worker.level().isClientSide) return false;
+            if (worker.getLevel() > 0) return false;
+            if (worker.shouldAttack()) return false;
+            return worker.isAlive();
+        }
+
+        @Override
+        public void start() {
+            if (!(worker.level() instanceof ServerLevel serverLevel)) return;
+            Vec3 center = worker.position();
+            float yaw = worker.getYRot();
+            for (int i = 0;i<worker.getLevel();i++){
+                spawnChild(serverLevel, center, yaw, worker);
+            }
+            worker.discard();
+        }
+
+        private void spawnChild(ServerLevel level, Vec3 pos, float yaw, Worker parent) {
+            float damage = parent.getMaxHealth() - parent.getHealth();
+            damage = damage * 0.3f;
+            Worker child = new Worker(Sentities.WORKER.get(), level);
+            child.moveTo(pos.x, pos.y, pos.z, yaw, 0f);
+            child.setHealth(child.getMaxHealth() - damage);
+            level.addFreshEntity(child);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return false;
+        }
+    }
+    public static class WorkerMergeGoal extends Goal {
+        private static final double SEARCH_RANGE = 24.0;
+        private static final double MERGE_DISTANCE_SQ = 4.0; // ~2 blocks
+
+        private final Worker worker;
+        private Worker mergeTarget;
+        public WorkerMergeGoal(Worker worker) {
+            this.worker = worker;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (worker.level().isClientSide) return false;
+            if (worker.getLevel() > 0) return false;
+            if (worker.getHealth() < worker.getMaxHealth()) return false;
+            if (!worker.isAlive()) return false;
+
+            Worker candidate = findMergePartner();
+            if (candidate == null) return false;
+
+            this.mergeTarget = candidate;
+            return true;
+        }
+
+        private Worker findMergePartner() {
+            AABB box = worker.getBoundingBox().inflate(SEARCH_RANGE);
+            List<Worker> workers = worker.level().getEntitiesOfClass(
+                    Worker.class, box,
+                    w -> w != worker
+                            && w.isAlive()
+                            && (w.getLevel() == FungoidLevels.MEDIUM.getLevel()
+                            || w.getLevel() == FungoidLevels.SMALL.getLevel())
+            );
+            Worker best = null;
+            double bestDist = Double.MAX_VALUE;
+            for (Worker w : workers) {
+                double d = worker.distanceToSqr(w);
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = w;
+                }
+            }
+            return best;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (mergeTarget == null || !mergeTarget.isAlive()) return false;
+            if (worker.getLevel() > 0) return false;
+            if (worker.getHealth() < worker.getMaxHealth()) return false;
+            return !(worker.distanceToSqr(mergeTarget) > SEARCH_RANGE * SEARCH_RANGE);
+        }
+
+        @Override
+        public void start() {
+        }
+
+        @Override
+        public void tick() {
+            if (mergeTarget == null || worker.tickCount % 20 != 0) return;
+
+            worker.getLookControl().setLookAt(mergeTarget, 30f, 30f);
+
+            double distSq = worker.distanceToSqr(mergeTarget);
+            if (distSq <= MERGE_DISTANCE_SQ && worker.random.nextInt(5) == 0) {
+                performMerge();
+                return;
+            }
+            PathNavigation nav = worker.getNavigation();
+            if (nav.isDone()) {
+                nav.moveTo(mergeTarget.getX(), mergeTarget.getY(), mergeTarget.getZ(), 1.2);
+            }
+        }
+
+        private void performMerge() {
+            if (mergeTarget == null) return;
+            int level = mergeTarget.getLevel();
+            if (level < FungoidLevels.LARGE.getLevel()) {
+                mergeTarget.setLevel(level == 0 ? FungoidLevels.MEDIUM : FungoidLevels.LARGE);
+                mergeTarget.heal(25);
+                worker.discard();
+            }
+            mergeTarget = null;
+        }
+
+        @Override
+        public void stop() {
+            mergeTarget = null;
+            worker.getNavigation().stop();
+        }
+    }
 }

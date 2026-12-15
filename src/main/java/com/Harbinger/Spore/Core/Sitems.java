@@ -417,6 +417,9 @@ public class Sitems {
     public  static final RegistryObject<Item> MATRIARCH_SPAWNEGG = ITEMS.register("matriarch_spawnegg",
             () -> new SporeSpawnEgg(Sentities.MATRIARCH,-1,SpawnEggType.DIVINITY));
 
+    public  static final RegistryObject<Item> WORKER = ITEMS.register("worker_spawnegg",
+            () -> new SporeSpawnEgg(Sentities.WORKER,-1,SpawnEggType.DIVINITY));
+
     public  static final RegistryObject<Item> ACID = ITEMS.register("acid",
             () -> new Item( new Item.Properties()));
     public  static final RegistryObject<Item> BILE = ITEMS.register("bile",

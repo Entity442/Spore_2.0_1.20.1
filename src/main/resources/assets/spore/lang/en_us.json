@@ -378,6 +378,7 @@
   "item.spore.uber_spawnegg": "Uberdosis",
   "item.spore.cradle_spawnegg": "Cradle",
   "item.spore.sinker_spawnegg": "Sinker",
+  "item.spore.worker_spawnegg": "Worker",
 
 
   "item.spore.matriarch_spawnegg": "Matriarch",
@@ -480,6 +481,7 @@
   "entity.spore.sinker": "Sinker",
   "entity.spore.cradle": "Cradle",
   "entity.spore.fungoid_blob": "Placenta",
+  "entity.spore.worker": "Worker",
 
 
 
@@ -670,6 +672,7 @@
   "spore.name.organoid": "Organoid",
   "spore.name.calamity": "Calamity",
   "spore.name.divinity": "Divinity",
+  "spore.name.fungoid": "Fungoid",
   "spore.name.experiment": "Experiment",
   "spore.name.unknown": "Abnormal",
   "spore.name.reagent_type1": "Any type",
