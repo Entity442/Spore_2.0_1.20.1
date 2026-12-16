@@ -78,6 +78,6 @@ public class WorkerLevel3BaseArms<T extends Worker> extends EntityModel<T> imple
 
 	@Override
 	public List<ModelPart> getLeftArm() {
-		return List.of(left_lower_arm_2);
+		return List.of(lvl2_worker_base_arms,left_lower_arm_2);
 	}
 }

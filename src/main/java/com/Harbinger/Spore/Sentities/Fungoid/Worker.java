@@ -6,9 +6,9 @@ import com.Harbinger.Spore.Sentities.AI.FleeUntilUnseenGoal;
 import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
 import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
 import com.Harbinger.Spore.Sentities.BaseEntities.Fungoid;
+import com.Harbinger.Spore.Sentities.MovementControls.SmoothLookControl;
 import com.Harbinger.Spore.Sentities.MovementControls.WaterXlandMovement;
 import com.Harbinger.Spore.Sentities.Projectile.ThrownTumor;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -32,6 +32,8 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -66,6 +68,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         jumpControl = new Worker.FungoidJumpControl(this);
         this.moveControl = new WaterXlandMovement(this);
         this.navigation = new HybridPathNavigation(this,this.level());
+        this.lookControl = new SmoothLookControl(this,3.0f,2.0f, 0.1f);
     }
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -223,9 +226,12 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         double breaking = i == 1 ? SConfig.SERVER.hyper_bd.get() : SConfig.SERVER.calamity_bd.get();
         MoveControl moveControl1 = getMoveControl();
         boolean below = moveControl1.getWantedY() < getY()- 1;
-        boolean above = moveControl1.getWantedY() < getY()+ 1;
-        double digVal = below ? -0.5 : above ? 1 : 0.5;
+        boolean above = moveControl1.getWantedY() > getY()+1;
+        double digVal = below ? -1 : above ? 1.5 : 0.5;
         AABB aabb = getBoundingBox().inflate(0.2D).move(0, digVal, 0);
+        if (above){
+            countUpStep();
+        }
         for (BlockPos pos : BlockPos.betweenClosed(
                 Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ),
                 Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
@@ -435,6 +441,13 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     }
     public boolean canUseItem(){
         return getLevel() > FungoidLevels.SMALL.getLevel() && getArmType() == WorkerArms.NORMAL.getLevel();
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor p_21434_, DifficultyInstance p_21435_, MobSpawnType p_21436_, @Nullable SpawnGroupData p_21437_, @Nullable CompoundTag p_21438_) {
+        this.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.BREAD));
+        this.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.PORKCHOP));
+        return super.finalizeSpawn(p_21434_, p_21435_, p_21436_, p_21437_, p_21438_);
     }
 
     @Override

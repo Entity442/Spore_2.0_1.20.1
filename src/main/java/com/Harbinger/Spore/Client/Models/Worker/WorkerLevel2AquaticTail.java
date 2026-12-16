@@ -100,7 +100,7 @@ public class WorkerLevel2AquaticTail<T extends Worker> extends EntityModel<T> im
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
 		float moveValue;
 		if (!(limbSwingAmount > -0.05F && limbSwingAmount < 0.15F)){
-			moveValue = Mth.cos(limbSwing * 0.8F) * 0.8F * limbSwingAmount;
+			moveValue = Mth.cos(limbSwing * 0.2F) * 0.4F * limbSwingAmount;
 		}else {
 			moveValue = Mth.cos(ageInTicks/8)/8;
 		}

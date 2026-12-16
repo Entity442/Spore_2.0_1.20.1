@@ -68,7 +68,7 @@ public abstract class AbstractWorkerBodyPart  extends RenderLayer<Worker, Entity
         }
     }
 
-    private void renderPart(PoseStack poseStack, MultiBufferSource bufferSource, int light,
+    protected void renderPart(PoseStack poseStack, MultiBufferSource bufferSource, int light,
                             Worker t, float limbSwing, float limbSwingAmount,
                             float ageInTicks, float netHeadYaw, float headPitch, float partialTick,
                             int level, int leg, float scale) {

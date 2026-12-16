@@ -5,13 +5,18 @@ import com.Harbinger.Spore.Client.Models.Worker.*;
 import com.Harbinger.Spore.Sentities.Fungoid.*;
 import com.Harbinger.Spore.Spore;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 
 public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> {
     private final EntityModel<Worker> smallModel = getModel();
@@ -29,7 +34,7 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
         largeModel = new WorkerLevel3BaseBody<>();
         this.addLayer(new WorkerLegLayer(this));
         this.addLayer(new WorkerTailLayer(this));
-        this.addLayer(new WorkerArm(this));
+        this.addLayer(new WorkerArm(this,context.getItemInHandRenderer()));
         this.addLayer(new WorkerExo(this));
     }
 
@@ -190,6 +195,7 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
         }
     }
     public static class WorkerArm extends AbstractWorkerBodyPart {
+        private final ItemInHandRenderer itemInHandRenderer;
         private final EntityModel<Worker> lv2arms = new WorkerLevel2BaseArms<>();
         private final EntityModel<Worker> lv3arms = new WorkerLevel3BaseArms<>();
         private final EntityModel<Worker> lv2Sarms = new WorkerLevel2ScytheArms<>();
@@ -200,8 +206,9 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
                 "textures/entity/worker/worker_lvl3alvl2_scythearms_texture.png");
 
 
-        public WorkerArm(RenderLayerParent<Worker, EntityModel<Worker>> p_117346_) {
+        public WorkerArm(RenderLayerParent<Worker, EntityModel<Worker>> p_117346_, ItemInHandRenderer itemInHandRenderer) {
             super(p_117346_);
+            this.itemInHandRenderer = itemInHandRenderer;
         }
 
         @Override
@@ -231,6 +238,50 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
         @Override
         public int getBodyPartType(Worker T) {
             return T.getArmType();
+        }
+
+        @Override
+        protected void renderPart(PoseStack poseStack, MultiBufferSource bufferSource, int light, Worker t, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float partialTick, int level, int leg, float scale) {
+            EntityModel<Worker> model = getModel(level, leg);
+            ResourceLocation texture = getResource(level, leg);
+
+            poseStack.pushPose();
+            poseStack.scale(scale, scale, scale);
+
+            this.getParentModel().copyPropertiesTo(model);
+            model.prepareMobModel(t, limbSwing, limbSwingAmount, partialTick);
+            model.setupAnim(t, limbSwing, limbSwingAmount, ageInTicks + t.tickCount, netHeadYaw, headPitch);
+            renderColoredCutoutModel(model, texture, poseStack, bufferSource, light, t, 1, 1, 1);
+            if (!(model instanceof ArmPositioning armPositioning)){
+                poseStack.popPose();
+                return;
+            }
+            ItemStack stack = t.getMainHandItem();
+            poseStack.pushPose();
+            {
+                for(ModelPart part : armPositioning.getRightArm()){
+                    part.translateAndRotate(poseStack);
+                }
+                poseStack.translate(0.1, 0.45, -0.2);
+                poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+                poseStack.scale(1.25f, 1.25f, 1.5f);
+                itemInHandRenderer.renderItem(t,stack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,poseStack,bufferSource,light);
+            }
+            poseStack.popPose();
+            ItemStack offStack = t.getOffhandItem();
+            poseStack.pushPose();
+            {
+                for(ModelPart part : armPositioning.getLeftArm()){
+                    part.translateAndRotate(poseStack);
+                }
+                poseStack.translate(0.1, 0.45, -0.2);
+                poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+                poseStack.scale(1.25f, 1.25f, 1.25f);
+                itemInHandRenderer.renderItem(t,offStack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,poseStack,bufferSource,light);
+            }
+            poseStack.popPose();
+
+            poseStack.popPose();
         }
     }
     public static class WorkerExo extends RenderLayer<Worker, EntityModel<Worker>> {
