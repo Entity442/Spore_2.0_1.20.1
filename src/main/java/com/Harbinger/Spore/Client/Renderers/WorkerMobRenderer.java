@@ -63,8 +63,18 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
     @Override
     public void render(Worker worker, float tick, float yaw, PoseStack stack, MultiBufferSource bufferSource, int light) {
         model = worker.getLevel() == FungoidLevels.LARGE.getLevel() ? largeModel : worker.getLevel() == FungoidLevels.MEDIUM.getLevel() ? mediumModel : smallModel;
+        int down = worker.getDigDownTicks();
+        int up = worker.getDigUpTicks();
         stack.pushPose();
         stack.translate(0,worker.getSwimValue(),0);
+        if (down > 0){
+            float value =  - (1.5f * ((float) 1 /down));
+            stack.translate(0,value,0);
+        }
+        if (up > 0){
+            float value =-1.5f + (1.5f * ((float) 1 /down));
+            stack.translate(0,value,0);
+        }
         super.render(worker, tick, yaw, stack, bufferSource, light);
         stack.popPose();
     }

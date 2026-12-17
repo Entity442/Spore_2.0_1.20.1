@@ -1,15 +1,18 @@
 package com.Harbinger.Spore.Sentities.Fungoid;
 
 import com.Harbinger.Spore.Core.*;
+import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.FleeUntilUnseenGoal;
 import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
 import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
 import com.Harbinger.Spore.Sentities.BaseEntities.Fungoid;
+import com.Harbinger.Spore.Sentities.ChunkLoaderMob;
 import com.Harbinger.Spore.Sentities.MovementControls.SmoothLookControl;
 import com.Harbinger.Spore.Sentities.MovementControls.WaterXlandMovement;
 import com.Harbinger.Spore.Sentities.Projectile.ThrownTumor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -17,7 +20,11 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerListener;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -31,7 +38,9 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -42,19 +51,26 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.UUID;
 
 import static com.Harbinger.Spore.ExtremelySusThings.Utilities.biomass;
 
-public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentageBypass {
+public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentageBypass , ChunkLoaderMob, ContainerListener {
     private static final EntityDataAccessor<Integer> ARM_TYPE = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LEG_TYPE = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TAIL_TYPE = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> EXOSKELETON = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> MODEL_HEIGHT = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> FUNGOID_GROW_AN = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<BlockPos> CHECK_POSITION = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Boolean> JOURNEY = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.BOOLEAN);
+    protected SimpleContainer inventory;
     public static final float SWIM_VALUE = -1.5f;
+    public static final int DIG_TIME = 40;
+    public static final int SLOTS = 10;
     public int shootTimeOut;
     public int legOffset = 0;
     public int attackTick = 0;
@@ -63,12 +79,22 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     public int rangedTicks = 0;
     public int damageTicks = 0;
     public int stepUpTicks = 0;
+    public int digDownTicks = 0;
+    public int digUpTicks = 0;
     public Worker(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         jumpControl = new Worker.FungoidJumpControl(this);
         this.moveControl = new WaterXlandMovement(this);
         this.navigation = new HybridPathNavigation(this,this.level());
         this.lookControl = new SmoothLookControl(this,3.0f,2.0f, 0.1f);
+        this.inventory = new SimpleContainer(SLOTS) {
+            @Override
+            public void setChanged() {
+                super.setChanged();
+                Worker.this.containerChanged(this);
+            }
+        };
+        this.inventory.addListener(this);
     }
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -114,6 +140,11 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         if (shootTimeOut > 0) shootTimeOut--;
     }
     public void travel(Vec3 vec3) {
+        boolean dig = digDownTicks > 0 || digUpTicks > 0;
+        if (dig){
+            super.travel(vec3.scale(0.1));
+            return;
+        }
         boolean lv1 = getLevel() == 0;
         float swimValue1 = getTailType() == WorkerTail.WATER.getLevel() ? 0.35f : 0;
         float swimValue2 = getLegType() == WorkerLegs.WATER.getLevel() ? 0.5f : 0;
@@ -232,6 +263,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         if (above){
             countUpStep();
         }
+        boolean add = canPickUpGrief();
         for (BlockPos pos : BlockPos.betweenClosed(
                 Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ),
                 Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
@@ -239,30 +271,103 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
             BlockState state = level().getBlockState(pos);
             float value = state.getDestroySpeed(this.level(),pos);
             if (breaking > value  || state.is(biomass)) {
-                interactBlock(pos, level());
+                interactBlock(pos, level(),add);
             }
         }
     }
-    public boolean interactBlock(BlockPos blockPos, Level level) {
+    public boolean interactBlock(BlockPos blockPos, Level level,boolean add) {
         BlockState state = level.getBlockState(blockPos);
         if (state.is(biomass)){
             return level.setBlock(blockPos, Sblocks.MEMBRANE_BLOCK.get().defaultBlockState(), 3);
         }
+        if (add){
+            ItemStack stack = new ItemStack(state.getBlock());
+            if (!stack.isEmpty()){
+                getInventory().addItem(stack);
+            }
+        }
         return level.destroyBlock(blockPos, false, this);
+    }
+    public void setDigUpTicks(){
+        this.level().broadcastEntityEvent(this, (byte)6);
+        digUpTicks = DIG_TIME;
+    }
+    public void setDigDownTicks(){
+        this.level().broadcastEntityEvent(this, (byte)7);
+        digDownTicks = DIG_TIME;
+    }
+    public int getDigUpTicks(){return digUpTicks;}
+    public int getDigDownTicks(){return digDownTicks;}
+
+    public void teleportAroundLocation(){
+        BlockPos pos = getCheckPosition();
+        if (pos == BlockPos.ZERO || getLevel() > 0){
+            return;
+        }
+        this.moveTo(pos.getX(),pos.getY(),pos.getZ());
+        setDigUpTicks();
+        setCheckPosition(BlockPos.ZERO);
+    }
+    private void spawnEmergingParticles() {
+        if (!(this.digDownTicks > 0 || this.digUpTicks > 0)) return;
+        if (!(this.level() instanceof ServerLevel serverLevel)) return;
+
+        double x = this.getX();
+        double y = this.getY();
+        double z = this.getZ();
+        RandomSource randomsource = this.getRandom();
+
+        BlockPos belowPos = BlockPos.containing(x, y - 1, z);
+        BlockState state = serverLevel.getBlockState(belowPos);
+        if (state.isAir()){
+            return;
+        }
+        ItemStack stack = new ItemStack(state.getBlock());
+        if (stack.isEmpty()){
+            return;
+        }
+        for (int l = 0; l < 5; l++) {
+            if (!serverLevel.isLoaded(belowPos)) continue;
+
+            double xi = randomsource.nextDouble() - 0.5;
+            double zi = randomsource.nextDouble() - 0.5;
+            serverLevel.sendParticles(
+                    new ItemParticleOption(ParticleTypes.ITEM,stack),
+                    x + xi, y - 0.1D, z + zi,
+                    1,
+                    (randomsource.nextDouble() - 0.5D) * 0.1D,
+                    (randomsource.nextDouble() - 0.5D) * 0.1D,
+                    (randomsource.nextDouble() - 0.5D) * 0.1D,
+                    0.15F
+            );
+        }
     }
 
     @Override
     public void tick() {
         super.tick();
+        spawnEmergingParticles();
         if (attackTick > 0){
             attackTick--;
         }
         if (legOffset > 0){
             legOffset--;
         }
+        if (digUpTicks > 0){
+            digUpTicks--;
+        }
+        if (digDownTicks > 0){
+            if (digDownTicks == 1 && !level().isClientSide){
+                teleportAroundLocation();
+            }
+            digDownTicks--;
+        }
         tickAnim();
 
         if (tickCount % 20 == 0 && !level().isClientSide){
+            if (getTarget() == null && getCheckPosition() != BlockPos.ZERO && getLevel() == 0 && random.nextInt(5) == 0){
+                setDigDownTicks();
+            }
             boolean water = isInWater();
             if (horizontalCollision || (water && verticalCollisionBelow)){
                 breakNearbyBlocks();
@@ -338,6 +443,10 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
             this.attackTick = 10;
         }else if (value == 5) {
             this.legOffset = 100;
+        }else if (value == 6) {
+            this.digUpTicks = DIG_TIME;
+        }else if (value == 7) {
+            this.digDownTicks = DIG_TIME;
         } else {
             super.handleEntityEvent(value);
         }
@@ -362,7 +471,15 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         this.entityData.define(EXOSKELETON, false);
         this.entityData.define(MODEL_HEIGHT, 0f);
         this.entityData.define(FUNGOID_GROW_AN, 0);
+        this.entityData.define(CHECK_POSITION, BlockPos.ZERO);
+        this.entityData.define(JOURNEY, false);
     }
+    public void setCheckPosition(BlockPos pos){
+        entityData.set(CHECK_POSITION,pos);
+    }
+    public BlockPos getCheckPosition(){return entityData.get(CHECK_POSITION);}
+    public void setJourney(boolean val){entityData.set(JOURNEY,val);}
+    public boolean getJourney(){return entityData.get(JOURNEY);}
     public int getGrowAnim(){return entityData.get(FUNGOID_GROW_AN);}
     public void setFungoidGrowAn(int val){entityData.set(FUNGOID_GROW_AN,val);}
     public void tickAnim(){
@@ -379,6 +496,12 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         tag.putInt("tail_type", entityData.get(TAIL_TYPE));
         tag.putBoolean("exoskeleton", entityData.get(EXOSKELETON));
         tag.putFloat("height", entityData.get(MODEL_HEIGHT));
+        BlockPos pos = entityData.get(CHECK_POSITION);
+        tag.putInt("posX",pos.getX());
+        tag.putInt("posY",pos.getY());
+        tag.putInt("posZ",pos.getZ());
+        tag.putBoolean("journey",entityData.get(JOURNEY));
+        tag.put("Inventory", this.inventory.createTag());
     }
 
     @Override
@@ -389,7 +512,14 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         this.entityData.set(TAIL_TYPE, tag.getInt("tail_type"));
         this.entityData.set(EXOSKELETON, tag.getBoolean("exoskeleton"));
         this.entityData.set(MODEL_HEIGHT, tag.getFloat("height"));
+        int x = tag.getInt("posX");
+        int y = tag.getInt("posY");
+        int z = tag.getInt("posZ");
+        entityData.set(CHECK_POSITION,new BlockPos(x,y,z));
+        entityData.set(JOURNEY,tag.getBoolean("journey"));
+        this.inventory.fromTag(tag.getList("Inventory", 10));
     }
+    public SimpleContainer getInventory() { return inventory; }
     public int getArmType(){return entityData.get(ARM_TYPE);}
     public int getLegType(){return entityData.get(LEG_TYPE);}
     public int getTailType(){return entityData.get(TAIL_TYPE);}
@@ -398,6 +528,67 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     protected void setLegType(int type){entityData.set(LEG_TYPE,type);}
     protected void setTailType(int type){entityData.set(TAIL_TYPE,type);}
     protected void setExoskeleton(boolean type){entityData.set(EXOSKELETON,type);}
+
+    @Override
+    public boolean canPickUpLoot() {
+        return true;
+    }
+
+    public boolean canPickUpGrief(){
+        int full = 0;
+        int size = inventory.getContainerSize();
+        for (int i = 0; i < size; i++) {
+            ItemStack existing = inventory.getItem(i);
+            if (!existing.isEmpty()){
+                full++;
+            }
+        }
+        return full < size * 0.5f;
+    }
+
+    @Override
+    protected void pickUpItem(ItemEntity itemEntity) {
+        ItemStack stack = itemEntity.getItem();
+        if (stack.isEmpty()) return;
+
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack existing = inventory.getItem(i);
+            if (!existing.isEmpty() && ItemStack.isSameItemSameTags(existing, stack)) {
+                int space = existing.getMaxStackSize() - existing.getCount();
+                if (space > 0) {
+                    int moved = Math.min(space, stack.getCount());
+                    existing.grow(moved);
+                    stack.shrink(moved);
+                    inventory.setChanged();
+                    if (stack.isEmpty()) {
+                        itemEntity.discard();
+                        return;
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).isEmpty()) {
+                inventory.setItem(i, stack.copy());
+                inventory.setChanged();
+                itemEntity.discard();
+                return;
+            }
+        }
+    }
+
+    @Override
+    public void die(DamageSource p_21014_) {
+        super.die(p_21014_);
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty()) {
+                ItemEntity entity = new ItemEntity(level(),this.getX(),this.getY(),this.getZ(),stack);
+                level().addFreshEntity(entity);
+            }
+        }
+    }
+
     public void setExoskeletonP(boolean type){
         boolean value = getLevel() == FungoidLevels.LARGE.getLevel();
         if (value){
@@ -445,8 +636,6 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor p_21434_, DifficultyInstance p_21435_, MobSpawnType p_21436_, @Nullable SpawnGroupData p_21437_, @Nullable CompoundTag p_21438_) {
-        this.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.BREAD));
-        this.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.PORKCHOP));
         return super.finalizeSpawn(p_21434_, p_21435_, p_21436_, p_21437_, p_21438_);
     }
 
@@ -470,6 +659,27 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
             return (float) (0.1f * getDamagePerLevel(i));
         }
         return value;
+    }
+
+    @Override
+    public String getChunkId() {
+        UUID ownerId = this.getUUID();
+        return "worker_" + ownerId + "_";
+    }
+
+    @Override
+    public boolean shouldLoadChunk() {
+        return this.getLevel() == FungoidLevels.LARGE.getLevel() && getJourney();
+    }
+
+    @Override
+    public int chunkLifeTicks() {
+        return 400;
+    }
+
+    @Override
+    public void containerChanged(Container container) {
+
     }
 
     private static class FungoidJumpControl extends JumpControl{
@@ -515,6 +725,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
 
 
     public static class WorkerSplitGoal extends Goal {
+        private final RandomSource randomSource = RandomSource.create();
         private final Worker worker;
         public WorkerSplitGoal(Worker worker) {
             this.worker = worker;
@@ -525,6 +736,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         public boolean canUse() {
             if (worker.level().isClientSide) return false;
             if (worker.getLevel() == 0) return false;
+            if (worker.getTarget() == null && worker.getCheckPosition() != BlockPos.ZERO && !worker.getJourney()) return true;
             if (worker.shouldAttack()) return false;
             return worker.isAlive();
         }
@@ -535,19 +747,52 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
             Vec3 center = worker.position();
             float yaw = worker.getYRot();
             serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0, 0, 0, 1);
-            for (int i = 0;i<=worker.getLevel();i++){
-                spawnChild(serverLevel, center, yaw, worker);
+            List<ItemStack> loot = new ArrayList<>();
+            int childCount = Math.max(1, worker.getLevel());
+            for (int i = 0; i < worker.getInventory().getContainerSize(); i++) {
+                ItemStack s = worker.getInventory().getItem(i);
+                if (!s.isEmpty()) loot.add(s.copy());
+            }
+            worker.getInventory().clearContent();
+            List<ItemStack> clear = new ArrayList<>();
+            for (int i = 0;i<childCount;i++){
+                Worker child = spawnChild(serverLevel, center, yaw, worker);
+                if (!loot.isEmpty()){
+                    int iteration = randomSource.nextInt(loot.size());
+                    for(int e = 0;e<iteration;e++){
+                        ItemStack stack = loot.get(randomSource.nextInt(loot.size()));
+                        clear.add(stack);
+                        child.getInventory().addItem(stack.copy());
+                    }
+                }
+                if(!clear.isEmpty()){
+                    for(ItemStack stack : clear){
+                        loot.remove(stack);
+                    }
+                }
+                clear.clear();
+            }
+            if (!loot.isEmpty()){
+                for (ItemStack stack : loot){
+                    if (stack.isEmpty()){
+                        continue;
+                    }
+                    worker.level().addFreshEntity(new ItemEntity(worker.level(),worker.getX(),worker.getY(),worker.getZ(),stack));
+                }
             }
             worker.discard();
         }
 
-        private void spawnChild(ServerLevel level, Vec3 pos, float yaw, Worker parent) {
+        private Worker spawnChild(ServerLevel level, Vec3 pos, float yaw, Worker parent) {
             float damage = parent.getMaxHealth() - parent.getHealth();
             damage = damage * 0.3f;
             Worker child = new Worker(Sentities.WORKER.get(), level);
+            child.setJourney(parent.getJourney());
+            child.setCheckPosition(parent.getCheckPosition());
             child.moveTo(pos.x, pos.y, pos.z, yaw, 0f);
             child.setHealth(child.getMaxHealth() - damage);
             level.addFreshEntity(child);
+            return child;
         }
 
         @Override
@@ -569,6 +814,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         @Override
         public boolean canUse() {
             if (worker.level().isClientSide) return false;
+            if (worker.getCheckPosition() != BlockPos.ZERO && !worker.getJourney()) return false;
             if (worker.getLevel() > 0) return false;
             if (worker.getHealth() < worker.getMaxHealth()) return false;
             if (!worker.isAlive()) return false;
@@ -635,8 +881,24 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
             if (mergeTarget == null) return;
             int level = mergeTarget.getLevel();
             if (level < FungoidLevels.LARGE.getLevel()) {
+                SimpleContainer absorbed = worker.getInventory();
+                SimpleContainer survivor = mergeTarget.getInventory();
+                for (int i = 0; i < absorbed.getContainerSize(); i++) {
+                    ItemStack s = absorbed.getItem(i);
+                    if (s.isEmpty()) continue;
+                    ItemStack leftover = s.copy();
+                    survivor.addItem(leftover);
+                    if (!leftover.isEmpty()) {
+                        this.worker.level().addFreshEntity(new ItemEntity(
+                                this.worker.level(), worker.getX(), worker.getY() + 0.5, worker.getZ(), leftover));
+                    }
+                    absorbed.setItem(i, ItemStack.EMPTY);
+                }
+                absorbed.setChanged();
+                survivor.setChanged();
                 mergeTarget.setLevel(level == 0 ? FungoidLevels.MEDIUM : FungoidLevels.LARGE);
                 mergeTarget.heal(25);
+                mergeTarget.setCheckPosition(mergeTarget.getCheckPosition() == BlockPos.ZERO ? worker.getCheckPosition() : BlockPos.ZERO);
                 worker.discard();
             }
             mergeTarget = null;
