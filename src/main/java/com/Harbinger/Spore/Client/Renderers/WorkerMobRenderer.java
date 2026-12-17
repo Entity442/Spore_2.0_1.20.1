@@ -72,7 +72,7 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
             stack.translate(0,value,0);
         }
         if (up > 0){
-            float value =-1.5f + (1.5f * ((float) 1 /down));
+            float value =-2f + (1.5f * ((float) 1 /down));
             stack.translate(0,value,0);
         }
         super.render(worker, tick, yaw, stack, bufferSource, light);

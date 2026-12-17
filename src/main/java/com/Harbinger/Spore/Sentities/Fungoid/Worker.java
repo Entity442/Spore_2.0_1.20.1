@@ -45,6 +45,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -69,7 +71,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     private static final EntityDataAccessor<Boolean> JOURNEY = SynchedEntityData.defineId(Worker.class, EntityDataSerializers.BOOLEAN);
     protected SimpleContainer inventory;
     public static final float SWIM_VALUE = -1.5f;
-    public static final int DIG_TIME = 40;
+    public static final int DIG_TIME = 60;
     public static final int SLOTS = 10;
     public int shootTimeOut;
     public int legOffset = 0;
@@ -264,6 +266,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
             countUpStep();
         }
         boolean add = canPickUpGrief();
+        ItemStack tool = new ItemStack(Items.DIAMOND_PICKAXE);
         for (BlockPos pos : BlockPos.betweenClosed(
                 Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ),
                 Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
@@ -271,19 +274,20 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
             BlockState state = level().getBlockState(pos);
             float value = state.getDestroySpeed(this.level(),pos);
             if (breaking > value  || state.is(biomass)) {
-                interactBlock(pos, level(),add);
+                interactBlock(pos, level(),add,tool);
             }
         }
     }
-    public boolean interactBlock(BlockPos blockPos, Level level,boolean add) {
+    public boolean interactBlock(BlockPos blockPos, Level level,boolean add,ItemStack tool) {
         BlockState state = level.getBlockState(blockPos);
         if (state.is(biomass)){
             return level.setBlock(blockPos, Sblocks.MEMBRANE_BLOCK.get().defaultBlockState(), 3);
         }
-        if (add){
-            ItemStack stack = new ItemStack(state.getBlock());
-            if (!stack.isEmpty()){
-                getInventory().addItem(stack);
+        if (add && level() instanceof ServerLevel serverLevel){
+            BlockEntity be = serverLevel.getBlockEntity(blockPos);
+            List<ItemStack> drops = Block.getDrops(state, serverLevel, blockPos, be, this, tool);
+            for (ItemStack stack1 : drops){
+                getInventory().addItem(stack1);
             }
         }
         return level.destroyBlock(blockPos, false, this);
