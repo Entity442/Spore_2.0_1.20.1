@@ -40,6 +40,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -586,6 +587,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
 
     @Override
     public boolean hurt(DamageSource damageSource, float val) {
+        if (damageSource.getDirectEntity() instanceof Arrow arrow){
+            arrow.discard();
+        }
         if (damageSource.is(SdamageTypes.ORGAN_DAMAGE) && damageTimer <= 0){
             damageTimer = 20;
             float cap = (float)(MatriarchConfig.SERVER.matriarch_damage_cap.get() * 1f);

@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "item": "spore:sinker_spawnegg"
+    },
+    "title":{"translate": "advancement.spore.sinker.title"},
+    "description":{"translate": "advancement.spore.sinker.description"},
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+
+  "parent": "spore:proto",
+  "criteria": {
+    "hurt_infected": {
+      "trigger": "minecraft:player_hurt_entity",
+      "conditions": {
+        "entity": {
+          "type": "spore:sinker"
+        }
+      }
+    },
+    "hurt_by_infected": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "source_entity": {
+            "type": "spore:sinker"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hurt_infected",
+      "hurt_by_infected"
+    ]
+  ]
+}

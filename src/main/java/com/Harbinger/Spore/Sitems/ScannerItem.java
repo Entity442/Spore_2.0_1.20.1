@@ -126,6 +126,9 @@ public class ScannerItem extends BaseItem2 {
     }
 
     public String showThreatLevel(LivingEntity living) {
+        if (living instanceof Fungoid) {
+            return "spore.scanner.danger.fungoid";
+        }
         if (living instanceof Matriarch) {
             return "spore.scanner.danger.matriarch";
         }

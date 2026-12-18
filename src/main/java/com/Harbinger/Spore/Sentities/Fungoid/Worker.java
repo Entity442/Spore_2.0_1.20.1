@@ -1,7 +1,6 @@
 package com.Harbinger.Spore.Sentities.Fungoid;
 
 import com.Harbinger.Spore.Core.*;
-import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.FleeUntilUnseenGoal;
 import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
@@ -26,10 +25,12 @@ import net.minecraft.world.ContainerListener;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.JumpControl;
@@ -40,7 +41,8 @@ import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.RangedAttackMob;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -83,6 +85,8 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     public int stepUpTicks = 0;
     public int digDownTicks = 0;
     public int digUpTicks = 0;
+    protected int handRSlot = -1;
+    protected int handLSlot = -1;
     public Worker(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         jumpControl = new Worker.FungoidJumpControl(this);
@@ -213,6 +217,24 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         }
         return entityData.get(MODEL_HEIGHT);
     }
+    public void setHandRSlot(int i){
+        int val = SLOTS -1;
+        if (i > val || i < 0){
+            handRSlot = -1;
+        }else {
+            handRSlot = i;
+        }
+    }
+    public void setHandLSlot(int i){
+        int val = SLOTS -1;
+        if (i > val || i < 0){
+            handLSlot = -1;
+        }else {
+            handLSlot = i;
+        }
+    }
+    public int getHandRSlot(){return handRSlot;}
+    public int getHandLSlot(){return handLSlot;}
 
     public void countUpMelee(int e){
         if (meleeTimeOut < 20){
@@ -248,6 +270,9 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         if (getExoskeleton()){
             val = (float) (val * (1 - (0.01f * MatriarchConfig.SERVER.worker_hardening_reduction.get())));
         }
+        if (source.is(DamageTypes.IN_WALL) || Math.random() < 0.1){
+            breakNearbyBlocks();
+        }
         return super.hurt(source, val);
     }
 
@@ -258,9 +283,9 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         }
         double breaking = i == 1 ? SConfig.SERVER.hyper_bd.get() : SConfig.SERVER.calamity_bd.get();
         MoveControl moveControl1 = getMoveControl();
-        boolean below = moveControl1.getWantedY() < getY()- 1;
-        boolean above = moveControl1.getWantedY() > getY()+1;
-        double digVal = below ? -1 : above ? 1.5 : 0.5;
+        boolean below = moveControl1.getWantedY() < getY();
+        boolean above = moveControl1.getWantedY() > getY();
+        double digVal = below ? -1.5 : above ? 2 : 0.5;
         AABB aabb = getBoundingBox().inflate(0.2D).move(0, digVal, 0);
         if (above){
             countUpStep();
@@ -346,6 +371,61 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
             );
         }
     }
+    private boolean hasPositiveAttackDamage(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+
+        var modifiers = stack.getAttributeModifiers(EquipmentSlot.MAINHAND);
+        for (AttributeModifier mod : modifiers.get(Attributes.ATTACK_DAMAGE)) {
+            if (mod.getAmount() > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+    public void handleInventoryManagement(){
+        LivingEntity target = this.getTarget();
+        boolean hasWantedAbove = getMoveControl().getWantedY() > this.getY()+2;
+        boolean hurt = getHealth() < getMaxHealth();
+
+        if (target != null){
+            boolean dist = target.distanceToSqr(this) > 49;
+            for (int i = 0;i<getInventory().getContainerSize();i++){
+                ItemStack stack = getInventory().getItem(i);
+                if (dist){
+                    if (stack.getItem() instanceof BowItem){
+                        setHandRSlot(i);
+                        break;
+                    }
+                }else {
+                    if (hasPositiveAttackDamage(stack)){
+                        setHandRSlot(i);
+                        break;
+                    }
+                }
+            }
+        }
+        if (hurt){
+            for (int i = 0;i<getInventory().getContainerSize();i++){
+                ItemStack stack = getInventory().getItem(i);
+                if (stack.isEdible()){
+                    setHandLSlot(i);
+                    break;
+                }
+            }
+        }else {
+            if (hasWantedAbove){
+                for (int i = 0;i<getInventory().getContainerSize();i++){
+                    ItemStack stack = getInventory().getItem(i);
+                    if (stack.getItem() instanceof BlockItem){
+                        setHandLSlot(i);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+
 
     @Override
     public void tick() {
@@ -369,6 +449,12 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         tickAnim();
 
         if (tickCount % 20 == 0 && !level().isClientSide){
+            int right = getHandRSlot();
+            setItemSlot(EquipmentSlot.MAINHAND,canUseItem() && right != -1 ? getInventory().getItem(right).copy() : ItemStack.EMPTY);
+            int left = getHandLSlot();
+            setItemSlot(EquipmentSlot.OFFHAND,canUseItem() && left != -1 ? getInventory().getItem(left).copy() : ItemStack.EMPTY);
+
+
             if (getTarget() == null && getCheckPosition() != BlockPos.ZERO && getLevel() == 0 && random.nextInt(5) == 0){
                 setDigDownTicks();
             }
@@ -380,6 +466,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
                 countUpWater(2);
             }
             if (tickCount % 40 == 0){
+                handleInventoryManagement();
                 if (getHealth() < getMaxHealth()){
                     heal(1);
                 }
@@ -759,7 +846,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
             }
             worker.getInventory().clearContent();
             List<ItemStack> clear = new ArrayList<>();
-            for (int i = 0;i<childCount;i++){
+            for (int i = 0;i<=childCount;i++){
                 Worker child = spawnChild(serverLevel, center, yaw, worker);
                 if (!loot.isEmpty()){
                     int iteration = randomSource.nextInt(loot.size());

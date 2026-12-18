@@ -546,6 +546,7 @@
 
 
   "spore.scanner.danger.matriarch" : "God Help us....",
+  "spore.scanner.danger.fungoid" : "ERROR",
   "spore.scanner.danger.calamity" : "RUN",
   "spore.scanner.danger.hyper" : "Very High",
   "spore.scanner.danger.evolved" : "Medium-High",
@@ -962,6 +963,20 @@
   "advancement.spore.verfall.description" : "Encounter a Verfalldrache.",
   "advancement.spore.hollen.title" : "Fetch Me Their Souls",
   "advancement.spore.hollen.description" : "Encounter a Hollenhund.",
+  "advancement.spore.charger.title" : "Daredevil wannabe",
+  "advancement.spore.charger.description" : "Encounter a Charger.",
+  "advancement.spore.berserker.title" : "For Valhalla",
+  "advancement.spore.berserker.description" : "Encounter a Berserker.",
+  "advancement.spore.ptero.title" : "Jurassic Park",
+  "advancement.spore.ptero.description" : "Encounter a Pteravore.",
+  "advancement.spore.uber.title" : "Its Never Lupus",
+  "advancement.spore.uber.description" : "Encounter a Uberdosis.",
+  "advancement.spore.matriarch.title" : "Rejoice",
+  "advancement.spore.matriarch.description" : "Come before the Matriarch.",
+  "advancement.spore.cradle.title" : "The Beginning after the End",
+  "advancement.spore.cradle.description" : "Encounter a Cradle.",
+  "advancement.spore.sinker.title" : "Tactical Landmine",
+  "advancement.spore.sinker.description" : "Encounter a Sinker.",
 
   "spore.proto.message.0": "You're gonna need a bigger sword :P",
   "spore.proto.message.1": "Rage quit already you're done",

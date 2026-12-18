@@ -1,0 +1,37 @@
+{
+  "display": {
+    "icon": {
+      "item": "spore:uber_spawnegg"
+    },
+    "title":{"translate": "advancement.spore.uber.title"},
+    "description":{"translate": "advancement.spore.uber.description"}
+  },
+
+  "parent": "spore:inebriater",
+  "criteria": {
+    "hurt_infected": {
+      "trigger": "minecraft:player_hurt_entity",
+      "conditions": {
+        "entity": {
+          "type": "spore:uber"
+        }
+      }
+    },
+    "hurt_by_infected": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "source_entity": {
+            "type": "spore:uber"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hurt_infected",
+      "hurt_by_infected"
+    ]
+  ]
+}
