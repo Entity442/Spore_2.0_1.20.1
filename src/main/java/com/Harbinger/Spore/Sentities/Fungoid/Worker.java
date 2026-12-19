@@ -1,12 +1,10 @@
 package com.Harbinger.Spore.Sentities.Fungoid;
 
 import com.Harbinger.Spore.Core.*;
-import com.Harbinger.Spore.ExtremelySusThings.ChunkLoaderHelper;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.FleeUntilUnseenGoal;
 import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
 import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
-import com.Harbinger.Spore.Sentities.BaseEntities.Calamity;
 import com.Harbinger.Spore.Sentities.BaseEntities.Fungoid;
 import com.Harbinger.Spore.Sentities.ChunkLoaderMob;
 import com.Harbinger.Spore.Sentities.MovementControls.SmoothLookControl;
@@ -25,7 +23,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerListener;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -50,16 +47,13 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -789,7 +783,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     public float amountOfDamage(float value) {
         if (getArmType() == WorkerArms.ATTACK.getLevel()){
             int i = getLevel();
-            return (float) (0.1f * getDamagePerLevel(i));
+            return (float) (0.2f * getDamagePerLevel(i));
         }
         return value;
     }
@@ -833,13 +827,14 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         }
         public void tryToPlaceBlockBelow(){
             int leftHand = worker.getHandLSlot();
-            boolean wantsUp = worker.moveControl.getWantedY() > worker.getY();
+            boolean wantsUp = worker.moveControl.getWantedY() > worker.getY()+2;
             if (leftHand != -1 && wantsUp){
                 ItemStack stack = worker.getInventory().getItem(leftHand);
                 if (stack.getItem() instanceof BlockItem blockItem){
                     worker.level().setBlock(worker.blockPosition(),blockItem.getBlock().defaultBlockState(),3);
                     worker.getInventory().getItem(leftHand).shrink(1);
                     worker.setJumpDelay();
+                    worker.level().broadcastEntityEvent(worker, (byte)4);
                 }
             }
         }
