@@ -1,10 +1,12 @@
 package com.Harbinger.Spore.Sentities.Fungoid;
 
 import com.Harbinger.Spore.Core.*;
+import com.Harbinger.Spore.ExtremelySusThings.ChunkLoaderHelper;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.FleeUntilUnseenGoal;
 import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
 import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
+import com.Harbinger.Spore.Sentities.BaseEntities.Calamity;
 import com.Harbinger.Spore.Sentities.BaseEntities.Fungoid;
 import com.Harbinger.Spore.Sentities.ChunkLoaderMob;
 import com.Harbinger.Spore.Sentities.MovementControls.SmoothLookControl;
@@ -18,6 +20,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
@@ -41,10 +44,13 @@ import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -85,6 +91,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     public int stepUpTicks = 0;
     public int digDownTicks = 0;
     public int digUpTicks = 0;
+    public int jumpDelay = 0;
     protected int handRSlot = -1;
     protected int handLSlot = -1;
     public Worker(EntityType<? extends PathfinderMob> type, Level level) {
@@ -146,6 +153,10 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         if (shootTimeOut > 0) shootTimeOut--;
     }
     public void travel(Vec3 vec3) {
+        if (jumpDelay > 0){
+            super.travel(vec3.scale(0.1));
+            return;
+        }
         boolean dig = digDownTicks > 0 || digUpTicks > 0;
         if (dig){
             super.travel(vec3.scale(0.1));
@@ -298,7 +309,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
 
             BlockState state = level().getBlockState(pos);
             float value = state.getDestroySpeed(this.level(),pos);
-            if (breaking > value  || state.is(biomass)) {
+            if (breaking > value && breaking > -1  || state.is(biomass)) {
                 interactBlock(pos, level(),add,tool);
             }
         }
@@ -382,9 +393,19 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         }
         return false;
     }
+    public void eatFood(){
+        int hand = getHandLSlot();
+        if (getHealth() < getMaxHealth() - 10 && hand != -1){
+            ItemStack stack = getInventory().getItem(hand);
+            if (stack.isEdible()){
+                playSound(SoundEvents.GENERIC_EAT);
+                this.heal(10);
+                getInventory().getItem(hand).shrink(1);
+            }
+        }
+    }
     public void handleInventoryManagement(){
         LivingEntity target = this.getTarget();
-        boolean hasWantedAbove = getMoveControl().getWantedY() > this.getY()+2;
         boolean hurt = getHealth() < getMaxHealth();
 
         if (target != null){
@@ -413,15 +434,17 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
                 }
             }
         }else {
-            if (hasWantedAbove){
-                for (int i = 0;i<getInventory().getContainerSize();i++){
-                    ItemStack stack = getInventory().getItem(i);
-                    if (stack.getItem() instanceof BlockItem){
-                        setHandLSlot(i);
-                        break;
-                    }
+            for (int i = 0;i<getInventory().getContainerSize();i++){
+                ItemStack stack = getInventory().getItem(i);
+                if (stack.getItem() instanceof BlockItem){
+                    setHandLSlot(i);
+                    break;
                 }
             }
+        }
+        if (!canUseItem()){
+            setHandRSlot(-1);
+            setHandLSlot(-1);
         }
     }
 
@@ -439,6 +462,12 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         }
         if (digUpTicks > 0){
             digUpTicks--;
+        }
+        if (jumpDelay > 0){
+            if (jumpDelay == 1){
+                this.jumpControl.jump();
+            }
+            jumpDelay--;
         }
         if (digDownTicks > 0){
             if (digDownTicks == 1 && !level().isClientSide){
@@ -466,6 +495,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
                 countUpWater(2);
             }
             if (tickCount % 40 == 0){
+                eatFood();
                 handleInventoryManagement();
                 if (getHealth() < getMaxHealth()){
                     heal(1);
@@ -480,15 +510,30 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
                 setTailType(tail);
                 setArmType(meleeTimeOut > 10 ? WorkerArms.ATTACK : WorkerArms.NORMAL);
             }
-            if (tickCount % 60 == 0 && shootTimeOut <= 0){
+            if (tickCount % 60 == 0){
                 LivingEntity target = getTarget();
-                if (getTailType() == WorkerTail.RANGED.getLevel() && target != null && target.hasLineOfSight(target)){
+                boolean valid = target != null && target.hasLineOfSight(target);
+                int rSlot = getHandRSlot();
+                if (getTailType() == WorkerTail.RANGED.getLevel() && valid  && shootTimeOut <= 0){
                     for (int i = 0;i<random.nextInt(1,3);i++){
                         performRangedAttack(target,0);
                     }
                 }
+                if (rSlot != -1 && valid && this.getInventory().getItem(rSlot).getItem() instanceof BowItem){
+                    performShot(target);
+                }
             }
         }
+    }
+    public void performShot(LivingEntity entity) {
+        Arrow abstractarrow = new Arrow(level(),this);
+        abstractarrow.setEffectsFromItem(PotionUtils.setPotion(new ItemStack(Items.TIPPED_ARROW),Spotion.MYCELIUM_POTION.get()));
+        double d0 = entity.getX() - this.getX();
+        double d1 = entity.getY(0.3333333333333333D) - abstractarrow.getY();
+        double d2 = entity.getZ() - this.getZ();
+        double d3 = Math.sqrt(d0 * d0 + d2 * d2);
+        abstractarrow.shoot(d0, d1 + d3 * (double)0.2F, d2, 1.6F, (float)(14 - this.level().getDifficulty().getId() * 4));
+        this.level().addFreshEntity(abstractarrow);
     }
 
     @Override
@@ -502,6 +547,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         });
         goalSelector.addGoal(3, new WorkerSplitGoal(this));
         goalSelector.addGoal(3, new WorkerMergeGoal(this));
+        goalSelector.addGoal(4, new Worker.GoToLocation(this));
         goalSelector.addGoal(4,new FungoidMeleeAttackGoal(this));
         goalSelector.addGoal(5, new RandomStrollGoal(this,1));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -725,10 +771,6 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         return getLevel() > FungoidLevels.SMALL.getLevel() && getArmType() == WorkerArms.NORMAL.getLevel();
     }
 
-    @Override
-    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor p_21434_, DifficultyInstance p_21435_, MobSpawnType p_21436_, @Nullable SpawnGroupData p_21437_, @Nullable CompoundTag p_21438_) {
-        return super.finalizeSpawn(p_21434_, p_21435_, p_21436_, p_21437_, p_21438_);
-    }
 
     @Override
     public void performRangedAttack(LivingEntity livingEntity, float v) {
@@ -772,6 +814,9 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     public void containerChanged(Container container) {
 
     }
+    public void setJumpDelay(){
+        jumpDelay = 40;
+    }
 
     private static class FungoidJumpControl extends JumpControl{
         private final Worker worker;
@@ -783,7 +828,20 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         @Override
         public void jump() {
             worker.countUpStep();
+            tryToPlaceBlockBelow();
             super.jump();
+        }
+        public void tryToPlaceBlockBelow(){
+            int leftHand = worker.getHandLSlot();
+            boolean wantsUp = worker.moveControl.getWantedY() > worker.getY();
+            if (leftHand != -1 && wantsUp){
+                ItemStack stack = worker.getInventory().getItem(leftHand);
+                if (stack.getItem() instanceof BlockItem blockItem){
+                    worker.level().setBlock(worker.blockPosition(),blockItem.getBlock().defaultBlockState(),3);
+                    worker.getInventory().getItem(leftHand).shrink(1);
+                    worker.setJumpDelay();
+                }
+            }
         }
     }
 
@@ -999,6 +1057,68 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
         public void stop() {
             mergeTarget = null;
             worker.getNavigation().stop();
+        }
+    }
+
+    public static class GoToLocation extends Goal {
+        public final Worker infected;
+        public int tryTicks;
+
+        public GoToLocation(Worker infected1) {
+            this.infected = infected1;
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        protected void moveMobToBlock() {
+            BlockPos pos = infected.getCheckPosition();
+            this.infected.getNavigation().moveTo(pos.getX(),pos.getY(),pos.getZ(),1);
+        }
+
+        @Override
+        public boolean canUse() {
+            if (infected.tickCount % 40 != 0){
+                return false;
+            }
+            boolean search = infected.getJourney();
+            boolean location = infected.getCheckPosition() != BlockPos.ZERO;
+            return search && location && infected.getTarget() == null;
+        }
+
+        @Override
+        public void start() {
+            this.moveMobToBlock();
+            this.tryTicks = 0;
+            super.start();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return infected.getTarget() == null || infected.getCheckPosition() != BlockPos.ZERO;
+        }
+
+
+        @Override
+        public void tick() {
+            super.tick();
+            ++this.tryTicks;
+            if (shouldRecalculatePath()) {
+                this.moveMobToBlock();
+                BlockPos pos = infected.getCheckPosition();
+                if (pos.distToCenterSqr(this.infected.position()) < 36.0){
+                    infected.setCheckPosition(BlockPos.ZERO);
+                    infected.setJourney(false);
+                }
+            }
+        }
+
+        public boolean shouldRecalculatePath() {
+            return this.tryTicks % 40 == 0;
+        }
+
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
         }
     }
 }

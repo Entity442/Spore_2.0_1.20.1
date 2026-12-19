@@ -272,8 +272,9 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
                 for(ModelPart part : armPositioning.getRightArm()){
                     part.translateAndRotate(poseStack);
                 }
-                poseStack.translate(0.1, 0.45, -0.2);
-                poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+                poseStack.translate(0.1, 1, -0.1);
+                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(120.0F));
                 poseStack.scale(1.25f, 1.25f, 1.5f);
                 itemInHandRenderer.renderItem(t,stack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,poseStack,bufferSource,light);
             }
@@ -284,8 +285,9 @@ public class WorkerMobRenderer extends MobRenderer<Worker, EntityModel<Worker>> 
                 for(ModelPart part : armPositioning.getLeftArm()){
                     part.translateAndRotate(poseStack);
                 }
-                poseStack.translate(0.1, 0.45, -0.2);
-                poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+                poseStack.translate(0.1, 1, -0.1);
+                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(120.0F));
                 poseStack.scale(1.25f, 1.25f, 1.25f);
                 itemInHandRenderer.renderItem(t,offStack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND,true,poseStack,bufferSource,light);
             }
