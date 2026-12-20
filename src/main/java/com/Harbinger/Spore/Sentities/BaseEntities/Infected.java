@@ -2,6 +2,7 @@ package com.Harbinger.Spore.Sentities.BaseEntities;
 
 import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.Damage.SdamageTypes;
+import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.SporeSavedData;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sblocks.WallRemainsBlock;
@@ -528,9 +529,11 @@ public class Infected extends UtilityEntity implements ColdWeakness, Enemy {
     public void setDefaultLinkage(ServerLevelAccessor level){
         if (level instanceof ServerLevel serverLevel){
             SporeSavedData data = SporeSavedData.getDataLocation(serverLevel);
-            if (data != null && data.getAmountOfHiveminds() >= SConfig.SERVER.proto_spawn_world_mod.get()){
+            boolean protoWorld = data != null && data.getAmountOfHiveminds() >= SConfig.SERVER.proto_spawn_world_mod.get();
+            boolean matriarch = !MatriarchDataStorage.MATRIARCH_LIST.isEmpty();
+            if (matriarch || protoWorld){
                 this.setLinked(true);
-                if (Math.random() < 0.3 && this instanceof EvolvingInfected evolvingInfected){
+                if (Math.random() < (MatriarchConfig.SERVER.evo_chance_wd.get() * 0.01) && this instanceof EvolvingInfected evolvingInfected){
                     if (evolvingInfected instanceof EvolvedInfected){
                         this.setEvoPoints(this.getEvoPoints()+SConfig.SERVER.min_kills_hyper.get());
                         this.setEvolution(SConfig.SERVER.evolution_age_hyper.get());
@@ -539,7 +542,9 @@ public class Infected extends UtilityEntity implements ColdWeakness, Enemy {
                         this.setEvolution(SConfig.SERVER.evolution_age_human.get());
                     }
                 }
-                enchantEquipment(this);
+                if (MatriarchConfig.SERVER.enchantChance_wd.get()){
+                    enchantEquipment();
+                }
             }
         }
     }
@@ -549,9 +554,9 @@ public class Infected extends UtilityEntity implements ColdWeakness, Enemy {
         }
     }
 
-    public void enchantEquipment(LivingEntity living){
-        if (living instanceof ArmedInfected armedInfected){
-            armedInfected.enchantItems(living);
+    public void enchantEquipment(){
+        if (this instanceof ArmedInfected armedInfected){
+            armedInfected.enchantItems(this);
         }
     }
 

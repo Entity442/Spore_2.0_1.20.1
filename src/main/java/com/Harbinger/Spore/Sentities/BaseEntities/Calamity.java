@@ -556,7 +556,7 @@ public class Calamity extends UtilityEntity implements Enemy, ArmorPersentageByp
     }
 
     public void setDefaultAdaptation(ServerLevelAccessor level){
-        if (level instanceof ServerLevel serverLevel){
+        if (level instanceof ServerLevel serverLevel  && MatriarchConfig.SERVER.evolveCalamities_wd.get()){
             SporeSavedData data = SporeSavedData.getDataLocation(serverLevel);
             if (data != null && data.getAmountOfHiveminds() >= SConfig.SERVER.proto_spawn_world_mod.get()){
                 ActivateAdaptation();
