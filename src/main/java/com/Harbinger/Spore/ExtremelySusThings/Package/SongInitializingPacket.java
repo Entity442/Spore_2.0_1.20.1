@@ -10,14 +10,14 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.function.Supplier;
 
 
-public record SongInitializingPacket(int id , boolean val,boolean pro){
+public record SongInitializingPacket(int id , boolean val,int pro){
     public SongInitializingPacket(FriendlyByteBuf buffer) {
-        this(buffer.readInt(),buffer.readBoolean(),buffer.readBoolean());
+        this(buffer.readInt(),buffer.readBoolean(),buffer.readInt());
     }
     public void encode(FriendlyByteBuf buffer) {
         buffer.writeInt(id());
         buffer.writeBoolean(val());
-        buffer.writeBoolean(pro());
+        buffer.writeInt(pro());
     }
     public static void handle(SongInitializingPacket message, Supplier<NetworkEvent.Context> context) {
         context.get().enqueueWork(() -> {

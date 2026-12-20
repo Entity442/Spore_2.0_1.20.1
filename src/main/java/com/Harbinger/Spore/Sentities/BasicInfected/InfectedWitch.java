@@ -42,7 +42,7 @@ public class InfectedWitch extends Infected implements RangedAttackMob , RangedB
 
     private Potion potion = null;
 
-    public InfectedWitch(EntityType<? extends Monster> type, Level level) {
+    public InfectedWitch(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
     protected void registerGoals() {

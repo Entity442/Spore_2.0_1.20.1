@@ -4,6 +4,7 @@ import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.BaseEntities.Experiment;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -26,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 public class Plagued extends Experiment {
-    public Plagued(EntityType<? extends Monster> type, Level level) {
+    public Plagued(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
 

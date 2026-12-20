@@ -7,7 +7,6 @@ import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.ExtremelySusThings.Package.SongInitializingPacket;
 import com.Harbinger.Spore.ExtremelySusThings.SporePacketHandler;
 import com.Harbinger.Spore.ExtremelySusThings.SporeSavedData;
-import com.Harbinger.Spore.SBlockEntities.BrainRemnantBlockEntity;
 import com.Harbinger.Spore.SBlockEntities.HiveSpawnBlockEntity;
 import com.Harbinger.Spore.SBlockEntities.LivingStructureBlocks;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
@@ -91,7 +90,7 @@ public class HiveSpawn extends BaseEntityBlock implements SimpleWaterloggedBlock
                     player.playNotifySound(Ssounds.REBIRTH.get(),SoundSource.AMBIENT,1f,1f);
                     player.displayClientMessage(Component.translatable("hivemind_summon_message"), false);
                     if (SporeSavedData.getHiveminds().size() == 1){
-                        SporePacketHandler.sendToClient(new SongInitializingPacket(3,false,true),player);
+                        SporePacketHandler.sendToClient(new SongInitializingPacket(3,false,1),player);
                     }
                 }
             }else if (structureBlocks.getKills() >= SConfig.DATAGEN.hive_spawn_kills.get() && !checkForOtherMinds(blockPos,level)){

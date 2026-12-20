@@ -8,6 +8,7 @@ import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.AI.FloatDiveGoal;
 import com.Harbinger.Spore.Sentities.AI.LocHiv.BufferAI;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.FoliageSpread;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -43,7 +44,7 @@ public class GastGeber extends EvolvedInfected implements FoliageSpread {
     public static final EntityDataAccessor<Integer> SPREAD_INTERVAL = SynchedEntityData.defineId(GastGeber.class, EntityDataSerializers.INT);
     private final static int maxCounter = SConfig.SERVER.gastgeber_spread_cooldown.get();
     public final  int maxRootTime = SConfig.SERVER.gastgeber_root_time.get();
-    public GastGeber(EntityType<? extends Monster> type, Level level) {
+    public GastGeber(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
     @Override

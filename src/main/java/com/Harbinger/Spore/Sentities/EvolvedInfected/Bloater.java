@@ -9,6 +9,7 @@ import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
 import com.Harbinger.Spore.Sentities.AI.ReturnToWater;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.MovementControls.WaterXlandMovement;
 import com.Harbinger.Spore.Sentities.WaterInfected;
 import net.minecraft.core.BlockPos;
@@ -40,7 +41,7 @@ import java.util.List;
 public class Bloater extends EvolvedInfected implements WaterInfected {
     public static final EntityDataAccessor<Integer> TUMORS = SynchedEntityData.defineId(Bloater.class, EntityDataSerializers.INT);
     private int explosionTicks = 0;
-    public Bloater(EntityType<? extends Monster> type, Level level) {
+    public Bloater(EntityType<? extends Infected> type, Level level) {
         super(type, level);
         this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
         this.moveControl = new WaterXlandMovement(this);

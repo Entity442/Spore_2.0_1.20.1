@@ -4,6 +4,7 @@ import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.Projectile.AcidBall;
 import com.Harbinger.Spore.Sentities.Projectile.BileProjectile;
 import com.Harbinger.Spore.Sentities.Projectile.ThrownTumor;
@@ -39,7 +40,7 @@ public class Spitter extends EvolvedInfected implements RangedAttackMob, Variant
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT =
             SynchedEntityData.defineId(Spitter.class, EntityDataSerializers.INT);
 
-    public Spitter(EntityType<? extends Monster> type, Level level) {
+    public Spitter(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
 

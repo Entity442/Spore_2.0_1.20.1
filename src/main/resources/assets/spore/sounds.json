@@ -1381,6 +1381,101 @@
   "sounds": [
     "spore:post_proto/what_we_become"
   ]
+},"biointegration" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_proto/biointegration"
+  ]
+},"calcified" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_proto/calcified"
+  ]
+},"memory" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_proto/memory"
+  ]
+},"mycotherapy" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_proto/mycotherapy"
+  ]
+},"persevere" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:pre_proto/persevere"
+  ]
+},"those_remaining" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:pre_proto/those_remaining"
+  ]
+},"absolution" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/absolution"
+  ]
+},"black_mold" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/black_mold"
+  ]
+},"breathing_hyphae" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/breathing_hyphae"
+  ]
+},"deindividuation" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/deindividuation"
+  ]
+},"dominion" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/dominion"
+  ]
+},"finality" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/finality"
+  ]
+},"hear_her_call" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/hear_her_call"
+  ]
+},"malformation" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/malformation"
+  ]
+},"mycophotheosis" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/mycophotheosis"
+  ]
+},"omnipresent" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/omnipresent"
+  ]
+},"reasses" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/reasses"
+  ]
+},"sustainability" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/sustainability"
+  ]
+},"symbiosis" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:post_matriarch/symbiosis"
+  ]
 }
 
 }

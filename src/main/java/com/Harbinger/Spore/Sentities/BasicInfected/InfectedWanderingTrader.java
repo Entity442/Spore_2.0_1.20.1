@@ -30,7 +30,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 public class InfectedWanderingTrader extends Infected implements EvolvingInfected {
-    public InfectedWanderingTrader(EntityType<? extends Monster> type, Level level) {
+    public InfectedWanderingTrader(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
 

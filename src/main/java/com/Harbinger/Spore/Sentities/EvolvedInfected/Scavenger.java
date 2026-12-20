@@ -35,7 +35,7 @@ import java.util.List;
 public class Scavenger extends EvolvedInfected implements FlyingInfected, EvolvingInfected {
     private int screams;
     private int ticksAggressive;
-    public Scavenger(EntityType<? extends Monster> type, Level level) {
+    public Scavenger(EntityType<? extends Infected> type, Level level) {
         super(type, level);
         this.moveControl = new InfectedArialMovementControl(this , 20,false);
         this.navigation = new ExpAirPathNavigation(this,level);

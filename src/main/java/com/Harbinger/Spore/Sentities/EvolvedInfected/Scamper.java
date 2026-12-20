@@ -4,6 +4,7 @@ import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.HybridPathNavigation;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.Organoids.Mound;
 import com.Harbinger.Spore.Sentities.Utility.GastGeber;
 import com.Harbinger.Spore.Sentities.Utility.ScentEntity;
@@ -44,7 +45,7 @@ public class Scamper extends EvolvedInfected implements WaterInfected, VariantKe
     public int deployClock = 0;
     public boolean deploying;
 
-    public Scamper(EntityType<? extends Monster> type, Level level) {
+    public Scamper(EntityType<? extends Infected> type, Level level) {
         super(type, level);
         setPersistenceRequired();
         this.navigation = new HybridPathNavigation(this,this.level());

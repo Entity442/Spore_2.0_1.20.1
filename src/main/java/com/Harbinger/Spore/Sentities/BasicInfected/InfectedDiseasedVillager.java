@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 public class InfectedDiseasedVillager extends InfectedVillager{
-    public InfectedDiseasedVillager(EntityType<? extends Monster> type, Level level) {
+    public InfectedDiseasedVillager(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
 

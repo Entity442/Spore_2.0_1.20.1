@@ -9,6 +9,7 @@ import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.LeapGoal;
 import com.Harbinger.Spore.Sentities.AI.TransportInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.Carrier;
 import com.Harbinger.Spore.Sentities.EvolvingInfected;
 import com.Harbinger.Spore.Sentities.Hyper.Grober;
@@ -35,7 +36,7 @@ import java.util.Collection;
 import java.util.List;
 
 public class Leaper extends EvolvedInfected implements Carrier, EvolvingInfected {
-    public Leaper(EntityType<? extends Monster> type, Level level) {
+    public Leaper(EntityType<? extends Infected> type, Level level) {
         super(type, level);
         this.moveControl = new InfectedWallMovementControl(this);
         this.navigation = new WallClimberNavigation(this,level);

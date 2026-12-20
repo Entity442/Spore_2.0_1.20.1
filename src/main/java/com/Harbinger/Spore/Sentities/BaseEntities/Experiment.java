@@ -14,11 +14,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -28,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class Experiment extends Infected{
     public static final EntityDataAccessor<Boolean> DORMANT = SynchedEntityData.defineId(Experiment.class, EntityDataSerializers.BOOLEAN);
-    public Experiment(EntityType<? extends Monster> type, Level level) {
+    public Experiment(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }
     @Override

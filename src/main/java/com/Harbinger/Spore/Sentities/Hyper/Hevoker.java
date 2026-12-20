@@ -6,6 +6,7 @@ import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.PullGoal;
 import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.Utility.HyperClaw;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -54,7 +55,7 @@ public class Hevoker extends Hyper {
     private int attackAnimationTick;
     private boolean value = true;
 
-    public Hevoker(EntityType<? extends Monster> type, Level level) {
+    public Hevoker(EntityType<? extends Infected> type, Level level) {
         super(type, level);
         this.totem = new HevokerPart(this,"totem",0.5f,0.5f);
         this.arm1 = new HevokerPart(this,"right_arm1",0.5f,0.5f);

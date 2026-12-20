@@ -39,6 +39,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
@@ -64,8 +65,9 @@ import java.util.Objects;
 import java.util.function.Predicate;
 
 import static com.Harbinger.Spore.ExtremelySusThings.Utilities.biomass;
+import static net.minecraft.world.entity.monster.Monster.isDarkEnoughToSpawn;
 
-public class Infected extends Monster implements ColdWeakness {
+public class Infected extends UtilityEntity implements ColdWeakness, Enemy {
     public static final EntityDataAccessor<Integer> HUNGER = SynchedEntityData.defineId(Infected.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> KILLS = SynchedEntityData.defineId(Infected.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> EVOLUTION_POINTS = SynchedEntityData.defineId(Infected.class, EntityDataSerializers.INT);
@@ -75,7 +77,7 @@ public class Infected extends Monster implements ColdWeakness {
     public static final EntityDataAccessor<String> ORIGIN = SynchedEntityData.defineId(Infected.class, EntityDataSerializers.STRING);
     @Nullable private BlockPos searchPos;
     @Nullable private LivingEntity partner;
-    public Infected(EntityType<? extends Monster> type, Level level) {
+    public Infected(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 16.0F);
         this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, -1.0F);
@@ -411,9 +413,12 @@ public class Infected extends Monster implements ColdWeakness {
         return super.hurt(source, amount);
     }
 
-    public static boolean checkMonsterInfectedRules(EntityType<? extends Infected> p_219014_, ServerLevelAccessor levelAccessor, MobSpawnType type, BlockPos pos, RandomSource source) {
+    public static boolean checkMonsterInfectedRules(EntityType<? extends Infected> entityType, ServerLevelAccessor levelAccessor, MobSpawnType type, BlockPos pos, RandomSource source) {
         if (levelAccessor.getDifficulty() != Difficulty.PEACEFUL){
-            return furtherSpawnParameters(p_219014_,levelAccessor,type,pos,source);
+            if (SConfig.SERVER.daytime_spawn.get() && entityType.getCategory() != Sentities.EXPERIMENTS && levelAccessor.canSeeSky(pos)){
+                return true;
+            }
+            return furtherSpawnParameters(entityType,levelAccessor,type,pos,source);
         }
         return false;
     }
@@ -518,9 +523,6 @@ public class Infected extends Monster implements ColdWeakness {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance p_21435_, MobSpawnType p_21436_, @org.jetbrains.annotations.Nullable SpawnGroupData p_21437_, @org.jetbrains.annotations.Nullable CompoundTag p_21438_) {
         setDefaultLinkage(serverLevelAccessor);
         spawnWithPoints();
-        if (!(this instanceof Experiment) && SConfig.SERVER.daytime_spawn.get() && p_21436_ == MobSpawnType.NATURAL){
-            teleportToSurface(level(),this);
-        }
         return super.finalizeSpawn(serverLevelAccessor, p_21435_, p_21436_, p_21437_, p_21438_);
     }
     public void setDefaultLinkage(ServerLevelAccessor level){
@@ -546,26 +548,7 @@ public class Infected extends Monster implements ColdWeakness {
             this.setEvoPoints(SConfig.SERVER.min_kills.get());
         }
     }
-    public void teleportToSurface(Level level, Mob entity) {
-        if (level.canSeeSky(entity.blockPosition())){
-            return;
-        }
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(
-                Mth.floor(entity.getX()),
-                level.getMaxBuildHeight(),
-                Mth.floor(entity.getZ())
-        );
 
-        while (pos.getY() > level.getMinBuildHeight()) {
-            pos.move(Direction.DOWN);
-            BlockState state = level.getBlockState(pos);
-            BlockState stateAbove = level.getBlockState(pos.above());
-            if (state.isSolidRender(level, pos) && stateAbove.isAir()) {
-                entity.teleportTo(pos.getX() + 0.5D, pos.getY() + 1.01D, pos.getZ() + 0.5D);
-                return;
-            }
-        }
-    }
     public void enchantEquipment(LivingEntity living){
         if (living instanceof ArmedInfected armedInfected){
             armedInfected.enchantItems(living);

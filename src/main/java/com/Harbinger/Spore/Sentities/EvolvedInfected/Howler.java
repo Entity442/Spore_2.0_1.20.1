@@ -55,7 +55,7 @@ import java.util.List;
 public class Howler extends EvolvedInfected implements VariantKeeper, ArmorPersentageBypass {
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Spitter.class, EntityDataSerializers.INT);
     private static final List<String> sculkSummon = List.of("sculkhorde:sculk_mite", "sculkhorde:sculk_mite_aggressor");
-    public Howler(EntityType<? extends Monster> type, Level level) {
+    public Howler(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
 

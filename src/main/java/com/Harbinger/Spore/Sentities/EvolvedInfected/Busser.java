@@ -8,6 +8,7 @@ import com.Harbinger.Spore.Sentities.AI.*;
 import com.Harbinger.Spore.Sentities.AI.CalamitiesAI.ScatterShotRangedGoal;
 import com.Harbinger.Spore.Sentities.AI.NeuralProcessing.Experimental.ExpAirPathNavigation;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.Carrier;
 import com.Harbinger.Spore.Sentities.FlyingInfected;
 import com.Harbinger.Spore.Sentities.MovementControls.InfectedArialMovementControl;
@@ -53,7 +54,7 @@ public class Busser extends EvolvedInfected implements Carrier, FlyingInfected, 
     private int flytimeV;
     private int swell;
 
-    public Busser(EntityType<? extends Monster> type, Level level) {
+    public Busser(EntityType<? extends Infected> type, Level level) {
         super(type, level);
         this.moveControl = new InfectedArialMovementControl(this , 20,true);
         this.navigation = new ExpAirPathNavigation(this,level);

@@ -66,7 +66,7 @@ public class Protector extends EvolvedInfected implements ArmedInfected,HasUsabl
     public int ticksUnShielded;
     @Nullable
     private BlockPos Targetpos;
-    public Protector(EntityType<? extends Monster> p_33002_, Level p_33003_) {
+    public Protector(EntityType<? extends Infected> p_33002_, Level p_33003_) {
         super(p_33002_, p_33003_);
     }
 

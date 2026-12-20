@@ -39,7 +39,7 @@ public class Ogre extends Hyper implements RangedAttackMob , ArmorPersentageBypa
     public static final EntityDataAccessor<Boolean> HAS_IMPALED_BODY = SynchedEntityData.defineId(Ogre.class, EntityDataSerializers.BOOLEAN);
     private int attackAnimationTick;
     private int attacks;
-    public Ogre(EntityType<? extends Monster> type, Level level) {
+    public Ogre(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
     public boolean canDoTailAttack(){return attacks > 2;}

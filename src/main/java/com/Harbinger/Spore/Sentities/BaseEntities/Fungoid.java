@@ -7,10 +7,11 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fluids.FluidType;
 
-public class Fungoid extends UtilityEntity{
+public class Fungoid extends UtilityEntity implements Enemy {
     protected static final EntityDataAccessor<Integer> LEVEL = SynchedEntityData.defineId(Fungoid.class, EntityDataSerializers.INT);
     public Fungoid(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);

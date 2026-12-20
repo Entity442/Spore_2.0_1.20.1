@@ -8,6 +8,7 @@ import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.LeapGoal;
 import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
 import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.MovementControls.InfectedWallMovementControl;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -45,7 +46,7 @@ public class Grober extends Hyper implements ArmorPersentageBypass {
     public static final EntityDataAccessor<Integer> ATTACK_TYPE = SynchedEntityData.defineId(Grober.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> RAVAGE_COOLDOWN = SynchedEntityData.defineId(Grober.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> RAVAGE_TIME = SynchedEntityData.defineId(Grober.class, EntityDataSerializers.INT);
-    public Grober(EntityType<? extends Monster> type, Level level) {
+    public Grober(EntityType<? extends Infected> type, Level level) {
         super(type, level);
         this.moveControl = new InfectedWallMovementControl(this);
         this.navigation = new WallClimberNavigation(this,level);

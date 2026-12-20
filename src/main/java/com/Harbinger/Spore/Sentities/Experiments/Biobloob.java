@@ -4,6 +4,7 @@ import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.BaseEntities.Experiment;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.Projectile.AcidBall;
 import com.Harbinger.Spore.Sentities.Projectile.BileProjectile;
 import net.minecraft.nbt.CompoundTag;
@@ -35,7 +36,7 @@ public class Biobloob extends Experiment implements RangedAttackMob {
     private static final double health = SConfig.SERVER.biobloob_hp.get() * SConfig.SERVER.global_health.get();
     private static final double damage = SConfig.SERVER.biobloob_damage.get() * SConfig.SERVER.global_damage.get();
     private static final double armor = SConfig.SERVER.biobloob_armor.get() * SConfig.SERVER.global_armor.get();
-    public Biobloob(EntityType<? extends Monster> type, Level level) {
+    public Biobloob(EntityType<? extends Infected> type, Level level) {
         super(type, level);
 
     }

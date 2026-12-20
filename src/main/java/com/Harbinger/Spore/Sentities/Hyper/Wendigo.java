@@ -4,6 +4,7 @@ import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.MovementControls.InfectedWallMovementControl;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -44,7 +45,7 @@ public class Wendigo extends Hyper {
     public static final EntityDataAccessor<Integer> STALKING_TIMEOUT = SynchedEntityData.defineId(Wendigo.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> CAMO = SynchedEntityData.defineId(Wendigo.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> IS_SPRINTING = SynchedEntityData.defineId(Wendigo.class, EntityDataSerializers.INT);
-    public Wendigo(EntityType<? extends Monster> type, Level level) {
+    public Wendigo(EntityType<? extends Infected> type, Level level) {
         super(type, level);
         this.moveControl = new InfectedWallMovementControl(this);
         this.setMaxUpStep(1F);

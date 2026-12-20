@@ -6,6 +6,7 @@ import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.ArmedInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BasicInfected.InfectedPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
@@ -37,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class Nuclealave extends EvolvedInfected implements RangedAttackMob , ArmedInfected,HasUsableSlot {
-    public Nuclealave(EntityType<? extends Monster> type, Level level) {
+    public Nuclealave(EntityType<? extends Infected> type, Level level) {
         super(type, level);
         this.setMaxUpStep(1.0F);
         if (!this.isNoAi() && GoalUtils.hasGroundPathNavigation(this)) {

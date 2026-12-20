@@ -4,6 +4,7 @@ import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.TransportInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.Carrier;
 import com.Harbinger.Spore.Sentities.EvolvingInfected;
 import com.Harbinger.Spore.Sentities.Hyper.Ogre;
@@ -40,7 +41,7 @@ import java.util.Optional;
 
 public class Brute extends EvolvedInfected implements Carrier, RangedAttackMob, EvolvingInfected {
     private static final EntityDataAccessor<Optional<BlockState>> DATA_CARRY_STATE = SynchedEntityData.defineId(Brute.class, EntityDataSerializers.OPTIONAL_BLOCK_STATE);
-    public Brute(EntityType<? extends Monster> type, Level level) {
+    public Brute(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
 

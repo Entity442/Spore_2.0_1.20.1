@@ -117,7 +117,8 @@ public class HandlerEvents {
                 for (Player player : players.getPlayers()){
                     if (player instanceof ServerPlayer serverPlayer){
                         boolean postProto = !SporeSavedData.getHiveminds().isEmpty();
-                        SporePacketHandler.sendToClient(new SongInitializingPacket(-1,false,postProto),serverPlayer);
+                        boolean matriarch = !MatriarchDataStorage.MATRIARCH_LIST.isEmpty();
+                        SporePacketHandler.sendToClient(new SongInitializingPacket(-1,false,matriarch ? 2 : postProto ? 1 : 0),serverPlayer);
                     }
                 }
             }
@@ -159,7 +160,7 @@ public class HandlerEvents {
         despawnExcess(level, hyper, SConfig.SERVER.max_hyper_cap.get());
         despawnExcess(level, organoid, SConfig.SERVER.max_organoid_cap.get());
         despawnExcess(level, scent, SConfig.SERVER.max_scent_cap.get());
-        despawnExcess(level, fungoid, SConfig.SERVER.max_scent_cap.get());
+        despawnExcess(level, fungoid, SConfig.SERVER.max_fungoid_cap.get());
         despawnExcess(level, projectileExcess, 100);
     }
 
@@ -879,13 +880,13 @@ public class HandlerEvents {
         if (mob.tickCount % 20 != 0)
             return;
         if (mob instanceof Calamity){
-            SporePacketHandler.sendToClient(new SongInitializingPacket(0, true, true), player);
+            SporePacketHandler.sendToClient(new SongInitializingPacket(0, true, 1), player);
         }
         if (mob instanceof Vanguard){
-            SporePacketHandler.sendToClient(new SongInitializingPacket(1, true, true), player);
+            SporePacketHandler.sendToClient(new SongInitializingPacket(1, true, 1), player);
         }
         if (mob instanceof Vigil){
-            SporePacketHandler.sendToClient(new SongInitializingPacket(2, true, true), player);
+            SporePacketHandler.sendToClient(new SongInitializingPacket(2, true, 1), player);
         }
     }
     @SubscribeEvent

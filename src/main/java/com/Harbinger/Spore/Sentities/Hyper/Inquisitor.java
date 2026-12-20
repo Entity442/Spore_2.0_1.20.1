@@ -4,6 +4,7 @@ import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -28,7 +29,7 @@ import java.util.List;
 public class Inquisitor extends Hyper {
    public static final EntityDataAccessor<Integer> DAMAGE_BONUS = SynchedEntityData.defineId(Inquisitor.class, EntityDataSerializers.INT);
    public static final double inquisitorMaxDamage = SConfig.SERVER.inquisitor_damage.get()*2*SConfig.SERVER.global_damage.get();
-    public Inquisitor(EntityType<? extends Monster> type, Level level) {
+    public Inquisitor(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
 

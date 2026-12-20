@@ -37,7 +37,7 @@ import java.util.List;
 public class Inebriator extends EvolvedInfected implements EvolvingInfected {
     private int attackAnimationTick;
     private LivingEntity patient;
-    public Inebriator(EntityType<? extends Monster> type, Level level) {
+    public Inebriator(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
     public void setPatient(LivingEntity patient){

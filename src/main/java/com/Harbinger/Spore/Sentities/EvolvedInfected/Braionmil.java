@@ -44,7 +44,7 @@ import java.util.Collection;
 import java.util.List;
 
 public class Braionmil extends EvolvedInfected implements EvolvingInfected {
-    public Braionmil(EntityType<? extends Monster> type, Level level) {
+    public Braionmil(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
     private static final EntityDataAccessor<Integer> DATA_SWELL_DIR = SynchedEntityData.defineId(Braionmil.class, EntityDataSerializers.INT);

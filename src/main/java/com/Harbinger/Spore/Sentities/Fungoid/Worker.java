@@ -282,6 +282,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     }
 
     protected void breakNearbyBlocks() {
+        this.jumpControl.jump();
         int i = getLevel();
         if (i <= 0){
             return;
@@ -397,6 +398,19 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
                 getInventory().getItem(hand).shrink(1);
             }
         }
+    }
+    private int fallHardness(){
+        int i = getLevel();
+        return switch (i) {
+            case 0 -> 5;
+            case 1 -> 10;
+            default -> 15;
+        };
+    }
+
+    @Override
+    protected int calculateFallDamage(float fallDistance, float damageMultiplier) {
+        return super.calculateFallDamage(fallDistance, damageMultiplier) - fallHardness();
     }
     public void handleInventoryManagement(){
         LivingEntity target = this.getTarget();

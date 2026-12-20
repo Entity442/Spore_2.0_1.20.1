@@ -10,6 +10,7 @@ import com.Harbinger.Spore.Sentities.AI.LocHiv.BufferAI;
 import com.Harbinger.Spore.Sentities.ArmedInfected;
 import com.Harbinger.Spore.Sentities.ArmorPersentageBypass;
 import com.Harbinger.Spore.Sentities.BaseEntities.Hyper;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BasicInfected.InfectedPlayer;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Charger;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.HasUsableSlot;
@@ -63,7 +64,7 @@ public class Berserker extends Hyper implements VibrationSystem, SporeVibrationP
     private static final EntityDataAccessor<Integer> MELEE_ATTACK_TICKS = SynchedEntityData.defineId(Berserker.class, EntityDataSerializers.INT);
     private int earAnimationTick;
     private int meleeAttackTicksAnimation;
-    public Berserker(EntityType<? extends Monster> type, Level level) {
+    public Berserker(EntityType<? extends Infected> type, Level level) {
         super(type, level);
         this.setMaxUpStep(1F);
     }

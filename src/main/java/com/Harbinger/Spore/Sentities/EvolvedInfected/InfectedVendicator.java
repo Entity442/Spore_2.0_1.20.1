@@ -6,6 +6,7 @@ import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.ArmedInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.EvolvingInfected;
 import com.Harbinger.Spore.Sentities.Hyper.Hevoker;
 import com.Harbinger.Spore.Sentities.Hyper.Hvindicator;
@@ -39,7 +40,7 @@ import java.util.Collection;
 import java.util.List;
 
 public class InfectedVendicator extends EvolvedInfected implements ArmedInfected , EvolvingInfected {
-    public InfectedVendicator(EntityType<? extends Monster> type, Level level) {
+    public InfectedVendicator(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
 

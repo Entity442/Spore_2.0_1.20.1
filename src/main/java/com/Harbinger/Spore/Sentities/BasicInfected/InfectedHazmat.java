@@ -42,7 +42,7 @@ import java.util.List;
 public class InfectedHazmat extends Infected implements VariantKeeper , EvolvingInfected {
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(InfectedHazmat.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BLOW_TIME = SynchedEntityData.defineId(InfectedHazmat.class, EntityDataSerializers.INT);
-    public InfectedHazmat(EntityType<? extends Monster> type, Level level) {
+    public InfectedHazmat(EntityType<? extends Infected> type, Level level) {
         super(type, level);
     }
 

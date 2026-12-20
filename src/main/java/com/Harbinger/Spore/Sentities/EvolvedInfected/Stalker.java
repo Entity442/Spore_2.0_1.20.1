@@ -5,6 +5,7 @@ import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
+import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.EvolvingInfected;
 import com.Harbinger.Spore.Sentities.Hyper.Wendigo;
 import com.Harbinger.Spore.Sentities.MovementControls.InfectedWallMovementControl;
@@ -41,7 +42,7 @@ import java.util.List;
 public class Stalker extends EvolvedInfected implements EvolvingInfected {
     public static final EntityDataAccessor<Integer> CAMO = SynchedEntityData.defineId(Stalker.class, EntityDataSerializers.INT);
     private int camo;
-    public Stalker(EntityType<? extends Monster> type, Level level) {
+    public Stalker(EntityType<? extends Infected> type, Level level) {
         super(type, level);
         this.navigation = new WallClimberNavigation(this,level);
         this.moveControl = new InfectedWallMovementControl(this);
