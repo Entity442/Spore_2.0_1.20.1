@@ -2,10 +2,8 @@ package com.Harbinger.Spore.Sentities.Matriarch;
 
 import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.Damage.SdamageTypes;
-import com.Harbinger.Spore.ExtremelySusThings.ChunkLoadRequest;
-import com.Harbinger.Spore.ExtremelySusThings.ChunkLoaderHelper;
-import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
-import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.ExtremelySusThings.*;
+import com.Harbinger.Spore.ExtremelySusThings.Package.SongInitializingPacket;
 import com.Harbinger.Spore.Sentities.*;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
@@ -397,9 +395,23 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         if (MatriarchConfig.SERVER.matriarch_casing.get()){
             initializeMatriarchArena();
         }
-
+        sendMessage();
         return super.finalizeSpawn(serverLevelAccessor, instance, type, p_21437_, p_21438_);
     }
+    public void sendMessage(){
+        if (!(level() instanceof ServerLevel serverLevel)){
+            return;
+        }
+        List<ServerPlayer> players = serverLevel.players();
+        if (players.isEmpty()){
+            return;
+        }
+        for(ServerPlayer player : players){
+            player.playNotifySound(Ssounds.MAKING_CLAIM.get(),SoundSource.AMBIENT,1f,1f);
+            player.displayClientMessage(Component.translatable("matriarch_summon_message"), false);
+        }
+    }
+
     public void initializeMatriarchArena(){
         BlockPos pos = entityData.get(DOME_SPOT);
         if (pos.distSqr(getOnPos()) > 225){
@@ -1126,8 +1138,8 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         if (getSpawnTick() > 0){
             return MatriarchOffensiveTentacles.ATTACK_TYPE.STAND;
         }
-        if (entity.isFallFlying() && getGrabbedTarget() == -1 && !isGrabbing() && Math.random() < 0.5){
-            return MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB;
+        if (entity.isFallFlying() && getGrabbedTarget() == -1 && !isGrabbing()){
+            return MatriarchOffensiveTentacles.ATTACK_TYPE.FLY_GRAB;
         }
         if (mobDist > 128){
             return MatriarchOffensiveTentacles.ATTACK_TYPE.STAND;
