@@ -74,7 +74,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     protected SimpleContainer inventory;
     public static final float SWIM_VALUE = -1.5f;
     public static final int DIG_TIME = 60;
-    public static final int SLOTS = 10;
+    public static final int SLOTS = 20;
     public int shootTimeOut;
     public int legOffset = 0;
     public int attackTick = 0;
@@ -282,7 +282,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     }
 
     protected void breakNearbyBlocks() {
-        this.jumpControl.jump();
+        this.getJumpControl().jump();
         int i = getLevel();
         if (i <= 0){
             return;
@@ -311,10 +311,11 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
     }
     public boolean interactBlock(BlockPos blockPos, Level level,boolean add,ItemStack tool) {
         BlockState state = level.getBlockState(blockPos);
+        boolean solid = state.isSolidRender(level,blockPos);
         if (state.is(biomass)){
             return level.setBlock(blockPos, Sblocks.MEMBRANE_BLOCK.get().defaultBlockState(), 3);
         }
-        if (add && level() instanceof ServerLevel serverLevel){
+        if (solid && add && level() instanceof ServerLevel serverLevel){
             BlockEntity be = serverLevel.getBlockEntity(blockPos);
             List<ItemStack> drops = Block.getDrops(state, serverLevel, blockPos, be, this, tool);
             for (ItemStack stack1 : drops){

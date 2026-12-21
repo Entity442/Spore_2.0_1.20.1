@@ -111,9 +111,6 @@ public interface CasingGenerator {
                         if (distance > radius) continue;
                         BlockPos blockpos = pos.offset(i - radius, j - radius, k - radius);
                         BlockState state = level.getBlockState(blockpos);
-                        if (!state.isSolidRender(level,blockpos)){
-                            continue;
-                        }
                         float val = state.getDestroySpeed(level, blockpos);
                         if (Math.random() < 0.1 && val > -1 && val < 10) {
                             level.removeBlock(blockpos, false);

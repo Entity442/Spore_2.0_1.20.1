@@ -459,6 +459,7 @@ public class Ssounds {
     public static final RegistryObject<SoundEvent> SUSTAINABILITY = soundRegistry("sustainability");
     public static final RegistryObject<SoundEvent> SYMBIOSIS = soundRegistry("symbiosis");
     public static final RegistryObject<SoundEvent> MAKING_CLAIM = soundRegistry("making_claim");
+    public static final RegistryObject<SoundEvent> REPENT = soundRegistry("repent");
     private Ssounds() {
     }
 

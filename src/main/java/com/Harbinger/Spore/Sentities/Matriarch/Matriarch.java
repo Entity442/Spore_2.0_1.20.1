@@ -407,7 +407,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             return;
         }
         for(ServerPlayer player : players){
-            player.playNotifySound(Ssounds.MAKING_CLAIM.get(),SoundSource.AMBIENT,1f,1f);
+            player.playNotifySound(Ssounds.REPENT.get(),SoundSource.AMBIENT,1f,1f);
             player.displayClientMessage(Component.translatable("matriarch_summon_message"), false);
         }
     }
@@ -1138,7 +1138,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         if (getSpawnTick() > 0){
             return MatriarchOffensiveTentacles.ATTACK_TYPE.STAND;
         }
-        if (entity.isFallFlying() && getGrabbedTarget() == -1 && !isGrabbing()){
+        if (entity.isFallFlying() && entity.getY() > this.getY() + 5 && getGrabbedTarget() == -1 && !isGrabbing()){
             return MatriarchOffensiveTentacles.ATTACK_TYPE.FLY_GRAB;
         }
         if (mobDist > 128){

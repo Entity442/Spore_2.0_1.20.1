@@ -1,6 +1,7 @@
 package com.Harbinger.Spore.Sentities.AI;
 
 import com.Harbinger.Spore.Sentities.Calamities.Grakensenker;
+import com.Harbinger.Spore.Sentities.Fungoid.Worker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -65,7 +66,7 @@ public class HybridPathNavigation extends GroundPathNavigation {
     }
 
     public void UnderWaterLeaps(LivingEntity target){
-        if (mob instanceof Grakensenker grakensenker && grakensenker.hasVortex()){
+        if ((mob instanceof Grakensenker grakensenker && grakensenker.hasVortex()) || (mob instanceof Worker worker && !worker.shouldAttack())){
             return;
         }
         Vec3 vec3 = this.mob.getDeltaMovement();

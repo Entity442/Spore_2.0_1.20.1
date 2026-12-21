@@ -1481,6 +1481,11 @@
   "sounds": [
     "spore:events/making_claim"
   ]
+},"repent" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:events/repent"
+  ]
 }
 
 }
