@@ -7,6 +7,7 @@ import com.Harbinger.Spore.Client.Models.MatriarchBits.SegmentTip;
 import com.Harbinger.Spore.Client.MusicManager.MatriarchMusicHandler;
 import com.Harbinger.Spore.Client.MusicManager.MenuMusicPlayer;
 import com.Harbinger.Spore.Client.MusicManager.SporeMusicPlayer;
+import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.ExtremelySusThings.Package.SporeGunFirePacket;
@@ -75,7 +76,9 @@ public class SpecificClientEvents {
             if (mc.screen instanceof TitleScreen && SConfig.SERVER.menu_song.get()) {
                 MenuMusicPlayer.tick();
             }
-            MatriarchMusicHandler.tickMusic();
+            if (MatriarchConfig.SERVER.matriarch_battle_music.get()){
+                MatriarchMusicHandler.tickMusic();
+            }
         }
     }
     @SubscribeEvent

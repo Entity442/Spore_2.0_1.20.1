@@ -1,5 +1,7 @@
 package com.Harbinger.Spore.Sentities.Matriarch;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -380,13 +382,23 @@ public class IkMatriarchBody {
 
         updatePoints();
 
+        makeExplosionsOnDeath();
+
         for (int i = 0;i<entities.length;i++){
             MatriarchMultipart multipart = hitboxes[i];
             Vec3 vec3 = entities[i];
             setupPositionHitbox(multipart,vec3);
         }
     }
-
+    public void makeExplosionsOnDeath(){
+        if (!(owner.level() instanceof ServerLevel serverLevel) || owner.isAlive()){
+            return;
+        }
+        for (Vec3 vec3 : entities){
+            double random = (randomSource.nextDouble() - randomSource.nextDouble()) * 3;
+            serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER,vec3.x+random,vec3.y+random,vec3.z+random,1,0,0,0,1);
+        }
+    }
 
     public void setupPositionHitbox(MatriarchMultipart multipart, Vec3 vec3) {
         Vec3 prev = new Vec3(multipart.getX(), multipart.getY(), multipart.getZ());
