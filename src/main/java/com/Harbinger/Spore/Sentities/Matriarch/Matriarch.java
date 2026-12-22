@@ -925,10 +925,13 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         return workers.size() < 10;
     }
     public void summonCradle(){
+        if (level().isClientSide) return;
+        BlockPos origin = this.getOnPos();
+        BlockPos safe = SummonPlacement.findSafeSpawn(
+                (ServerLevel) level(), origin, 0, 1, 16, 48, random);
+        if (safe == null) return;
         Cradle cradle = new Cradle(Sentities.CRADLE.get(),level());
-        double randomX = (random.nextDouble()-random.nextDouble()) * 16;
-        double randomZ = (random.nextDouble()-random.nextDouble()) * 16;
-        cradle.moveTo(this.position().add(randomX,0,randomZ));
+        cradle.moveTo(safe.getX(),safe.getY(),safe.getZ());
         cradle.tickEmerging();
         level().addFreshEntity(cradle);
     }
@@ -967,9 +970,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
         if (tickCount % 800 == 0 && isAlive()){
             if (countWorkers()){
+                int amount = 6;
                 int cradles = countCradles();
-                if (cradles < 4){
-                    for (int val = cradles;val < 4;val++){
+                if (cradles < amount){
+                    for (int val = cradles;val < amount;val++){
                         summonCradle();
                     }
                 }
