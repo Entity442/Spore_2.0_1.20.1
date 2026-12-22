@@ -45,7 +45,11 @@ public class SporeMusicPlayer {
         }
 
         if (worldUpdateDelay > 0) {
+            if (worldUpdateDelay == 1){
+                playMusic(MAKING_CLAIM.get());
+            }
             worldUpdateDelay--;
+            return;
         }
         if (battleMusicTicks > 0) {
             battleMusicTicks--;
@@ -89,6 +93,9 @@ public class SporeMusicPlayer {
         SoundEvent pick = music.get(random.nextInt(music.size()));
         playMusic(pick);
     }
+    public static void setWorldUpdateDelay(int delay){
+        worldUpdateDelay = delay;
+    }
 
     private static void playMusic(SoundEvent music) {
         Minecraft mc = Minecraft.getInstance();
@@ -118,10 +125,11 @@ public class SporeMusicPlayer {
     // =========================================================
 
     public static void handlePacket(int pro, int id, boolean inCombat) {
+        if (id == 10){
+            setWorldUpdateDelay(1200);
+        }
         if (pro == 1 && id == 3){
-            if (currentMusic != null){
-                currentMusic.fadeOut();
-            }
+            stopMusic();
             playMusic(Ssounds.SOMETHING_ONCE_GREAT.get());
             return;
         }

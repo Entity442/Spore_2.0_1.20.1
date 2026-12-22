@@ -4,6 +4,7 @@ import com.Harbinger.Spore.Client.AnimationTrackers.*;
 import com.Harbinger.Spore.Client.ArmorParts.ComplexHandModelItem;
 import com.Harbinger.Spore.Client.Models.MatriarchBits.Segment;
 import com.Harbinger.Spore.Client.Models.MatriarchBits.SegmentTip;
+import com.Harbinger.Spore.Client.MusicManager.MatriarchMusicHandler;
 import com.Harbinger.Spore.Client.MusicManager.MenuMusicPlayer;
 import com.Harbinger.Spore.Client.MusicManager.SporeMusicPlayer;
 import com.Harbinger.Spore.Core.SConfig;
@@ -74,6 +75,7 @@ public class SpecificClientEvents {
             if (mc.screen instanceof TitleScreen && SConfig.SERVER.menu_song.get()) {
                 MenuMusicPlayer.tick();
             }
+            MatriarchMusicHandler.tickMusic();
         }
     }
     @SubscribeEvent

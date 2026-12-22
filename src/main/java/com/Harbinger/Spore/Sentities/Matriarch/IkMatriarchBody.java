@@ -21,6 +21,7 @@ public class IkMatriarchBody {
     protected final Vec3 defaultBodyOffset;
     protected final Vec3 defaultLimbOffset;
     protected final Vec3 screamOffset;
+    protected final Vec3 deathOffset = new Vec3(0,48,0);
 
     protected Vec3 lastOwnerPosition = Vec3.ZERO;
     protected Vec3 ownerMovementDelta = Vec3.ZERO;
@@ -113,6 +114,9 @@ public class IkMatriarchBody {
     }
 
     public Vec3 getHeadBasePos() {
+        if (!owner.isAlive()){
+            return owner.position().add(applyYaw(deathOffset));
+        }
         if (owner.getSpawnTick() > 0){
             return owner.position().add(0,32+getSpawnOffset(),0);
         }

@@ -1486,6 +1486,71 @@
   "sounds": [
     "spore:events/repent"
   ]
+},"tmr_intro" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/tmr_intro"
+  ]
+},"tmr_phase_1" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/tmr_phase_one"
+  ]
+},"tmr_phase_2" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/tmr_phase_two"
+  ]
+},"tmr_phase_3" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/tmr_phase_three"
+  ]
+},"tmr_part_1_loop" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/tmr_p1_loop"
+  ]
+},"tmr_part_2_loop" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/tmr_p2_loop"
+  ]
+},"tmr_part_3_loop" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/tmr_p3_loop"
+  ]
+},"tmr_end_lead" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/tmr_end_lead"
+  ]
+},"tmr_final_stand" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/tmr_final_stand"
+  ]
+},"tmr_death" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/tmr_death"
+  ]
+},"once_here_reprised" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/once_here_reprise"
+  ]
+},"eminence_intro" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/eminence_intro"
+  ]
+},"eminence_loop" :{
+  "subtitle": "sounds.spore.song",
+  "sounds": [
+    "spore:battle_mt/eminence_loop"
+  ]
 }
 
 }

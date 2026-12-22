@@ -41,6 +41,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluids;
@@ -732,11 +733,11 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
         AABB aabb = AABB.ofSize(new Vec3(blockPos.getX(), blockPos.getY(), blockPos.getZ()), 14, 14, 14);
         List<BlockPos> liquids = new ArrayList<>();
         for(BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
-            if (level().getBlockState(blockpos).getFluidState() != Fluids.EMPTY.defaultFluidState()){
+            if (level().getBlockState(blockpos).is(Blocks.WATER)){
                 liquids.add(blockpos);
             }
         }
-        return liquids.size() > 6 && blockPos.getY() <70;
+        return liquids.size() > 6;
     }
 
     public boolean checkForCalamities(BlockPos pos){

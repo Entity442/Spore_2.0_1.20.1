@@ -460,6 +460,20 @@ public class Ssounds {
     public static final RegistryObject<SoundEvent> SYMBIOSIS = soundRegistry("symbiosis");
     public static final RegistryObject<SoundEvent> MAKING_CLAIM = soundRegistry("making_claim");
     public static final RegistryObject<SoundEvent> REPENT = soundRegistry("repent");
+    public static final RegistryObject<SoundEvent> TMR_INTRO = soundRegistry("tmr_intro");
+    public static final RegistryObject<SoundEvent> TMR_PHASE_1 = soundRegistry("tmr_phase_1");
+    public static final RegistryObject<SoundEvent> TMR_PHASE_2 = soundRegistry("tmr_phase_2");
+    public static final RegistryObject<SoundEvent> TMR_PHASE_3 = soundRegistry("tmr_phase_3");
+    public static final RegistryObject<SoundEvent> TMR_PART_1_LOOP = soundRegistry("tmr_part_1_loop");
+    public static final RegistryObject<SoundEvent> TMR_PART_2_LOOP = soundRegistry("tmr_part_2_loop");
+    public static final RegistryObject<SoundEvent> TMR_PART_3_LOOP = soundRegistry("tmr_part_3_loop");
+    public static final RegistryObject<SoundEvent> TMR_END_LEAD = soundRegistry("tmr_end_lead");
+    public static final RegistryObject<SoundEvent> TMR_FINAL_STAND = soundRegistry("tmr_final_stand");
+    public static final RegistryObject<SoundEvent> TMR_DEATH = soundRegistry("tmr_death");
+    public static final RegistryObject<SoundEvent> ONCE_HERE_REPRISED = soundRegistry("once_here_reprised");
+    public static final RegistryObject<SoundEvent> EMINENCE_INTRO = soundRegistry("eminence_intro");
+    public static final RegistryObject<SoundEvent> EMINENCE_LOOP = soundRegistry("eminence_loop");
+
     private Ssounds() {
     }
 

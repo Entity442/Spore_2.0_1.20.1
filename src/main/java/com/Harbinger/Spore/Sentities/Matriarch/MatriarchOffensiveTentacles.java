@@ -106,6 +106,10 @@ public class MatriarchOffensiveTentacles {
 
 
     public Vec3 getTipWorldPos() {
+        if (!matriarch.isAlive()){
+            Vec3 vec3 = new Vec3(tipOffset.x,-2,tipOffset.z);
+            return matriarch.position().add(applyYaw(vec3));
+        }
         if (matriarch.getSpawnTick() > 0){
             Vec3 vec3 = new Vec3(tipOffset.x,matriarch.getSpawnTick(),tipOffset.z);
             return matriarch.position().add(applyYaw(vec3));
