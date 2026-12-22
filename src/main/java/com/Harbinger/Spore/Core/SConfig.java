@@ -696,6 +696,7 @@ public class SConfig {
         public final ForgeConfigSpec.ConfigValue<Integer> hyper_bd;
         public final ForgeConfigSpec.ConfigValue<Integer> experiment_bd;
         public final ForgeConfigSpec.ConfigValue<List<? extends String>> gas_masks;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> mental_masks;
 
         public Server(ForgeConfigSpec.Builder builder) {
             builder.push("Despawning system");
@@ -1557,9 +1558,11 @@ public class SConfig {
             builder.pop();
 
             builder.push("Weapons and Tools OwO");
-            builder.push("Gas Masks");
+            builder.push("Masks");
             this.gas_masks = builder.defineList("Gas masks",
                     Lists.newArrayList("spore:gas_mask","spore:inf_up_helmet") , o -> o instanceof String);
+            this.mental_masks = builder.defineList("Mental Protection",
+                    Lists.newArrayList("spore:inf_up_helmet") , o -> o instanceof String);
             builder.pop();
             builder.push("Weapon Agents data");
             this.agent_durability = builder.comment("Durability increase 60%").defineInRange("Durability increase 60%",60,2, Integer.MAX_VALUE);

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 public class MatriarchFaceModel<T extends LivingEntity> extends EntityModel<T> implements TentacledModel {
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
-	private final ModelPart body;
+	public final ModelPart body;
 	private final ModelPart toothMount;
 	private final ModelPart shape;
 	private final ModelPart rib2;

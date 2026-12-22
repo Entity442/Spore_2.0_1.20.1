@@ -30,14 +30,21 @@ public class SporeMusicPlayer {
     private static int battleMusicTicks;
     private static int worldUpdateDelay;
     private static final RandomSource random = RandomSource.create();
+    private static int timeOutTicks;
 
 
-
+    public static void setTimeOutTicks(int e){
+        timeOutTicks = e;
+    }
     // =========================================================
     // ===================== TICK LOOP ==========================
     // =========================================================
 
     public static void tickMusic() {
+        if (timeOutTicks > 0){
+            timeOutTicks--;
+            return;
+        }
 
         // Tick currently playing music
         if (currentMusic != null) {

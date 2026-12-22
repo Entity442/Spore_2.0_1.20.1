@@ -1,6 +1,10 @@
 package com.Harbinger.Spore.Client;
 
 import com.Harbinger.Spore.Client.Models.*;
+import com.Harbinger.Spore.Client.Models.MatriarchBits.MatriarchFaceModel;
+import com.Harbinger.Spore.Client.Models.MatriarchBits.MatriarchSegment1;
+import com.Harbinger.Spore.Client.Models.MatriarchBits.MatriarchSegment2;
+import com.Harbinger.Spore.Client.Models.MatriarchBits.MatriarchSegment3;
 import com.Harbinger.Spore.Spore;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.ResourceLocation;
@@ -32,6 +36,10 @@ public class CalamityPartsHandeling {
     private static final adaptedwormsegment3<?> worm_ada_seg3Model = new adaptedwormsegment3<>();
     private static final adaptedwormtail<?> worm_ada_tailModel = new adaptedwormtail<>();
     private static final FungalDragonBodyModel<?> dragon = new FungalDragonBodyModel<>();
+    private static final MatriarchSegment1<?> matriarchSegment1 = new MatriarchSegment1<>();
+    private static final MatriarchSegment2<?> matriarchSegment2 = new MatriarchSegment2<>();
+    private static final MatriarchSegment3<?> matriarchSegment3 = new MatriarchSegment3<>();
+    private static final MatriarchFaceModel<?> face = new MatriarchFaceModel<>();
     private static final ResourceLocation DEFAULT_SIEGER = new ResourceLocation(Spore.MODID,"textures/entity/sieger.png");
     private static final ResourceLocation ADAPTED_SIEGER = new ResourceLocation(Spore.MODID,"textures/entity/war_sieger.png");
     private static final ResourceLocation DEFAULT_GAZEN = new ResourceLocation(Spore.MODID,"textures/entity/gazen.png");
@@ -53,6 +61,8 @@ public class CalamityPartsHandeling {
     private static final ResourceLocation LEVIATHAN  = new ResourceLocation(Spore.MODID,"textures/entity/leviathan.png");
     private static final ResourceLocation LEVIATHAN_TAIL  = new ResourceLocation(Spore.MODID,"textures/entity/leviathan_tail.png");
     private static final ResourceLocation VERFALL  = new ResourceLocation(Spore.MODID,"textures/entity/dragon/verfalldrache_wings_down.png");
+    private static final ResourceLocation MATRIARCH_MIDDLE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_seg_1.png");
+    private static final ResourceLocation MATRIARCH_FACE = new ResourceLocation(Spore.MODID, "textures/entity/matriarch/matriarch_face.png");
     public record Part(int id, List<ModelPart> parts,float x, float y,float z,float xRot, float yRot,float zRot, ResourceLocation location,ResourceLocation adapted_location){}
 
     public static final Part SIEGER_BODY = new Part(0,List.of(siegerModel.mainbody,siegerModel.mainbody2),0,0,0,0,0,0,DEFAULT_SIEGER,ADAPTED_SIEGER);
@@ -121,6 +131,11 @@ public class CalamityPartsHandeling {
     public static final Part VERFALL_LEFT_WING = new Part(54,List.of(dragon.LeftWing),-1,-2,3.5f,0,0,0,VERFALL,VERFALL);
     public static final Part VERFALL_RIGHT_LEG = new Part(55,List.of(dragon.RightBackLeg),4.5f,-1,-1.5f,0,0,0,VERFALL,VERFALL);
     public static final Part VERFALL_LEFT_LEG = new Part(56,List.of(dragon.LeftBackLeg),4.5f,-1,1.5f,0,0,0,VERFALL,VERFALL);
+
+    public static final Part MATRIARCH_SEG1 = new Part(57,List.of(matriarchSegment1.body),0,0,0,0,0,0,MATRIARCH_MIDDLE,MATRIARCH_MIDDLE);
+    public static final Part MATRIARCH_SEG2 = new Part(58,List.of(matriarchSegment2.body),0,0,0,0,0,0,MATRIARCH_MIDDLE,MATRIARCH_MIDDLE);
+    public static final Part MATRIARCH_SEG3 = new Part(59,List.of(matriarchSegment3.body),0,0,0,0,0,0,MATRIARCH_MIDDLE,MATRIARCH_MIDDLE);
+    public static final Part MATRIARCH_HEAD = new Part(60,List.of(face.body),0,0,0,0,0,0,MATRIARCH_FACE,MATRIARCH_FACE);
     public static Part getPart(int value){
         return getParts.stream().filter(p -> p.id == value).findFirst().orElse(SIEGER_BODY);
     }
@@ -192,5 +207,10 @@ public class CalamityPartsHandeling {
         add(VERFALL_LEFT_WING);
         add(VERFALL_RIGHT_LEG);
         add(VERFALL_LEFT_LEG);
+
+        add(MATRIARCH_SEG1);
+        add(MATRIARCH_SEG2);
+        add(MATRIARCH_SEG3);
+        add(MATRIARCH_HEAD);
     }};
 }

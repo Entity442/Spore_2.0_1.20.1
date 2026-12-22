@@ -136,6 +136,16 @@ public class Utilities {
         }
         return values;
     }
+    public static List<Item> helmetMentalList(){
+        List<Item> values = new ArrayList<>();
+        for (String string : SConfig.SERVER.mental_masks.get()){
+            Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(string));
+            if (item != null){
+                values.add(item);
+            }
+        }
+        return values;
+    }
 
     public static final TagKey<Block> biomass = Objects.requireNonNull(ForgeRegistries.BLOCKS.tags()).getTag(BlockTags.create(new ResourceLocation("spore:biomass_to_membrane"))).getKey();
 

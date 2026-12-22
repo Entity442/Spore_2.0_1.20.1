@@ -36,9 +36,9 @@ public class ForgeEvents {
                     double distance = player.distanceTo(worm);
                     shakeCamera(distance,maxShakeDistance,4,event);
                 }
-                if (nuke instanceof Matriarch matriarch && matriarch.getSpawnTick() > 0){
+                if (nuke instanceof Matriarch matriarch && (matriarch.getSpawnTick() > 0 || !matriarch.isAlive())){
                     double distance = player.distanceTo(matriarch);
-                    shakeCamera(distance,50,8,event);
+                    shakeCamera(distance,50,matriarch.isAlive() ? 8 : 1,event);
                 }
             }
         }

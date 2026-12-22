@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
 
 public class MatriarchSegment2<T extends Matriarch> extends EntityModel<T> implements TentacledModel,MatriarchAnimationCommand {
 
-	private final ModelPart body;
+	public final ModelPart body;
 	private final ModelPart frontJaw;
 	private final ModelPart LeftJaw;
 	private final ModelPart Tumor8;

@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
 
 public class MatriarchSegment1<T extends Matriarch> extends EntityModel<T> implements TentacledModel ,MatriarchAnimationCommand{
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
-	private final ModelPart body;
+	public final ModelPart body;
 	private final ModelPart frontJaw;
 	private final ModelPart LeftJaw;
 	private final ModelPart Tumor8;

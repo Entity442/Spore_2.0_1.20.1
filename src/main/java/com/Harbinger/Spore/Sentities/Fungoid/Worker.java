@@ -9,6 +9,7 @@ import com.Harbinger.Spore.Sentities.BaseEntities.Fungoid;
 import com.Harbinger.Spore.Sentities.ChunkLoaderMob;
 import com.Harbinger.Spore.Sentities.MovementControls.SmoothLookControl;
 import com.Harbinger.Spore.Sentities.MovementControls.WaterXlandMovement;
+import com.Harbinger.Spore.Sentities.Organoids.Mound;
 import com.Harbinger.Spore.Sentities.Projectile.ThrownTumor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -1117,8 +1118,15 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
                 if (pos.distToCenterSqr(this.infected.position()) < 36.0){
                     infected.setCheckPosition(BlockPos.ZERO);
                     infected.setJourney(false);
+                    summonMound();
                 }
             }
+        }
+        public void summonMound(){
+            Mound mound = new Mound(Sentities.MOUND.get(),infected.level());
+            mound.setMaxAge(4);
+            mound.moveTo(infected.position());
+            infected.level().addFreshEntity(mound);
         }
 
         public boolean shouldRecalculatePath() {
