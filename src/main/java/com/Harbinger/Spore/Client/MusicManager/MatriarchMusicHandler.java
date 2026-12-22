@@ -23,6 +23,10 @@ public class MatriarchMusicHandler {
         if (active > 0){
             active--;
         }else {
+            currentPhase = null;
+            oldPhase = null;
+            oldMusic = null;
+
             stopMusic();
             return;
         }
