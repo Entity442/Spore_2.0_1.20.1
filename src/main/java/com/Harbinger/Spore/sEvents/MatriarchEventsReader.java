@@ -3,11 +3,14 @@ package com.Harbinger.Spore.sEvents;
 import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Seffects;
+import com.Harbinger.Spore.Core.Sentities;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.BaseEntities.*;
 import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.*;
+import com.Harbinger.Spore.Sentities.Matriarch.Others.Sinker;
+import com.Harbinger.Spore.Sentities.Matriarch.SummonPlacement;
 import com.Harbinger.Spore.Sentities.Organoids.Proto;
 import com.Harbinger.Spore.Sentities.Utility.Specter;
 import com.Harbinger.Spore.Sentities.Utility.Vanguard;
@@ -40,6 +43,7 @@ import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -63,6 +67,46 @@ public class MatriarchEventsReader {
                 MatriarchDataStorage.tickDecision();
                 MatriarchDataStorage.tickPlayerTracker();
                 MatriarchDataStorage.tickInterest();
+            }
+        }
+    }
+    public static boolean closeToMatriarch(Entity entity){
+        boolean val = false;
+        if (MatriarchDataStorage.MATRIARCH_LIST.isEmpty()){
+            return false;
+        }else {
+            for (Matriarch matriarch : MatriarchDataStorage.MATRIARCH_LIST){
+                double distance = matriarch.distanceTo(entity);
+                if (distance < 512 && distance > 128){
+                    val = true;
+                    break;
+                }
+            }
+        }
+        return val;
+    }
+    @SubscribeEvent
+    public static void entityTick(LivingEvent.LivingTickEvent event){
+        LivingEntity living = event.getEntity();
+        Entity vehicle = living.getVehicle();
+        if (living.tickCount % 600 == 0 && living.getRandom().nextBoolean() && MatriarchConfig.SERVER.matriarch_vehicles.get()){
+            if (vehicle != null && vehicle.onGround() && closeToMatriarch(living)){
+                if (Utilities.TARGET_SELECTOR.Test(living) && living.level() instanceof ServerLevel serverLevel){
+                    float hitbox = vehicle.getBbWidth();
+                    int val = (int) (hitbox * 3);
+                    val = Math.max(val,1);
+                    int random = living.getRandom().nextInt(val);
+                    for (int i = 0;i<random;i++){
+                        BlockPos safe = SummonPlacement.findSafeSpawn(serverLevel, vehicle.blockPosition(), i, random, val, val+8, living.getRandom());
+                        if (safe == null){
+                            safe = vehicle.blockPosition();
+                        }
+                        Sinker sinker = new Sinker(Sentities.SINKER.get(), serverLevel);
+                        sinker.tickEmerging();
+                        sinker.moveTo(safe.getX(),safe.getY(),safe.getZ());
+                        serverLevel.addFreshEntity(sinker);
+                    }
+                }
             }
         }
     }
