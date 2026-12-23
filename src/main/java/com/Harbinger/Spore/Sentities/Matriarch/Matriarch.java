@@ -927,8 +927,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public void summonCradle(){
         if (level().isClientSide) return;
         BlockPos origin = this.getOnPos();
+        int val = random.nextInt(12);
+        int val2 = random.nextInt(val);
         BlockPos safe = SummonPlacement.findSafeSpawn(
-                (ServerLevel) level(), origin, 0, 1, 16, 48, random);
+                (ServerLevel) level(), origin, val2, val, 16, 48, random);
         if (safe == null) return;
         Cradle cradle = new Cradle(Sentities.CRADLE.get(),level());
         cradle.moveTo(safe.getX(),safe.getY(),safe.getZ());

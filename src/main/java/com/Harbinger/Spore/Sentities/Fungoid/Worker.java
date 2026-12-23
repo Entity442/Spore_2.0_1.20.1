@@ -897,8 +897,7 @@ public class Worker extends Fungoid implements RangedAttackMob , ArmorPersentage
             if (worker.level().isClientSide) return false;
             if (worker.getLevel() == 0) return false;
             if (worker.getTarget() == null && worker.getCheckPosition() != BlockPos.ZERO && !worker.getJourney()) return true;
-            if (worker.shouldAttack()) return false;
-            return worker.isAlive();
+            return !worker.shouldAttack();
         }
 
         @Override
