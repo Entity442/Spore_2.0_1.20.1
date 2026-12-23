@@ -585,13 +585,30 @@
       "spore:delusioner_casting"
     ]
   },
+  "matriarch_ambient" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_ambient",
+      "spore:matriarch_ambient_2"
+    ]
+  },
+  "matriarch_opening" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_weakpoint_open",
+      "spore:matriarch_weakpoint_open2"
+    ]
+  },
   "madness" :{
     "subtitle": "sounds.spore.proto_ambient",
     "sounds": [
       "spore:madness_whisper1",
       "spore:madness_whisper2",
       "spore:madness_whisper3",
-      "spore:madness_whisper4"
+      "spore:madness_whisper4",
+      "spore:madness_whisper5",
+      "spore:madness_whisper6",
+      "spore:madness_whisper7"
     ]
   },
   "rebirth" :{

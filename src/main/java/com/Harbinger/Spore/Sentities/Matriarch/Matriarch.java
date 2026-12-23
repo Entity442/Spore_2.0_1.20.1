@@ -190,6 +190,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         }
 
     }
+    public int getAmbientSoundInterval() {
+        return 160;
+    }
 
     public void playSoundsForPlayersInRange(SoundEvent event) {
         AABB aabb = getBoundingBox().inflate(128);
@@ -221,7 +224,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
 
     protected SoundEvent getAmbientSound() {
-        return Ssounds.PROTO_AMBIENT.get();
+        return Ssounds.MATRIARCH_AMBIENT.get();
     }
 
 
@@ -269,14 +272,13 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
     public void tickDownScream(){
         int val = entityData.get(SCREAM) -1;
-        if (val == 50){
-            Vec3 vec3 = matriarchBody.entities[matriarchBody.entities.length-1];
-            level().playSound(null,vec3.x,vec3.y,vec3.z, Ssounds.VERFALL_SPECIAL_ATTACK.get(), SoundSource.HOSTILE,1f,1f);
+        if (val == 120){
+            this.playSoundsForPlayersInRange(Ssounds.VERFALL_SPECIAL_ATTACK.get());
         }
         entityData.set(SCREAM,val);
     }
     public boolean isScreaming(){return entityData.get(SCREAM) > 0;}
-    public void triggerScreaming(){entityData.set(SCREAM,80);}
+    public void triggerScreaming(){entityData.set(SCREAM,140);}
 
     public boolean canUseAbility(float value){
         float heat = entityData.get(HEAT);
@@ -631,33 +633,46 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             damageTimer--;
         }
         if (tickCount % 20 == 0){
-            if (this.getHealth() < this.getMaxHealth() && getHeat() <= STOP_HEALING_HEAT){
+            float heat = getHeat();
+            if (this.getHealth() < this.getMaxHealth() && heat <= STOP_HEALING_HEAT){
                 heal(1f);
             }
             if (getHeat() > 0){
                 if (segment1 >= 10 && Tentacle2.isFullSize()){
-                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                    removeHeat(heat > STOP_HEALING_HEAT ? 2f : 1f);
                 }
                 if (segment2 >= 10 && Tentacle5.isFullSize()){
-                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                    removeHeat(heat > STOP_HEALING_HEAT ? 2f : 1f);
                 }
                 if (segment3 >= 10 && Tentacle8.isFullSize()){
-                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                    removeHeat(heat > STOP_HEALING_HEAT ? 2f : 1f);
                 }
                 if (segment4 >= 10 && Tentacle11.isFullSize()){
-                    removeHeat(getHeat() > STOP_HEALING_HEAT ? 2f : 1f);
+                    removeHeat(heat > STOP_HEALING_HEAT ? 2f : 1f);
                 }
             }
             if (segment1 < 10){
+                if (segment1 == -15 && heat >= OPENING_HEAT){
+                    playSoundsForPlayersInRange(Ssounds.MATRIARCH_OPENING.get());
+                }
                 segment1++;
             }
             if (segment2 < 10){
+                if (segment1 == -15 && heat >= OPENING_HEAT){
+                    playSoundsForPlayersInRange(Ssounds.MATRIARCH_OPENING.get());
+                }
                 segment2++;
             }
             if (segment3 < 10){
+                if (segment1 == -15 && heat >= OPENING_HEAT){
+                    playSoundsForPlayersInRange(Ssounds.MATRIARCH_OPENING.get());
+                }
                 segment3++;
             }
             if (segment4 < 10){
+                if (segment1 == -15 && heat >= OPENING_HEAT){
+                    playSoundsForPlayersInRange(Ssounds.MATRIARCH_OPENING.get());
+                }
                 segment4++;
             }
         }
@@ -730,7 +745,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
             return false;
         }
-        if (getSegment4HPR() && multipart == matriarchBody.hitboxes[3] && heat){
+        if (getSegment4HPR() && (multipart == matriarchBody.hitboxes[3] || multipart == matriarchBody.hitboxes[4]) && heat){
             playSoundsTowardsLocationForPlayersInRange(Ssounds.HYPER_DAMAGE.get(),matriarchBody.getEntities()[3]);
             hurt(SdamageTypes.organ_damage(this,source.getEntity()),val);
             return false;
@@ -1209,7 +1224,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
     public boolean isGrabbing(){
         for(MatriarchOffensiveTentacles tentacles : matriarchOffensiveTentacles){
-            return tentacles.getAttackType() == MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB;
+            if (tentacles.getAttackType() == MatriarchOffensiveTentacles.ATTACK_TYPE.GRAB || tentacles.getAttackType() == MatriarchOffensiveTentacles.ATTACK_TYPE.FLY_GRAB){
+                return true;
+            }
         }
         return false;
     }
@@ -1219,6 +1236,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     ) {
         if (getSpawnTick() > 0){
             return MatriarchOffensiveTentacles.ATTACK_TYPE.STAND;
+        }
+        if (Math.random() < 0.1 && canUseAbility(10f)) {
+            return MatriarchOffensiveTentacles.ATTACK_TYPE.RANGED;
         }
         if (entity.isFallFlying() && entity.getY() > this.getY() + 5 && getGrabbedTarget() == -1 && !isGrabbing()){
             return MatriarchOffensiveTentacles.ATTACK_TYPE.FLY_GRAB;

@@ -84,7 +84,7 @@ public class CradleGrabTentacle {
             Vec3 position = entity.position().subtract(tip);
             position.normalize();
             position.multiply(2,2,2);
-            if (tip.distanceTo(entity.position()) < 2 && nonClient){
+            if (tip.distanceTo(entity.position()) < 2 && nonClient && entity.getVehicle() == null){
                 entity.startRiding(matriarch,true);
             }
             return tip.add(position);

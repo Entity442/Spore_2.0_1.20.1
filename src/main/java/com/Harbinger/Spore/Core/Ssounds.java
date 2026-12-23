@@ -401,6 +401,10 @@ public class Ssounds {
 
     public static final RegistryObject<SoundEvent> UBER_AMBIENT = soundRegistry("uber_ambient");
 
+    public static final RegistryObject<SoundEvent> MATRIARCH_AMBIENT = soundRegistry("matriarch_ambient");
+
+    public static final RegistryObject<SoundEvent> MATRIARCH_OPENING = soundRegistry("matriarch_opening");
+
     public static final RegistryObject<SoundEvent> BANE_OF_SETTLEMENT = soundRegistry("bane_of_settlement");
     public static final RegistryObject<SoundEvent> BICENTENNIAL = soundRegistry("bicentennial");
     public static final RegistryObject<SoundEvent> BROKEN_REFLECTION = soundRegistry("broken_reflection");
