@@ -405,6 +405,20 @@ public class Ssounds {
 
     public static final RegistryObject<SoundEvent> MATRIARCH_OPENING = soundRegistry("matriarch_opening");
 
+    public static final RegistryObject<SoundEvent> MATRIARCH_GRAB = soundRegistry("matriarch_grab");
+
+    public static final RegistryObject<SoundEvent> MATRIARCH_ROAR = soundRegistry("matriarch_roar");
+
+    public static final RegistryObject<SoundEvent> MATRIARCH_RETRACT = soundRegistry("matriarch_retract");
+
+    public static final RegistryObject<SoundEvent> MATRIARCH_TELEGRAPH_RANGED = soundRegistry("matriarch_telegraph_ranged");
+
+    public static final RegistryObject<SoundEvent> MATRIARCH_TELEGRAPH_MELEE = soundRegistry("matriarch_telegraph_melee");
+
+    public static final RegistryObject<SoundEvent> MATRIARCH_SWIPE = soundRegistry("matriarch_swipe");
+
+    public static final RegistryObject<SoundEvent> MATRIARCH_IMPACT = soundRegistry("matriarch_impact");
+
     public static final RegistryObject<SoundEvent> BANE_OF_SETTLEMENT = soundRegistry("bane_of_settlement");
     public static final RegistryObject<SoundEvent> BICENTENNIAL = soundRegistry("bicentennial");
     public static final RegistryObject<SoundEvent> BROKEN_REFLECTION = soundRegistry("broken_reflection");

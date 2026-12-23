@@ -599,6 +599,48 @@
       "spore:matriarch_weakpoint_open2"
     ]
   },
+  "matriarch_grab" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_grab"
+    ]
+  },
+  "matriarch_roar" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_roar"
+    ]
+  },
+  "matriarch_retract" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_retract"
+    ]
+  },
+  "matriarch_telegraph_ranged" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_telegraph_ranged"
+    ]
+  },
+  "matriarch_telegraph_melee" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_telegraph_melee"
+    ]
+  },
+  "matriarch_swipe" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_tentacle_swipe"
+    ]
+  },
+  "matriarch_impact" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_tentacle_impact"
+    ]
+  },
   "madness" :{
     "subtitle": "sounds.spore.proto_ambient",
     "sounds": [

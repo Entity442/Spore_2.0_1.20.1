@@ -191,7 +191,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
 
     }
     public int getAmbientSoundInterval() {
-        return 160;
+        return 240;
     }
 
     public void playSoundsForPlayersInRange(SoundEvent event) {
@@ -220,6 +220,21 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             double pz = playerPos.z + dir.z * 7.5;
             float pitch = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F;
             this.level().playSound(player, px, py, pz, event, this.getSoundSource(), 1f, pitch);
+        }
+    }
+    public void playSoundsPlayerServer(SoundEvent event,Entity entity) {
+        AABB aabb = getBoundingBox().inflate(128);
+        boolean val = entity == null;
+        List<Player> players = level().getEntitiesOfClass(Player.class, aabb);
+        for (Player player : players) {
+            float pitch = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F;
+            if (val){
+                player.playNotifySound(event,this.getSoundSource(),1,pitch);
+            }else {
+                if (entity instanceof Player serverP && serverP.equals(player)){
+                    player.playNotifySound(event,this.getSoundSource(),1,pitch);
+                }
+            }
         }
     }
 
@@ -273,7 +288,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public void tickDownScream(){
         int val = entityData.get(SCREAM) -1;
         if (val == 120){
-            this.playSoundsForPlayersInRange(Ssounds.VERFALL_SPECIAL_ATTACK.get());
+            this.playSoundsForPlayersInRange(Ssounds.MATRIARCH_ROAR.get());
         }
         entityData.set(SCREAM,val);
     }
