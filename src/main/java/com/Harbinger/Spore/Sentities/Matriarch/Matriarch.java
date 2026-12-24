@@ -12,6 +12,7 @@ import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Fungoid.Worker;
 import com.Harbinger.Spore.Sentities.Matriarch.MatriarchNeocortex.*;
 import com.Harbinger.Spore.Sentities.Matriarch.Others.Cradle;
+import com.Harbinger.Spore.Sentities.Matriarch.Others.TargetNearestPlayerGoal;
 import com.Harbinger.Spore.Sentities.Organoids.Verwa;
 import com.Harbinger.Spore.Sentities.Organoids.Womb;
 import com.Harbinger.Spore.Sentities.Projectile.ThrownTumor;
@@ -616,6 +617,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(1,new TargetNearestPlayerGoal(this,256,20));
         addTargettingGoals();
     }
 
@@ -957,7 +959,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     public void summonCradle(){
         if (level().isClientSide) return;
         BlockPos origin = this.getOnPos();
-        int val = random.nextInt(12);
+        int val = random.nextInt(4,12);
         int val2 = random.nextInt(val);
         BlockPos safe = SummonPlacement.findSafeSpawn(
                 (ServerLevel) level(), origin, val2, val, 16, 48, random);
@@ -1117,14 +1119,17 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         if (pos != BlockPos.ZERO){
             handleSpin(pos);
         }
-        LivingEntity entity = getTarget();
-        if (tickCount % 20 == 0 && entity != null){
-            setLookLocation(entity.getOnPos());
-        }
-        if (tickCount % 200 == 0 && entity == null && isAlive()){
-            Vec3 vec3 = Utilities.generatePositionAway(this.position(),8);
-            BlockPos pos1 = new BlockPos((int) vec3.x, (int) vec3.y, (int) vec3.z);
-            setLookLocation(pos1);
+        if (tickCount % 20 == 0){
+            Entity entity = level().getEntity(getTargetSync());
+            if (entity == null){
+                if (tickCount % 200 == 0 && isAlive()){
+                    Vec3 vec3 = Utilities.generatePositionAway(this.position(),8);
+                    BlockPos pos1 = new BlockPos((int) vec3.x, (int) vec3.y, (int) vec3.z);
+                    setLookLocation(pos1);
+                }
+            }else {
+                setLookLocation(entity.blockPosition());
+            }
         }
 
         if (tickCount % 300 == 0 && isAlive()){
@@ -1286,7 +1291,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     protected void handleSpin(BlockPos pos) {
         double dx = (pos.getX() + 0.5) - this.getX();
         double dz = (pos.getZ() + 0.5) - this.getZ();
-        float targetRotation = (float) (Mth.atan2(-dx, -dz) * (180F / Math.PI));
+        float targetRotation = (float) (Mth.atan2(-dx, dz) * (180F / Math.PI));
         float delta = Mth.wrapDegrees(targetRotation - getRotation());
         float step = Mth.clamp(delta, -0.25F, 0.25F);
         setRotation(getRotation() + step);

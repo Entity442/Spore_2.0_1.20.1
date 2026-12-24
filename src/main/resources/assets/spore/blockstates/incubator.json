@@ -1,9 +1,19 @@
 {
   "variants": {
-    "": [
-      {
-        "model": "spore:block/incubator"
-      }
-    ]
+    "facing=east": {
+      "model": "spore:block/incubator",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "spore:block/incubator"
+    },
+    "facing=south": {
+      "model": "spore:block/incubator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "spore:block/incubator",
+      "y": 270
+    }
   }
 }

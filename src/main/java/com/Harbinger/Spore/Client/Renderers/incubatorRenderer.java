@@ -29,8 +29,6 @@ import org.jetbrains.annotations.NotNull;
 @OnlyIn(Dist.CLIENT)
 public class IncubatorRenderer extends BaseBlockEntityRenderer<IncubatorBlockEntity> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(Spore.MODID,"textures/block/incubator/incubator.png");
-    private static final ResourceLocation GLASS = new ResourceLocation(Spore.MODID,"textures/block/incubator/incubator_glass.png");
-    private static final ResourceLocation BUTTONS = new ResourceLocation(Spore.MODID,"textures/block/incubator/incubator_buttons.png");
     public IncubatorRenderer() {
         super(new IncubatorModel<>());
     }
@@ -45,20 +43,9 @@ public class IncubatorRenderer extends BaseBlockEntityRenderer<IncubatorBlockEnt
         if (unRenderBlock(blockEntity)){
             if (blockEntity.getItem(0) != ItemStack.EMPTY && blockEntity.getLevel() != null)
                 renderItem(pPoseStack,blockEntity.getItem(0),pBuffer,((float)blockEntity.getTicks() + partialTicks),blockEntity.getLevel(),blockEntity.getBlockPos());
-            renderGlassTransparency(blockEntity,pPoseStack,pBuffer,pPackedLight,pPackedOverlay);
-            renderActiveButtons(blockEntity,pPoseStack,pBuffer,pPackedLight,pPackedOverlay);
         }
     }
 
-    public void renderGlassTransparency(IncubatorBlockEntity blockEntity, PoseStack stack, MultiBufferSource bufferSource, int pPackedLight, int pPackedOverlay){
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityTranslucent(GLASS));
-        this.setModelScale(stack,blockEntity);
-        this.getModel().renderToBuffer(stack,vertexConsumer,pPackedLight, pPackedOverlay,1,1,1,1);
-    }
-    public void renderActiveButtons(IncubatorBlockEntity blockEntity, PoseStack stack, MultiBufferSource bufferSource, int pPackedLight, int pPackedOverlay){
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(blockEntity.isActive() ? RenderType.eyes(BUTTONS) : RenderType.entityCutout(BUTTONS));
-        this.getModel().renderToBuffer(stack,vertexConsumer,pPackedLight, pPackedOverlay,1,1,1,1);
-    }
     public void renderItem(PoseStack stack, ItemStack itemStack,MultiBufferSource source,float value,Level level,BlockPos pos){
         ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
         RandomSource random = RandomSource.create();

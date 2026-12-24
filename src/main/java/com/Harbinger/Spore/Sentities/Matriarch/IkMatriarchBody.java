@@ -99,7 +99,7 @@ public class IkMatriarchBody {
     }
 
     public Vec3 applyYaw(Vec3 offset) {
-        float spinRad = (owner.getRotation() - 270) * Mth.DEG_TO_RAD;
+        float spinRad = -(owner.getRotation() + 90) * Mth.DEG_TO_RAD;
         return offset.yRot(spinRad);
     }
     public MatriarchMultipart[] getHitboxes() {

@@ -621,7 +621,9 @@ public class MatriarchEventsReader {
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getDecisions().size()+" Decisions"),false);
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getPlayer().size()+" Players"),false);
                         player.displayClientMessage(Component.literal(MatriarchDataStorage.getAreas().size()+" Points of Interest"),false);
-
+                        for (Matriarch matriarch : MatriarchDataStorage.MATRIARCH_LIST){
+                            player.displayClientMessage(Component.literal("Target " + matriarch.getTarget()),false);
+                        }
                     }
                     return 1;
                 }).requires(s -> s.hasPermission(1)));

@@ -116,9 +116,6 @@ public class IncubatorBlockEntity extends BlockEntity implements AnimatedEntity,
         e.addTick();
     }
 
-    public boolean isActive(){
-        return getFuel()>0 && stacks.get(0) != ItemStack.EMPTY;
-    }
 
     @Override
     public int getTicks() {
