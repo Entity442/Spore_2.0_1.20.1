@@ -53,7 +53,7 @@ public class CradleRenderer<Type extends Cradle> extends OrganoidMobRenderer<Typ
         poseStack.pushPose();
         {
             poseStack.translate(-entityPos.x, -entityPos.y + 2, -entityPos.z);
-            if (!type.isInvisible()){
+            if (!type.isInvisible() && type.isAlive()){
                 renderTentacle(poseStack,type,light,source,type.getTentacle(),partial);
             }
         }

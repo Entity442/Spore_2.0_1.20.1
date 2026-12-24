@@ -669,26 +669,26 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                 }
             }
             if (segment1 < 10){
-                if (segment1 == -15 && heat >= OPENING_HEAT){
-                    playSoundsForPlayersInRange(Ssounds.MATRIARCH_OPENING.get());
+                if (segment1 == 0){
+                    playSoundsPlayerServer(Ssounds.MATRIARCH_COOLING_TENTACLES.get(),null);
                 }
                 segment1++;
             }
             if (segment2 < 10){
-                if (segment1 == -15 && heat >= OPENING_HEAT){
-                    playSoundsForPlayersInRange(Ssounds.MATRIARCH_OPENING.get());
+                if (segment2 == 0){
+                    playSoundsPlayerServer(Ssounds.MATRIARCH_COOLING_TENTACLES.get(),null);
                 }
                 segment2++;
             }
             if (segment3 < 10){
-                if (segment1 == -15 && heat >= OPENING_HEAT){
-                    playSoundsForPlayersInRange(Ssounds.MATRIARCH_OPENING.get());
+                if (segment3 == 0){
+                    playSoundsPlayerServer(Ssounds.MATRIARCH_COOLING_TENTACLES.get(),null);
                 }
                 segment3++;
             }
             if (segment4 < 10){
-                if (segment1 == -15 && heat >= OPENING_HEAT){
-                    playSoundsForPlayersInRange(Ssounds.MATRIARCH_OPENING.get());
+                if (segment4 == 0){
+                    playSoundsPlayerServer(Ssounds.MATRIARCH_COOLING_TENTACLES.get(),null);
                 }
                 segment4++;
             }
@@ -1257,7 +1257,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         if (getSpawnTick() > 0){
             return MatriarchOffensiveTentacles.ATTACK_TYPE.STAND;
         }
-        if (Math.random() < 0.1 && canUseAbility(10f)) {
+        if (Math.random() < 0.3 && canUseAbility(10f)) {
             return MatriarchOffensiveTentacles.ATTACK_TYPE.RANGED;
         }
         if (entity.isFallFlying() && entity.getY() > this.getY() + 5 && getGrabbedTarget() == -1 && !isGrabbing()){
@@ -1618,6 +1618,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     protected void tickDeath() {
         if (level() instanceof ServerLevel serverLevel){
             if (deathTime == 0){
+                playSoundsPlayerServer(Ssounds.MATRIARCH_DEATH_START.get(),null);
                 List<ServerPlayer> serverPlayers = serverLevel.players();
                 for (ServerPlayer player : serverPlayers){
                     if (player.position().distanceTo(this.position()) < 240){
@@ -1627,6 +1628,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             }
             deathTime++;
             if (this.deathTime >= 1200) {
+                playSoundsPlayerServer(Ssounds.MATRIARCH_DEATH_FINAL.get(),null);
                 this.remove(RemovalReason.KILLED);
                 spawnCorpse();
             }

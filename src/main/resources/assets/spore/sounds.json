@@ -727,7 +727,39 @@
       "spore:ogre_ambient"
     ]
   },
-  "landing" :{
+  "matriarch_cooling_tentacles" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_cooling_tentacles"
+    ]
+  },
+  "matriarch_death_start" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_death_start"
+    ]
+  },
+  "matriarch_death_final" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:matriarch_death_finish"
+    ]
+  },
+  "worker_ambient" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:worker_ambient1",
+      "spore:worker_ambient2",
+      "spore:worker_ambient3"
+    ]
+  },
+  "fungoid_hurt" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:fungoid_damage1",
+      "spore:fungoid_damage2"
+    ]
+  },"landing" :{
     "subtitle": "sounds.spore.landing",
     "sounds": [
       "spore:landing"

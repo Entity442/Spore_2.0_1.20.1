@@ -162,9 +162,9 @@ public class MatriarchConfig {
             this.worker_damage_small = builder.comment("Default 5").defineInRange("The Damage value for a Worker level 1", 5, 1, Double.MAX_VALUE);
             this.worker_damage_medium = builder.comment("Default 12").defineInRange("The Damage value for a Worker level 2", 12, 1, Double.MAX_VALUE);
             this.worker_damage_big = builder.comment("Default 20").defineInRange("The Damage value for a Worker level 3", 20, 1, Double.MAX_VALUE);
-            this.worker_hp_small = builder.comment("Default 20").defineInRange("The Health value for a Worker level 1", 20, 1, Double.MAX_VALUE);
-            this.worker_hp_medium = builder.comment("Default 55").defineInRange("The Health value for a Worker level 2", 55, 1, Double.MAX_VALUE);
-            this.worker_hp_big = builder.comment("Default 85").defineInRange("The Health value for a Worker level 3", 85, 1, Double.MAX_VALUE);
+            this.worker_hp_small = builder.comment("Default 35").defineInRange("The Health value for a Worker level 1", 35, 1, Double.MAX_VALUE);
+            this.worker_hp_medium = builder.comment("Default 75").defineInRange("The Health value for a Worker level 2", 75, 1, Double.MAX_VALUE);
+            this.worker_hp_big = builder.comment("Default 120").defineInRange("The Health value for a Worker level 3", 120, 1, Double.MAX_VALUE);
             builder.pop();
             builder.pop();
             builder.push("Hivemind World Modifier Effects");
