@@ -431,6 +431,14 @@ public class Ssounds {
 
     public static final RegistryObject<SoundEvent> PTERA_SHOT = soundRegistry("ptera_shot");
 
+    public static final RegistryObject<SoundEvent> BERSERKER_AMBIENT = soundRegistry("berserker_ambient");
+
+    public static final RegistryObject<SoundEvent> BERSERKER_HIT = soundRegistry("berserker_hit");
+
+    public static final RegistryObject<SoundEvent> BERSERKER_ECHOLOCATION = soundRegistry("berserker_echolocation");
+
+    public static final RegistryObject<SoundEvent> BERSERKER_EARS = soundRegistry("berserker_ears");
+
     public static final RegistryObject<SoundEvent> WORKER_AMBIENT = soundRegistry("worker_ambient");
 
     public static final RegistryObject<SoundEvent> FUNGOID_HURT = soundRegistry("fungoid_hurt");
