@@ -17,7 +17,6 @@ import org.jetbrains.annotations.NotNull;
 public class ZoaholicRenderer extends BaseBlockEntityRenderer<ZoaholicBlockEntity> {
     private static final ResourceLocation TEXTURE = new ResourceLocation(Spore.MODID,"textures/block/zoaholic/zoaholic.png");
     private static final ResourceLocation GLASS = new ResourceLocation(Spore.MODID,"textures/block/zoaholic/zoaholic_glass.png");
-    private static final ResourceLocation BUTTONS = new ResourceLocation(Spore.MODID,"textures/block/zoaholic/zoaholic_buttons.png");
     public ZoaholicRenderer() {
         super(new ZoaholicModel<>());
     }
@@ -31,7 +30,6 @@ public class ZoaholicRenderer extends BaseBlockEntityRenderer<ZoaholicBlockEntit
         super.render(blockEntity, partialTicks, pPoseStack, pBuffer, pPackedLight, pPackedOverlay);
         if (unRenderBlock(blockEntity)){
             renderGlassTransparency(blockEntity,pPoseStack,pBuffer,pPackedLight,pPackedOverlay);
-            renderActiveButtons(blockEntity,pPoseStack,pBuffer,pPackedLight,pPackedOverlay);
         }
     }
 
@@ -40,10 +38,7 @@ public class ZoaholicRenderer extends BaseBlockEntityRenderer<ZoaholicBlockEntit
         this.setModelScale(stack,blockEntity);
         this.getModel().renderToBuffer(stack,vertexConsumer,pPackedLight, pPackedOverlay,1,1,1,1);
     }
-    public void renderActiveButtons(ZoaholicBlockEntity zoaholicBlockEntity,PoseStack stack,MultiBufferSource bufferSource, int pPackedLight, int pPackedOverlay){
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(zoaholicBlockEntity.isActive() ? RenderType.eyes(BUTTONS) : RenderType.entityCutout(BUTTONS));
-        this.getModel().renderToBuffer(stack,vertexConsumer,pPackedLight, pPackedOverlay,1,1,1,1);
-    }
+
 
     @Override
     public void setModelScale(PoseStack pPoseStack, ZoaholicBlockEntity block) {
