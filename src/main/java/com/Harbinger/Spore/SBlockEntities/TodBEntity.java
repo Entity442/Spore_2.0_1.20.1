@@ -2,13 +2,20 @@ package com.Harbinger.Spore.SBlockEntities;
 
 import com.Harbinger.Spore.Core.SblockEntities;
 import com.Harbinger.Spore.Core.Sitems;
+import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.SporeSavedData;
+import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.Sentities.AmbientBlockSparks;
+import com.Harbinger.Spore.Sentities.AmbientSparks;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -18,9 +25,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 public class TodBEntity extends BlockEntity implements AnimatedEntity{
+    public List<AmbientBlockSparks> sparks = new ArrayList<>();
     private int ticks;
     private int side;
     private boolean hasBrain = false;
@@ -83,9 +97,49 @@ public class TodBEntity extends BlockEntity implements AnimatedEntity{
     public void setActiveTicks(){activeTicks++;}
     public int getActiveTicks(){return activeTicks;}
 
+    public void handleSparks(){
+        if (sparks.isEmpty()){
+            return;
+        }
+        Iterator<AmbientBlockSparks> it = sparks.iterator();
+        while (it.hasNext()) {
+            AmbientBlockSparks spark = it.next();
+            spark.TickSpark();
+            if (spark.life >= spark.maxLife) {
+                it.remove();
+            }
+        }
+    }
+    public void addSpark(AmbientBlockSparks spark){
+        sparks.add(spark);
+    }
+    public List<AmbientBlockSparks> getSparks(){
+        return sparks;
+    }
+    public static void playSoundPlayer(Level level, BlockPos pos, int range, SoundEvent event){
+        AABB aabb = new AABB(pos.getX()-range,pos.getY()-range,pos.getZ()-range,pos.getX()+range,pos.getY()+range,pos.getZ()+range);
+        List<Player> players = level.getEntitiesOfClass(Player.class,aabb);
+        for (Player player : players){
+            player.playNotifySound(event,SoundSource.AMBIENT,1,1);
+        }
+    }
+
     public static void clientTick(Level level, BlockPos pos, BlockState state, TodBEntity todBEntity) {
+        todBEntity.handleSparks();
         todBEntity.tickBlockEntity();
-        if (todBEntity.isActive()){todBEntity.setActiveTicks();}
+        if (todBEntity.isActive()){
+            int activeTicks = todBEntity.activeTicks;
+            if (activeTicks % 10 == 0){
+                playSoundPlayer(level,pos,16,Ssounds.ELECTRIC.get());
+                RandomSource randomSource = RandomSource.create();
+                Vec3 vec3 = new Vec3(pos.getX(),pos.getY(),pos.getZ());
+                todBEntity.addSpark(new AmbientBlockSparks(Utilities.generatePositionAway(vec3,6),vec3,randomSource.nextInt(10,31)));
+            }
+            if (activeTicks % 110 == 0){
+                playSoundPlayer(level,pos,8,Ssounds.TGP_ACTIVE.get());
+            }
+            todBEntity.setActiveTicks();
+        }
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TodBEntity todBEntity) {
@@ -113,7 +167,7 @@ public class TodBEntity extends BlockEntity implements AnimatedEntity{
 
     public InteractionResult onUse(Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!HasBrain() && stack.getItem() == Sitems.BRAIN_REMNANTS.get()){
+        if (!HasBrain() && stack.getItem() == Sitems.MATRIARCH_NEOCORTEX_FRAGMENT.get()){
             setBrain(true);
             stack.shrink(1);
             return InteractionResult.SUCCESS;

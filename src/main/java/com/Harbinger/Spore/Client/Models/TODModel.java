@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 public class TODModel<T extends TodBEntity> extends BlockEntityModel<T> {
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
@@ -45,7 +46,11 @@ public class TODModel<T extends TodBEntity> extends BlockEntityModel<T> {
 	@Override
 	public void setupAnim(T entity, float ageInTicks) {
 		MatriarchBrain.visible = entity.HasBrain();
-
+		if (entity.isActive()){
+			MatriarchBrain.xScale = 1 + Mth.sin(ageInTicks/8)/12;
+			MatriarchBrain.yScale = 1 + Mth.cos(ageInTicks/6)/10;
+			MatriarchBrain.zScale = 1 + Mth.sin(ageInTicks/7)/11;
+		}
 	}
 
 	public static LayerDefinition createBodyLayer() {

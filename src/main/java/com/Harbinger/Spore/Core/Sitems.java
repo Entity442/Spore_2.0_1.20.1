@@ -118,6 +118,8 @@ public class Sitems {
             () -> new OrganItem("spore.scanner.organ.fins","spore:anatomy_act_14"));
     public  static final RegistryObject<Item> HYPERBOLIZED_LIVER = ITEMS.register("hyperbolized_liver",
             () -> new OrganItem("spore.scanner.organ.hyperbolized_liver","spore:anatomy_act_15"));
+    public  static final RegistryObject<Item> MATRIARCH_NEOCORTEX_FRAGMENT = ITEMS.register("matriarch_neocortex_fragment",
+            () -> new BaseItem(new Item.Properties()));
     public  static final RegistryObject<Item> RESPIRATOR = ITEMS.register("respirator",
             () -> new BaseItem(new Item.Properties()));
     public  static final RegistryObject<Item> SAUSAGE = ITEMS.register("sausage",

@@ -123,7 +123,7 @@
   "block.spore.drowned_light": "Fungal Vent",
   "block.spore.tod": "T.G.P",
 
-
+  "item.spore.matriarch_neocortex_fragment": "Matriarch Neocortex Fragment",
   "item.spore.fungal_bonemeal": "Fungal Bonemeal",
   "item.spore.acidic_gland": "Acidimetric Gland",
   "item.spore.amalgamated_heart": "Amalgamated Heart",
@@ -980,6 +980,8 @@
   "advancement.spore.cradle.description" : "Encounter a Cradle.",
   "advancement.spore.sinker.title" : "Tactical Landmine",
   "advancement.spore.sinker.description" : "Encounter a Sinker.",
+  "advancement.spore.worker.title" : "Call John Carpenter",
+  "advancement.spore.worker.description" : "Encounter a Worker.",
 
   "spore.proto.message.0": "You're gonna need a bigger sword :P",
   "spore.proto.message.1": "Rage quit already you're done",

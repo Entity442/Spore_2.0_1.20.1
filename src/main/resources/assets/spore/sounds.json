@@ -16,7 +16,14 @@
     "sounds": [
       "spore:saw_sound"
     ]
-  },"electric" :{
+  },
+  "tgp_active" :{
+    "subtitle": "sounds.spore.engine",
+    "sounds": [
+      "spore:tgp_machine_ambient"
+    ]
+  },
+  "electric" :{
   "subtitle": "sounds.spore.saw_sound",
   "sounds": [
     "spore:electric1",

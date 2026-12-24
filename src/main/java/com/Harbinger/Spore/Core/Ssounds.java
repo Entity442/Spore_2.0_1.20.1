@@ -443,6 +443,7 @@ public class Ssounds {
 
     public static final RegistryObject<SoundEvent> FUNGOID_HURT = soundRegistry("fungoid_hurt");
 
+    public static final RegistryObject<SoundEvent> TGP_ACTIVE = soundRegistry("tgp_active");
 
     public static final RegistryObject<SoundEvent> BANE_OF_SETTLEMENT = soundRegistry("bane_of_settlement");
     public static final RegistryObject<SoundEvent> BICENTENNIAL = soundRegistry("bicentennial");
