@@ -121,6 +121,7 @@
   "block.spore.depleted_ore": "Depleted Ore",
   "block.spore.depleted_deepslate_ore": "Depleted Deepslate Ore",
   "block.spore.drowned_light": "Fungal Vent",
+  "block.spore.tod": "T.G.P",
 
 
   "item.spore.fungal_bonemeal": "Fungal Bonemeal",
@@ -722,6 +723,7 @@
   "sounds.spore.weapon_use": "Item being used",
   "sounds.spore.song": "Echoes of the Present",
 
+  "hivemind_remaining": "Mental Interferences do not allow the machine to fire.",
   "item.line.shift": "A nutrient soup made out of animal matter.",
   "item.line.normal": "Press [shift] for more info.",
   "pci.line.normal": "Portable Cryogenic Injector",

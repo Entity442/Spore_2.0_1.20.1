@@ -15,7 +15,6 @@ import com.Harbinger.Spore.Sentities.ChunkLoaderMob;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Naiad;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Protector;
 import com.Harbinger.Spore.Sentities.EvolvedInfected.Scamper;
-import com.Harbinger.Spore.Sentities.HitboxesForParts;
 import com.Harbinger.Spore.Sentities.Organoids.*;
 import com.Harbinger.Spore.Sentities.Projectile.*;
 import com.Harbinger.Spore.Sentities.Utility.*;
@@ -24,6 +23,7 @@ import com.Harbinger.Spore.Sitems.Guns.AbstractSporeGun;
 import com.Harbinger.Spore.Sitems.PCI;
 import com.Harbinger.Spore.Sitems.SporeHorseArmor;
 import com.Harbinger.Spore.Spore;
+import com.Harbinger.Spore.Core.Sblocks;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -40,14 +40,12 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -73,6 +71,7 @@ import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.ItemFishedEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
+import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -252,17 +251,45 @@ public class HandlerEvents {
             }
         }
     }
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel level)){
+            return;
+        }
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(level);
+        if (!dataStorage.getGlobalCull()){
+            return;
+        }
+        if (level.isClientSide()) return;
+        ChunkPos chunkPos = event.getChunk().getPos();
+        int minX = chunkPos.getMinBlockX();
+        int minZ = chunkPos.getMinBlockZ();
+        int maxX = minX + 15;
+        int maxZ = minZ + 15;
 
+        AABB box = new AABB(
+                minX, level.getMinBuildHeight(), minZ,
+                maxX + 1, level.getMaxBuildHeight(), maxZ + 1
+        );
+        List<UtilityEntity> entities = event.getLevel().getEntitiesOfClass(UtilityEntity.class,box);
+        for (UtilityEntity entity : entities){
+            if (entity.hasCustomName()){
+                continue;
+            }
+            if (Math.random() < 0.1 && entity instanceof Infected){
+                level.setBlock(entity.getOnPos().above(), Sblocks.REMAINS.get().defaultBlockState(),3);
+            }
+            entity.remove(Entity.RemovalReason.DISCARDED);
+        }
+    }
     @SubscribeEvent
     public static void Command(RegisterCommandsEvent event){
         event.getDispatcher().register(Commands.literal(Spore.MODID+":erase_the_fungus")
                 .executes(arguments -> {
                     ServerLevel serverLevel = arguments.getSource().getLevel();
                     for (Entity entity : serverLevel.getAllEntities()){
-                        if (entity instanceof LivingEntity living){
-                            if (living instanceof Infected || living instanceof UtilityEntity){
-                                living.discard();
-                            }
+                        if (entity instanceof UtilityEntity living){
+                            living.discard();
                         }
                     }
                     return 1;

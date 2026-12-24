@@ -415,6 +415,13 @@ public class Infected extends UtilityEntity implements ColdWeakness, Enemy {
     }
 
     public static boolean checkMonsterInfectedRules(EntityType<? extends Infected> entityType, ServerLevelAccessor levelAccessor, MobSpawnType type, BlockPos pos, RandomSource source) {
+        if (levelAccessor instanceof ServerLevel serverLevel){
+            MatriarchDataStorage  dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
+            if (dataStorage.getGlobalCull()){
+                return false;
+            }
+        }
+
         if (levelAccessor.getDifficulty() != Difficulty.PEACEFUL){
             if (SConfig.SERVER.daytime_spawn.get() && entityType.getCategory() != Sentities.EXPERIMENTS && levelAccessor.canSeeSky(pos)){
                 return true;

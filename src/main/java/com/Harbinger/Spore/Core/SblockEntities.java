@@ -57,7 +57,10 @@ public class SblockEntities {
             BLOCK_ENTITIES.register("cabinet_entity", () ->
                     BlockEntityType.Builder.of(CabinetBlockEntity::new,
                             Sblocks.CABINET.get()).build(null));
-
+    public static final RegistryObject<BlockEntityType<TodBEntity>> TOD =
+            BLOCK_ENTITIES.register("tod", () ->
+                    BlockEntityType.Builder.of(TodBEntity::new,
+                            Sblocks.TOD.get()).build(null));
 
 
     public static void register(IEventBus eventBus) {

@@ -3,6 +3,7 @@ package com.Harbinger.Spore.Sentities.Utility;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Sparticles;
 import com.Harbinger.Spore.ExtremelySusThings.CustomJsonReader.SporeMobConversionData;
+import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Sentities.Organoids.Womb;
@@ -15,6 +16,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -192,40 +194,49 @@ public class ScentEntity extends UtilityEntity {
     }
 
     public void Summon(LivingEntity entity) {
-        ServerLevelAccessor world = (ServerLevelAccessor) entity.level();
-        Level level = entity.level();
+        if (!(entity.level() instanceof ServerLevel serverLevel)){
+            return;
+        }
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
+        if (dataStorage.getGlobalCull()){
+            discard();
+            return;
+        }
         Random rand = new Random();
         int d = random.nextInt(0, 3);
         int r = random.nextInt(-12, 12);
         int c = random.nextInt(-12, 12);
         List<? extends String> ev = SConfig.SERVER.inf_summon.get();
         boolean bigger = idList.size() > ev.size();
-        if (world.isEmptyBlock(new BlockPos((int) this.getX() + r, (int) this.getY() + d, (int) this.getZ() + c))){
-            for (int i = 0; i < 1; ++i) {
-                int randomIndex = rand.nextInt(bigger ? idList.size() : ev.size());
-                ResourceLocation randomElement1 = new ResourceLocation(bigger ? idList.get(randomIndex) : ev.get(randomIndex));
-                EntityType<?> randomElement = ForgeRegistries.ENTITY_TYPES.getValue(randomElement1);
-                Mob waveentity = (Mob) randomElement.create(level);
-                assert waveentity != null;
-                waveentity.setPos(entity.getX() + r, entity.getY() + 0.5D + d, entity.getZ() + c);
-                waveentity.finalizeSpawn(world, level.getCurrentDifficultyAt(new BlockPos((int) entity.getX(),(int)  entity.getY(),(int)  entity.getZ())), MobSpawnType.NATURAL, null, null);
-                if (this.getOvercharged()){
-                    List<? extends String> buffer = SConfig.SERVER.scent_effects_buff.get();
-                    int randomInt = random.nextInt(buffer.size());
-                        if(waveentity instanceof Infected infected){
-                        int k = SConfig.SERVER.scent_kills.get();
-                        infected.setKills(random.nextInt(k ,k+3));
-                        infected.setEvoPoints(random.nextInt(k ,k+3));
-                        infected.setEvolution(SConfig.SERVER.evolution_age_human.get()/2);
-                        infected.setLinked(true);
-                    }
-                    ResourceLocation randomElement2 = new ResourceLocation(buffer.get(randomInt));
-                    MobEffect randomElement3 = ForgeRegistries.MOB_EFFECTS.getValue(randomElement2);
-                    assert randomElement3 != null;
-                    waveentity.addEffect(new MobEffectInstance(randomElement3,3600,0));
-                }
-                level.addFreshEntity(waveentity);
+        if (serverLevel.isEmptyBlock(new BlockPos((int) this.getX() + r, (int) this.getY() + d, (int) this.getZ() + c))){
+            int randomIndex = rand.nextInt(bigger ? idList.size() : ev.size());
+            ResourceLocation randomElement1 = new ResourceLocation(bigger ? idList.get(randomIndex) : ev.get(randomIndex));
+            EntityType<?> randomElement = ForgeRegistries.ENTITY_TYPES.getValue(randomElement1);
+            if (randomElement == null){
+                return;
             }
+            Entity wave = randomElement.create(serverLevel);
+            if (!(wave instanceof Mob waveentity)){
+                return;
+            }
+            waveentity.setPos(entity.getX() + r, entity.getY() + 0.5D + d, entity.getZ() + c);
+            waveentity.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(new BlockPos((int) entity.getX(),(int)  entity.getY(),(int)  entity.getZ())), MobSpawnType.NATURAL, null, null);
+            if (this.getOvercharged()){
+                List<? extends String> buffer = SConfig.SERVER.scent_effects_buff.get();
+                int randomInt = random.nextInt(buffer.size());
+                if(waveentity instanceof Infected infected){
+                    int k = SConfig.SERVER.scent_kills.get();
+                    infected.setKills(random.nextInt(k ,k+3));
+                    infected.setEvoPoints(random.nextInt(k ,k+3));
+                    infected.setEvolution(SConfig.SERVER.evolution_age_human.get()/2);
+                    infected.setLinked(true);
+                }
+                ResourceLocation randomElement2 = new ResourceLocation(buffer.get(randomInt));
+                MobEffect randomElement3 = ForgeRegistries.MOB_EFFECTS.getValue(randomElement2);
+                assert randomElement3 != null;
+                waveentity.addEffect(new MobEffectInstance(randomElement3,3600,0));
+            }
+            serverLevel.addFreshEntity(waveentity);
         }
     }
     public boolean addEffect(MobEffectInstance p_182397_, @Nullable Entity p_182398_) {

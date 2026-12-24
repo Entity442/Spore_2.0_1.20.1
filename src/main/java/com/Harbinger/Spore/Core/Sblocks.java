@@ -46,6 +46,7 @@ public class Sblocks {
     public static final RegistryObject<Block> VENT_DOOR = BLOCKS.register("vent_door",() -> new TrapDoorBlock(BlockBehaviour.Properties.of().sound(SoundType.METAL).strength(2f, 4f).noOcclusion().sound(SoundType.METAL), BlockSetType.STONE));
     public static final RegistryObject<Block> CDU = BLOCKS.register("cdu", CDUBlock::new);
     public static final RegistryObject<Block> ZOAHOLIC = BLOCKS.register("zoaholic", ZoaholicBlock::new);
+    public static final RegistryObject<Block> TOD = BLOCKS.register("tod", TOD::new);
     public static final RegistryObject<Block> INCUBATOR = BLOCKS.register("incubator", IncubatorBlock::new);
     public static final RegistryObject<Block> SURGERY_TABLE = BLOCKS.register("surgery_table", SurgeryTableBlock::new);
     public static final RegistryObject<Block> CABINET = BLOCKS.register("cabinet", Cabinet::new);

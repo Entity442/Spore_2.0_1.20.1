@@ -4,6 +4,7 @@ import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.SblockEntities;
 import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.Core.Sentities;
+import com.Harbinger.Spore.ExtremelySusThings.MatriarchDataStorage;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.Organoids.Umarmer;
 import com.Harbinger.Spore.Sentities.Organoids.Usurper;
@@ -79,6 +80,14 @@ public class OutpostWatcherBlockEntity extends BlockEntity implements AnimatedEn
     }
 
     public void checkForPotentialTargets(Level level,BlockPos blockPos){
+        if (!(level instanceof ServerLevel serverLevel)){
+            return;
+        }
+        MatriarchDataStorage dataStorage = MatriarchDataStorage.getDataLocation(serverLevel);
+        if (dataStorage.getGlobalCull()){
+            level.removeBlock(blockPos,false);
+            return;
+        }
         if (level.getDifficulty() != Difficulty.PEACEFUL){
             int range =2 * SConfig.DATAGEN.outpost_range.get();
             AABB aabb = AABB.ofSize(new Vec3(blockPos.getX(), blockPos.getY(), blockPos.getZ()), range, range, range);
@@ -92,7 +101,7 @@ public class OutpostWatcherBlockEntity extends BlockEntity implements AnimatedEn
                     if (Math.random() < 0.3f && amountofScents.size() <= SConfig.SERVER.scent_cap.get()){
                         SummonScent(entity,level,entity.getX(),entity.getY(),entity.getZ());
                     }
-                    if (Math.random() < 0.1f && level instanceof ServerLevel serverLevel){
+                    if (Math.random() < 0.1f){
                         SummonOrganoids(serverLevel,entity.getX(),entity.getY(),entity.getZ(),Math.random()<=0.5f,blockPos);
                     }
                 }
