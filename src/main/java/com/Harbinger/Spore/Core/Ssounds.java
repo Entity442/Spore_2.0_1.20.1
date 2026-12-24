@@ -419,6 +419,12 @@ public class Ssounds {
 
     public static final RegistryObject<SoundEvent> MATRIARCH_IMPACT = soundRegistry("matriarch_impact");
 
+    public static final RegistryObject<SoundEvent> CRADLE_AMBIENT = soundRegistry("cradle_ambient");
+
+    public static final RegistryObject<SoundEvent> PTERA_AMBIENT = soundRegistry("ptera_ambient");
+
+    public static final RegistryObject<SoundEvent> PTERA_SHOT = soundRegistry("ptera_shot");
+
     public static final RegistryObject<SoundEvent> BANE_OF_SETTLEMENT = soundRegistry("bane_of_settlement");
     public static final RegistryObject<SoundEvent> BICENTENNIAL = soundRegistry("bicentennial");
     public static final RegistryObject<SoundEvent> BROKEN_REFLECTION = soundRegistry("broken_reflection");

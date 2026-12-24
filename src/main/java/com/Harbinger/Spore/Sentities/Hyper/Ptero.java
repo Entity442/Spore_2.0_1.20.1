@@ -1,5 +1,6 @@
 package com.Harbinger.Spore.Sentities.Hyper;
 
+import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.CustomMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.AI.NeuralProcessing.Experimental.ExpAirPathNavigation;
@@ -13,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -67,6 +69,11 @@ public class Ptero extends Hyper implements FlyingInfected, RangedAttackMob {
     protected void tickPart(PteroMultipart part, Vec3 vec3i) {
         Vec3 vec3 = (vec3i).yRot(-this.getYRot() * ((float)Math.PI / 180F) - ((float)Math.PI / 2F));
         part.setPos(this.getX() + vec3.x, this.getY() + vec3.y, this.getZ() + vec3.z);
+    }
+
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        return Ssounds.PTERA_AMBIENT.get();
     }
 
     @Override
@@ -196,5 +203,6 @@ public class Ptero extends Hyper implements FlyingInfected, RangedAttackMob {
     public void performRangedAttack(LivingEntity livingEntity, float v) {
         VomitPteroBall.shoot(this,livingEntity,(float) (SConfig.SERVER.ptero_ranged_damage.get() * SConfig.SERVER.global_damage.get()));
         setCharge(0);
+        playSound(Ssounds.PTERA_SHOT.get());
     }
 }

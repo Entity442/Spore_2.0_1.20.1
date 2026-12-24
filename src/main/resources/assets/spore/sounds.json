@@ -641,6 +641,29 @@
       "spore:matriarch_tentacle_impact"
     ]
   },
+  "cradle_ambient" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:cradle_ambient1",
+      "spore:cradle_ambient2",
+      "spore:cradle_ambient3"
+    ]
+  },
+  "ptera_ambient" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:pteravore_ambient",
+      "spore:pteravore_ambient_2",
+      "spore:pteravore_ambient_3"
+    ]
+  },
+  "ptera_shot" :{
+    "subtitle": "sounds.spore.growl",
+    "sounds": [
+      "spore:pteravore_spit",
+      "spore:pteravore_spit_2"
+    ]
+  },
   "madness" :{
     "subtitle": "sounds.spore.proto_ambient",
     "sounds": [

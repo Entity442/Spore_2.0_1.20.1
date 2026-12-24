@@ -3,6 +3,7 @@ package com.Harbinger.Spore.Sentities.Matriarch.Others;
 import com.Harbinger.Spore.Core.MatriarchConfig;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Sentities;
+import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
@@ -12,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -31,6 +33,11 @@ public class Cradle extends Organoid {
     public Cradle(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         tentacle = new CradleGrabTentacle(this,new Vec3(0,1.5,0),new Vec3(0,7.5,0));
+    }
+
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        return Ssounds.CRADLE_AMBIENT.get();
     }
 
     @Override
