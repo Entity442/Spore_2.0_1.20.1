@@ -7,6 +7,7 @@ import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Ssounds;
+import com.Harbinger.Spore.Sentities.Matriarch.Matriarch;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
@@ -70,6 +71,9 @@ public class Uber extends Hyper {
         }
         for (Entity entity : entities){
             if (entity instanceof LivingEntity livingEntity && livingEntity.getHealth() < livingEntity.getMaxHealth()){
+                if (livingEntity instanceof Matriarch){
+                    continue;
+                }
                 setPatient(livingEntity);
                 break;
             }

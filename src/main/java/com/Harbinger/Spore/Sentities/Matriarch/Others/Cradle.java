@@ -47,6 +47,8 @@ public class Cradle extends Organoid {
         return SConfig.DATAGEN.cradle_loot.get();
     }
 
+
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -82,6 +84,9 @@ public class Cradle extends Organoid {
     }
     @Override
     public void setTarget(@Nullable LivingEntity living) {
+        if (living instanceof Player){
+            return;
+        }
         super.setTarget(living);
         this.entityData.set(TARGET,living == null ? -1 : living.getId());
     }

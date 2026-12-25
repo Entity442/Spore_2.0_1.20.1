@@ -239,6 +239,19 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             }
         }
     }
+    public void playGlobalSound(SoundEvent event) {
+        if (!(level() instanceof ServerLevel serverLevel)){
+            return;
+        }
+        List<ServerPlayer> players = serverLevel.players();
+        if (players.isEmpty()){
+            return;
+        }
+        for (Player player : players) {
+            float pitch = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F;
+            player.playNotifySound(event,this.getSoundSource(),1,pitch);
+        }
+    }
 
     protected SoundEvent getAmbientSound() {
         return Ssounds.MATRIARCH_AMBIENT.get();
@@ -439,8 +452,11 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             return;
         }
         for(ServerPlayer player : players){
-            player.playNotifySound(Ssounds.REPENT.get(),SoundSource.AMBIENT,1f,1f);
             player.displayClientMessage(Component.translatable("matriarch_summon_message"), false);
+            if (player.distanceTo(this) < 260){
+                continue;
+            }
+            player.playNotifySound(Ssounds.REPENT.get(),SoundSource.AMBIENT,1f,1f);
             SporePacketHandler.sendToClient(new SongInitializingPacket(10,false,2),player);
         }
     }
@@ -1640,7 +1656,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     protected void tickDeath() {
         if (level() instanceof ServerLevel serverLevel){
             if (deathTime == 0){
-                playSoundsPlayerServer(Ssounds.MATRIARCH_DEATH_START.get(),null);
+                playGlobalSound(Ssounds.MATRIARCH_DEATH_START.get());
                 List<ServerPlayer> serverPlayers = serverLevel.players();
                 for (ServerPlayer player : serverPlayers){
                     if (player.position().distanceTo(this.position()) < 240){
@@ -1650,7 +1666,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             }
             deathTime++;
             if (this.deathTime >= 1200) {
-                playSoundsPlayerServer(Ssounds.MATRIARCH_DEATH_FINAL.get(),null);
+                playGlobalSound(Ssounds.MATRIARCH_DEATH_FINAL.get());
                 this.remove(RemovalReason.KILLED);
                 spawnCorpse();
             }
