@@ -40,6 +40,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -1071,6 +1072,9 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                     setDomeDelay(30);
                 }
             }
+            if (tickCount % 80 == 0 && MatriarchConfig.SERVER.matriarch_mental.get()){
+                mentalDamageToEntitiesAround();
+            }
             if (tickCount % 20 == 0 && getDomeDelay() > 0 && isAlive()){
                 setDomeDelay(getDomeDelay()-1);
             }
@@ -1136,6 +1140,24 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             List<LivingEntity> targets = level().getEntitiesOfClass(LivingEntity.class,this.getBoundingBox().inflate(128));
             sendFungoidsAround(targets);
             summonEntities(targets);
+        }
+    }
+
+    public void mentalDamageToEntitiesAround(){
+        AABB aabb = this.getBoundingBox().inflate(256,64,256);
+        List<LivingEntity> livingEntities = level().getEntitiesOfClass(LivingEntity.class,aabb,living -> {return Utilities.TARGET_SELECTOR.Test(living);});
+        List<Item> helmets = Utilities.helmetMentalList();
+        for (LivingEntity living : livingEntities){
+            if (helmets.contains(living.getItemBySlot(EquipmentSlot.HEAD).getItem())){
+                continue;
+            }
+            living.hurt(SdamageTypes.mental_damage(this),4);
+            if (living instanceof Player player){
+                MobEffectInstance instance = living.getEffect(Seffects.MADNESS.get());
+                int level = instance == null ? 0 : instance.getAmplifier() + 1;
+                player.addEffect(new MobEffectInstance(Seffects.MADNESS.get(),600,level,false,false));
+                player.addEffect(new MobEffectInstance(MobEffects.CONFUSION,200,0,false,false));
+            }
         }
     }
 
@@ -1677,6 +1699,10 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
             partEntity.setCorpseType(getCount(i+1));
             level().addFreshEntity(partEntity);
         }
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int val, boolean bool) {
     }
 
     @Override
