@@ -17,6 +17,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 
+import java.util.List;
+
 public class Sinker extends Organoid {
     public static final EntityDataAccessor<Integer> OPEN = SynchedEntityData.defineId(Sinker.class, EntityDataSerializers.INT);
     public Sinker(EntityType<? extends PathfinderMob> type, Level level) {
@@ -30,6 +32,10 @@ public class Sinker extends Organoid {
         entityData.define(OPEN,0);
     }
 
+    @Override
+    public List<? extends String> getDropList() {
+        return SConfig.DATAGEN.sinker_loot.get();
+    }
 
     public int getSinkData(){return entityData.get(OPEN);}
 

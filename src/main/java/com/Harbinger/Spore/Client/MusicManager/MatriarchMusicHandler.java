@@ -22,22 +22,14 @@ public class MatriarchMusicHandler {
     private static boolean playTmrIntroNext = false;
 
     public static void tickMusic() {
-        if (active > 0) {
-            active--;
-        }
-        if (active <= 0) {
-            stopAll();
-            return;
-        }
+        if (active > 0) active--;
+        if (active <= 0) { stopAll(); return; }
 
         if (currentPhase == null) currentPhase = PHASE.INTRO;
 
         Minecraft mc = Minecraft.getInstance();
-        mc.getSoundManager();
-
         boolean playing = musicInstance != null && mc.getSoundManager().isActive(musicInstance);
         if (playing) return;
-
 
         if (playTmrIntroNext) {
             playTmrIntroNext = false;
@@ -45,18 +37,14 @@ public class MatriarchMusicHandler {
             return;
         }
 
+        boolean introPending = introPlayedForPhase != currentPhase;
+        SoundEvent next = introPending
+                ? getIntroPerPhase(currentPhase)
+                : getLoopForPhase(currentPhase);
+        if (next == null) next = getIntroPerPhase(currentPhase);
 
-        SoundEvent next;
-        if (introPlayedForPhase != currentPhase) {
-            next = getIntroPerPhase(currentPhase);
+        if (playMusic(next) && introPending) {
             introPlayedForPhase = currentPhase;
-        } else {
-            next = getLoopForPhase(currentPhase);
-            if (next == null) next = getIntroPerPhase(currentPhase);
-        }
-
-        if (!next.equals(oldMusic)) {
-            playMusic(next);
         }
     }
 
@@ -64,7 +52,10 @@ public class MatriarchMusicHandler {
         double maxHp = MatriarchConfig.SERVER.matriarch_hp.get() * SConfig.SERVER.global_health.get();
         SporeMusicPlayer.setTimeOutTicks(activeTicks);
         PHASE target;
-        if (far) {
+        if (!far && currentPhase == PHASE.FAR){
+            stopMusic();
+            target = PHASE.INTRO;
+        }else if (far) {
             target = PHASE.FAR;
         } else if (death) {
             target = PHASE.DEATH;
@@ -89,18 +80,17 @@ public class MatriarchMusicHandler {
         active = activeTicks;
     }
 
-    private static void playMusic(SoundEvent music) {
+    private static boolean playMusic(SoundEvent music) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof TitleScreen) return;
-        mc.getSoundManager();
-        if (music == null) return;
-        if (musicInstance != null && mc.getSoundManager().isActive(musicInstance)) return;
+        if (mc.screen instanceof TitleScreen) return false;
+        if (music == null) return false;
+        if (musicInstance != null && mc.getSoundManager().isActive(musicInstance)) return false;
 
         stopMusic();
-        oldMusic = music;
         musicInstance = new SporeMusicInstance(music);
         musicInstance.fadeIn();
         mc.getSoundManager().play(musicInstance);
+        return true;
     }
 
     private static void stopMusic() {

@@ -34,7 +34,7 @@ public class SporeMusicPlayer {
 
 
     public static void setTimeOutTicks(int e){
-        timeOutTicks = e;
+        timeOutTicks = e * 2;
     }
     // =========================================================
     // ===================== TICK LOOP ==========================
