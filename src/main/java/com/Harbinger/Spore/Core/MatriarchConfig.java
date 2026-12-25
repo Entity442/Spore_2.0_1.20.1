@@ -36,6 +36,7 @@ public class MatriarchConfig {
         public final ForgeConfigSpec.ConfigValue<Double> matriarch_melee_damage;
         public final ForgeConfigSpec.ConfigValue<Double> matriarch_damage_cap;
         public final ForgeConfigSpec.ConfigValue<Boolean> matriarch_casing;
+        public final ForgeConfigSpec.ConfigValue<List<? extends String>> matriarch_drops;
         public final ForgeConfigSpec.ConfigValue<Boolean> matriarch_battle_music;
         public final ForgeConfigSpec.ConfigValue<Boolean> matriarch_vehicles;
         public final ForgeConfigSpec.ConfigValue<Double> hyperAreChance;
@@ -136,6 +137,10 @@ public class MatriarchConfig {
             this.ProtoAreChance = builder.comment("Default 100%").defineInRange("The Chance for a Proto to send a signal to the Matriarch", 100, 0, Double.MAX_VALUE);
             this.protoGrow = builder.comment("Default 1000").defineInRange("The amount of biomass a proto needs to evolve into a Matriarch", 1000, 0, Integer.MAX_VALUE);
             this.matriarch_vehicles = builder.comment("Default true").define("Should the Matriarch Make Sinkers ?" , true);
+            this.matriarch_drops = builder.defineList("Matriarch Drops",
+                    Lists.newArrayList("spore:mutated_fiber|100|64|350","spore:organoid_membrane|100|64|128","spore:mutated_heart|100|32|64"
+                            ,"spore:armor_fragment|100|64|128","spore:cerebrum|100|32|64","spore:tendons|100|32|64","spore:matriarch_neocortex_fragment|100|8|16"
+                            ,"spore:matriarch_neocortex_fragment|100|8|16","spore:fang|100|32|64","spore:tumor|100|32|64") , o -> o instanceof String);
             builder.pop();
             builder.push("Sinker");
             this.sinkerHp = builder.comment("Default 15").defineInRange("The Health Value of the Sinker", 15, 1, Double.MAX_VALUE);

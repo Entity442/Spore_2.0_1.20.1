@@ -1645,16 +1645,80 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
     }
 
     protected void spawnCorpse(){
-        for (int i = 1;i<matriarchBody.entities.length;i++){
+        int partCount = matriarchBody.entities.length-1;
+        List<ItemStack> loot = getDroppedItems();
+        List<List<ItemStack>> distributedLoot = new ArrayList<>();
+        for (int i = 0; i < partCount; i++) {
+            distributedLoot.add(new ArrayList<>());
+        }
+
+        for (ItemStack stack : loot) {
+            int baseAmount = stack.getCount() / partCount;
+            int remainder = stack.getCount() % partCount;
+
+            for (int i = 0; i < partCount; i++) {
+                int amount = baseAmount + (i < remainder ? 1 : 0);
+                if (amount > 0) {
+                    distributedLoot.get(i).add(stack.copyWithCount(amount));
+                }
+            }
+        }
+        for (int i = 0;i<partCount;i++){
             CorpseEntity partEntity = new CorpseEntity(Sentities.CORPSE_PIECE.get(), level());
-            partEntity.moveTo(matriarchBody.entities[i]);
+            for (ItemStack stack : distributedLoot.get(i)) {
+                partEntity.addToInventory(stack);
+            }
+            partEntity.moveTo(matriarchBody.entities[i+1]);
             partEntity.setDeltaMovement(new Vec3(
                     (random.nextDouble() - random.nextDouble()) * 0.9,
                     random.nextDouble() * 0.6 + 0.3,
                     (random.nextDouble() - random.nextDouble()) * 0.9
             ));
-            partEntity.setCorpseType(getCount(i));
+            partEntity.setCorpseType(getCount(i+1));
             level().addFreshEntity(partEntity);
         }
+    }
+
+    @Override
+    public List<? extends String> getDropList() {
+        return MatriarchConfig.SERVER.matriarch_drops.get();
+    }
+
+    public List<ItemStack> getDroppedItems() {
+        List<ItemStack> drops = new ArrayList<>();
+
+        if (getDropList() == null || getDropList().isEmpty()) {
+            return drops;
+        }
+
+        for (String str : getDropList()) {
+            String[] parts = str.split("\\|");
+            if (parts.length < 4) continue; // Safety check
+
+            ResourceLocation itemId = new ResourceLocation(parts[0]);
+            Item item = ForgeRegistries.ITEMS.getValue(itemId);
+            if (item == null) continue;
+
+            ItemStack stack = new ItemStack(item);
+            int minCount = Integer.parseUnsignedInt(parts[2]);
+            int maxCount = Integer.parseUnsignedInt(parts[3]);
+            int chancePercent = Integer.parseUnsignedInt(parts[1]);
+
+            int quantity;
+            if (minCount == maxCount) {
+                quantity = maxCount;
+            } else if (minCount >= 1 && maxCount >= 1) {
+                quantity = random.nextInt(minCount, maxCount + 1);
+            } else {
+                quantity = 1;
+            }
+
+            if (random.nextFloat() < (chancePercent / 100F)) {
+                stack.setCount(quantity);
+                drops.add(stack);
+            }
+        }
+
+        return drops;
     }
 }
