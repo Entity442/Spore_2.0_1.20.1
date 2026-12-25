@@ -97,7 +97,7 @@ public class Cradle extends Organoid {
                 (this, Infected.class,  true){
             @Override
             public boolean canUse() {
-                return getBiomass() < 100 && super.canUse() && target != null && target.getVehicle() == null;
+                return getBiomass() < 100 && super.canUse();
             }
 
             @Override
