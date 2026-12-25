@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "#": {
+      "item": "spore:zoaholic"
+    },
+    "C": {
+      "item": "minecraft:iron_block"
+    },
+    "E": {
+      "item": "spore:circuit_board"
+    },
+    "D": {
+      "item": "minecraft:glass"
+    }
+  },
+  "pattern": [
+    "CEC",
+    "D#E",
+    "CEC"
+  ],
+  "result": {
+    "count": 1,
+    "item": "spore:tod"
+  }
+}

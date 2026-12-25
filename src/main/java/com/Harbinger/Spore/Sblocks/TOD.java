@@ -1,6 +1,7 @@
 package com.Harbinger.Spore.Sblocks;
 
 import com.Harbinger.Spore.Core.SblockEntities;
+import com.Harbinger.Spore.Core.Sitems;
 import com.Harbinger.Spore.SBlockEntities.TodBEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,11 +22,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Collections;
+import java.util.List;
 
 public class TOD extends BaseEntityBlock {
     public static final EnumProperty<TOD_PART> PART = EnumProperty.create("part", TOD_PART.class);
@@ -154,6 +159,7 @@ public class TOD extends BaseEntityBlock {
         super.onRemove(state, level, pos, newState, isMoving);
     }
 
+
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
@@ -189,7 +195,10 @@ public class TOD extends BaseEntityBlock {
         }
         return InteractionResult.PASS;
     }
-
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+        return List.of(new ItemStack(Sitems.TOD.get()));
+    }
     public enum TOD_PART implements StringRepresentable {
         CORNER_NW("corner_nw"), EDGE_N("edge_n"), CORNER_NE("corner_ne"),
         EDGE_W("edge_w"), CENTER("center"), EDGE_E("edge_e"),
