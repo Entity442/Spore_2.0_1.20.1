@@ -132,6 +132,9 @@ public class Cradle extends Organoid {
                     removeBiomass(biomass);
                 }
             }
+            if (tickCount % 100 == 0){
+                entityData.set(BIOMASS,entityData.get(BIOMASS)+1);
+            }
         }
     }
     public void summonBlob(){
