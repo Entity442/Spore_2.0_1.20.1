@@ -142,7 +142,7 @@ public class MatriarchConfig {
             this.matriarch_drops = builder.defineList("Matriarch Drops",
                     Lists.newArrayList("spore:mutated_fiber|100|64|350","spore:organoid_membrane|100|64|128","spore:mutated_heart|100|32|64"
                             ,"spore:armor_fragment|100|64|128","spore:cerebrum|100|32|64","spore:tendons|100|32|64","spore:matriarch_neocortex_fragment|100|8|16"
-                            ,"spore:matriarch_neocortex_fragment|100|8|16","spore:fang|100|32|64","spore:tumor|100|32|64") , o -> o instanceof String);
+                            ,"spore:fang|100|32|64","spore:tumor|100|32|64") , o -> o instanceof String);
             builder.pop();
             builder.push("Sinker");
             this.sinkerHp = builder.comment("Default 15").defineInRange("The Health Value of the Sinker", 15, 1, Double.MAX_VALUE);
