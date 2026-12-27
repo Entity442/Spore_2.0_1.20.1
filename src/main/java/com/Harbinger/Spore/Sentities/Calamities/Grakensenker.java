@@ -838,13 +838,14 @@ public class Grakensenker extends Calamity implements TrueCalamity, WaterInfecte
     @Override
     protected void grief(AABB aabb) {
         boolean flag = false;
+        int speed = getDestroySpeed();
         for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
             BlockState blockstate = this.level().getBlockState(blockpos);
             if (blockstate.is(Utilities.biomass)){
                 flag = this.level().setBlock(blockpos, Sblocks.MEMBRANE_BLOCK.get().defaultBlockState(), 3) || flag;
                 breakCounter = 0;
             }else{
-                if (blockstate.getDestroySpeed(level(), blockpos) < getDestroySpeed() && blockstate.getDestroySpeed(level(), blockpos) >= 0 && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level(), this)) {
+                if (blockstate.getDestroySpeed(level(), blockpos) < speed && blockstate.getDestroySpeed(level(), blockpos) >= 0 && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level(), this)) {
                     if (blockstate.is(BlockTags.PLANKS) || blockstate.is(BlockTags.LOGS) || blockstate.is(BlockTags.WOODEN_FENCES)){
                         this.entityData.set(WOOD,this.entityData.get(WOOD)+1);
                     }

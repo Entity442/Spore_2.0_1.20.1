@@ -390,13 +390,14 @@ public class Calamity extends UtilityEntity implements Enemy, ArmorPersentageByp
 
     protected void grief(AABB aabb){
         boolean flag = false;
+        int speed = getDestroySpeed();
         for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
             BlockState blockstate = this.level().getBlockState(blockpos);
             if (blockstate.is(biomass)){
                 flag = this.level().setBlock(blockpos, Sblocks.MEMBRANE_BLOCK.get().defaultBlockState(), 3) || flag;
                 breakCounter = 0;
             }else{
-                if (blockstate.getDestroySpeed(level(), blockpos) < getDestroySpeed() && blockstate.getDestroySpeed(level(), blockpos) >= 0 && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level(), this)) {
+                if (blockstate.getDestroySpeed(level(), blockpos) < speed && blockstate.getDestroySpeed(level(), blockpos) >= 0 && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level(), this)) {
                     flag = this.level().destroyBlock(blockpos, false, this) || flag;
                     breakCounter = 0;
                 }
@@ -458,7 +459,15 @@ public class Calamity extends UtilityEntity implements Enemy, ArmorPersentageByp
     }
 
     public int getDestroySpeed(){
-        return SConfig.SERVER.calamity_bd.get();
+        int addition = 0;
+        AttributeInstance instance = this.getAttribute(SAttributes.GRINDING.get());
+        if (instance != null){
+            double value = instance.getValue();
+            if (value > 5){
+                addition = (int) (value - 5);
+            }
+        }
+        return SConfig.SERVER.calamity_bd.get()+addition;
     }
 
     @Override
