@@ -283,8 +283,44 @@ public class Calamity extends UtilityEntity implements Enemy, ArmorPersentageByp
         return 0;
     }
 
+    public float modifyDamage(DamageSource source, float amount) {
+        if (source == null) return amount;
+        if (!(source.is(DamageTypes.EXPLOSION) || source.is(DamageTypes.PLAYER_EXPLOSION))) {
+            return amount;
+        }
+        if (amount <= 0f || !Float.isFinite(amount)) {
+            return amount;
+        }
+
+        AttributeInstance ballistic = this.getAttribute(SAttributes.BALLISTIC.get());
+        if (ballistic == null) {
+            return amount;
+        }
+
+        double level = ballistic.getValue();
+
+        if (!Double.isFinite(level)) {
+            return amount;
+        }
+        level = Mth.clamp(level, 0.0, 64.0);
+
+        double reductionLevels = level - 5.0;
+        if (reductionLevels <= 0.0) {
+            return amount;
+        }
+        double multiplier = 1.0 - (reductionLevels * 0.1);
+
+        multiplier = Mth.clamp(multiplier, 0.0, 1.0);
+
+        if (multiplier <= 0.0) {
+            return 0f;
+        }
+        return (float) (amount * multiplier);
+    }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        amount = modifyDamage(source,amount);
         setRooted(false);
         if (this.getRandom().nextInt(20) == 0){
             this.grief(this.getBoundingBox().inflate(this.setInflation(),0.0,this.setInflation()));

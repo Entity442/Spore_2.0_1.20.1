@@ -189,6 +189,9 @@ public class Utilities {
         if (toxic != null && toxic.getValue() >= 1) {
             int level = (int) toxic.getValue() - 1;
             victim.addEffect(new MobEffectInstance(MobEffects.POISON, 400, level), attacker);
+            if (level > 5){
+                victim.addEffect(new MobEffectInstance(MobEffects.WITHER, 400, level - 5), attacker);
+            }
         }
 
         AttributeInstance local = attacker.getAttribute(SAttributes.LOCALIZATION.get());
