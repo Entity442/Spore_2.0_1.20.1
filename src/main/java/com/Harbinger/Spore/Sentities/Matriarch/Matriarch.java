@@ -1518,6 +1518,8 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
         if (spawnPos == null){
             return;
         }
+        entity.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+
         serverLevel.addFreshEntity(entity);
     }
 

@@ -528,18 +528,21 @@ public class Infected extends UtilityEntity implements ColdWeakness, Enemy {
     }
     @org.jetbrains.annotations.Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance p_21435_, MobSpawnType p_21436_, @org.jetbrains.annotations.Nullable SpawnGroupData p_21437_, @org.jetbrains.annotations.Nullable CompoundTag p_21438_) {
-        setDefaultLinkage(serverLevelAccessor);
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance p_21435_, MobSpawnType spawnType, @org.jetbrains.annotations.Nullable SpawnGroupData p_21437_, @org.jetbrains.annotations.Nullable CompoundTag p_21438_) {
+        setDefaultLinkage(serverLevelAccessor,spawnType);
         spawnWithPoints();
-        return super.finalizeSpawn(serverLevelAccessor, p_21435_, p_21436_, p_21437_, p_21438_);
+        return super.finalizeSpawn(serverLevelAccessor, p_21435_, spawnType, p_21437_, p_21438_);
     }
-    public void setDefaultLinkage(ServerLevelAccessor level){
+    public void setDefaultLinkage(ServerLevelAccessor level, MobSpawnType spawnType){
         if (level instanceof ServerLevel serverLevel){
             SporeSavedData data = SporeSavedData.getDataLocation(serverLevel);
             boolean protoWorld = data != null && data.getAmountOfHiveminds() >= SConfig.SERVER.proto_spawn_world_mod.get();
             boolean matriarch = !MatriarchDataStorage.MATRIARCH_LIST.isEmpty();
             if (matriarch || protoWorld){
                 this.setLinked(true);
+                if (spawnType == MobSpawnType.REINFORCEMENT){
+                    return;
+                }
                 if (Math.random() < (MatriarchConfig.SERVER.evo_chance_wd.get() * 0.01) && this instanceof EvolvingInfected evolvingInfected){
                     if (evolvingInfected instanceof EvolvedInfected){
                         this.setEvoPoints(this.getEvoPoints()+SConfig.SERVER.min_kills_hyper.get());
