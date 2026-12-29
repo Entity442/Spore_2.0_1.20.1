@@ -120,57 +120,6 @@ public interface CasingGenerator {
             }
         }
     }
-    default void generateDownwardSpiral(BlockPos center, Entity entity, int height, double startRadius, double endRadius,
-                                        double rotations, int thickness, Block block) {
-        Level level = entity.level();
-        List<BlockPos> poses = new ArrayList<>();
-        int steps = height * 4; // resolution: 4 steps per block of height
-        double radiusStep = (endRadius - startRadius) / steps;
-        double angleStep = (rotations * 2 * Math.PI) / steps;
-        double heightStep = (double) height / steps;
-
-        for (int s = 0; s <= steps; s++) {
-            double angle = s * angleStep;
-            double radius = startRadius + s * radiusStep;
-            double y = -s * heightStep; // negative to go downward
-
-            // Center point of this spiral step
-            double cx = Math.cos(angle) * radius;
-            double cz = Math.sin(angle) * radius;
-
-            int t = Math.max(1, thickness);
-            for (int dx = -t; dx <= t; dx++) {
-                for (int dy = -t; dy <= t; dy++) {
-                    for (int dz = -t; dz <= t; dz++) {
-                        if (dx*dx + dy*dy + dz*dz > t*t) continue;
-
-                        BlockPos blockpos = center.offset(
-                                (int) Math.round(cx) + dx,
-                                (int) Math.round(y) + dy,
-                                (int) Math.round(cz) + dz
-                        );
-
-                        BlockState blockstate = level.getBlockState(blockpos);
-                        if (!blockstate.isSolidRender(level, blockpos)
-                                && !blockstate.is(Blocks.BARRIER)) {
-                            level.setBlock(blockpos, block.defaultBlockState(), 3);
-                            poses.add(blockpos);
-                        }
-                    }
-                }
-            }
-        }
-        for (BlockPos pos : poses){
-            boolean above = level.getBlockState(pos.above()).isAir();
-            boolean below = level.getBlockState(pos.below()).isAir();
-            if (above && Math.random() < 0.3){
-                level.setBlock(pos.above(), Sblocks.GROWTH_MYCELIUM.get().defaultBlockState(), 3);
-            }
-            if (below && Math.random() < 0.3){
-                level.setBlock(pos.above(), Sblocks.GLOWSHROOM.get().defaultBlockState(), 3);
-            }
-        }
-    }
 
 
     default void createSpots(BlockPos pos,Level level, int range,BlockState state){
@@ -229,35 +178,6 @@ public interface CasingGenerator {
                 if (level.getBlockState(blockPos).isAir()){
                     level.setBlock(blockPos,state,3);
                 }
-            }
-        }
-    }
-    default void createFungalStalks(BlockPos pos,Level level){
-        int random  = randomSource.nextInt(16,49);
-        List<BlockState> states = new ArrayList<>(){{add(Sblocks.MYCELIUM_BLOCK.get().defaultBlockState());add(Sblocks.FUNGAL_SHELL.get().defaultBlockState());}};
-        List<BlockPos> poses = new ArrayList<>();
-        for (int i = 0; i <= random;i++){
-            BlockState state = states.get(randomSource.nextInt(states.size()));
-            int randomX = randomSource.nextInt(-1,1);
-            int randomZ = randomSource.nextInt(-1,1);
-            BlockPos blockPos = pos.offset(randomX,i,randomZ);
-            if (i % 2 == 0){
-                if (level.getBlockState(blockPos).isAir()){
-                    level.setBlock(blockPos,state,3);
-                }
-                if (level.getBlockState(blockPos.above()).isAir()){
-                    level.setBlock(blockPos.above(),state,3);
-                }
-            }
-            if (level.getBlockState(blockPos).isAir()){
-                level.setBlock(blockPos,state,3);
-                poses.add(blockPos);
-            }
-        }
-        for (BlockPos e : poses){
-            boolean above = level.getBlockState(e.above()).isAir();
-            if (above && Math.random() < 0.3 && level.getBlockState(e).isSolidRender(level,e)){
-                level.setBlock(e.above(), Sblocks.GROWTH_MYCELIUM.get().defaultBlockState(), 3);
             }
         }
     }

@@ -5,6 +5,7 @@ import com.Harbinger.Spore.ExtremelySusThings.Utilities;
 import com.Harbinger.Spore.Sentities.AI.HurtTargetGoal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -83,6 +84,10 @@ public class UtilityEntity extends PathfinderMob {
         return this.damageSources().mobAttack(this);
     }
 
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.HOSTILE;
+    }
 
     public Predicate<LivingEntity> TARGET_SELECTOR = (entity) -> {
         return Utilities.TARGET_SELECTOR.Test(entity);
