@@ -32,19 +32,18 @@ public class SporeConversionReloadListener extends SimpleJsonResourceReloadListe
 
             for (var entry : obj.entrySet()) {
                 String key = entry.getKey();
-                ResourceLocation targetId = ResourceLocation.tryParse(entry.getValue().getAsString());
-                Block target = BuiltInRegistries.BLOCK.get(targetId);
+                String value = entry.getValue().getAsString();
 
                 if (key.startsWith("#")) {
                     // Tag input
                     ResourceLocation tagId = ResourceLocation.tryParse(key.substring(1));
+                    if (tagId == null){
+                        return;
+                    }
                     TagKey<Block> tag = TagKey.create(Registries.BLOCK, tagId);
-                    SporeConversionData.addTag(tag, target);
+                    SporeConversionData.addTag(tag, value);
                 } else {
-                    // Direct block input
-                    ResourceLocation fromId = ResourceLocation.tryParse(key);
-                    Block from = BuiltInRegistries.BLOCK.get(fromId);
-                    SporeConversionData.addBlock(from, target);
+                    SporeConversionData.addBlock(key, value);
                 }
             }
         }

@@ -930,7 +930,7 @@ public class Matriarch extends UtilityEntity implements Enemy, ChunkLoaderMob, A
                         BlockPos position = getOnPos().above();
                         entityData.set(DOME_SPOT,position);
                     }else {
-                        cleanArea(level(),pos.above());
+                        cleanArea(level(),pos);
                         boolean reInitiate = tickCount % 1200 == 0;
                         if (outerDome.isInitiated() || reInitiate) {
                             outerDome.recalculateOuterDomeEmpty(pos,level());

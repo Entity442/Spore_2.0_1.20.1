@@ -3,11 +3,11 @@ package com.Harbinger.Spore.Sentities.Organoids;
 import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.ExtremelySusThings.SporeSavedData;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.FoliageOptimization.FoliageSpreader;
 import com.Harbinger.Spore.Sblocks.CDUBlock;
 import com.Harbinger.Spore.Sentities.AI.AOEMeleeAttackGoal;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
-import com.Harbinger.Spore.Sentities.FoliageSpread;
 import com.Harbinger.Spore.Sentities.VariantKeeper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -34,13 +34,15 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.List;
 
-public class HiveTumor extends Organoid implements FoliageSpread {
+public class HiveTumor extends Organoid {
     private static final EntityDataAccessor<Integer> BIOMASS = SynchedEntityData.defineId(HiveTumor.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> GROWTH = SynchedEntityData.defineId(HiveTumor.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SCARED = SynchedEntityData.defineId(HiveTumor.class, EntityDataSerializers.INT);
+    private final FoliageSpreader spreader;
     public HiveTumor(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+        spreader = new FoliageSpreader(256,128,64,128);
     }
     private void griefBlocks(){
         if (this.getLastDamageSource() == this.damageSources().inWall() && net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.level(), this)){
@@ -80,8 +82,14 @@ public class HiveTumor extends Organoid implements FoliageSpread {
             this.giveMadness();
         }
         if (!level().isClientSide){
+            if (this.tickCount % 1200 == 0 && SConfig.SERVER.mound_foliage.get()){
+                spreader.setDirty(true);
+            }
             if (this.tickCount % 6000 == 0 && SConfig.SERVER.mound_foliage.get()){
-                SpreadInfection(level(),SConfig.SERVER.mound_range_age4.get() * 2,getOnPos());
+                if (spreader.getDirty()){
+                    spreader.updateArea(getOnPos(),level(), (int) (SConfig.SERVER.mound_range_age4.get() * 2));
+                }
+                spreader.placeFoliage(level(),128);
             }
             if (entityData.get(GROWTH) >= SConfig.SERVER.htumor_timer.get() && level() instanceof ServerLevel serverLevel){
                 List<Proto> protos = SporeSavedData.getHiveminds();
@@ -194,13 +202,7 @@ public class HiveTumor extends Organoid implements FoliageSpread {
             level().addFreshEntity(summoned);
         }
     }
-    @Override
-    public void SpreadFoliageAndConvert(Level level, BlockState blockstate, BlockPos blockpos) {
-        FoliageSpread.super.SpreadFoliageAndConvert(level, blockstate, blockpos);
-        if (blockstate.getBlock().equals(Sblocks.CDU.get())){
-            CDUBlock.replaceCDU(blockpos,level);
-        }
-    }
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();

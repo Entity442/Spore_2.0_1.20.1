@@ -401,11 +401,6 @@ public class HandlerEvents {
                                 if (infected instanceof Naiad scamper){
                                     player.displayClientMessage(Component.literal("get nest location ? " + scamper.getTerritory()),false);
                                 }
-                                if (infected instanceof GastGeber geber){
-                                        player.displayClientMessage(Component.literal("RootTimer ? " + geber.getTimeRooted()),false);
-                                        player.displayClientMessage(Component.literal("Aggression ? " + geber.getAggression()),false);
-                                        player.displayClientMessage(Component.literal("Spread ? " + geber.getSpreadInterval()),false);
-                                }
                                 player.displayClientMessage(Component.literal("-------------------------"),false);
 
                             }else if (entity1 instanceof Calamity calamity){

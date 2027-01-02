@@ -5,11 +5,12 @@ import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.Core.Sparticles;
 import com.Harbinger.Spore.Core.Ssounds;
 import com.Harbinger.Spore.ExtremelySusThings.Utilities;
+import com.Harbinger.Spore.FoliageOptimization.BlockConversion;
+import com.Harbinger.Spore.FoliageOptimization.FoliageSpreader;
 import com.Harbinger.Spore.Sentities.AI.FloatDiveGoal;
 import com.Harbinger.Spore.Sentities.AI.LocHiv.BufferAI;
 import com.Harbinger.Spore.Sentities.BaseEntities.EvolvedInfected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
-import com.Harbinger.Spore.Sentities.FoliageSpread;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -27,7 +28,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,15 +37,19 @@ import net.minecraft.world.phys.Vec3;
 import java.util.EnumSet;
 import java.util.List;
 
-public class GastGeber extends EvolvedInfected implements FoliageSpread {
+public class GastGeber extends EvolvedInfected {
     public static final EntityDataAccessor<BlockPos> SPREAD_POINT = SynchedEntityData.defineId(GastGeber.class, EntityDataSerializers.BLOCK_POS);
     public static final EntityDataAccessor<Integer> TIME_ROOTED = SynchedEntityData.defineId(GastGeber.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> AGGRESSION = SynchedEntityData.defineId(GastGeber.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> SPREAD_INTERVAL = SynchedEntityData.defineId(GastGeber.class, EntityDataSerializers.INT);
     private final static int maxCounter = SConfig.SERVER.gastgeber_spread_cooldown.get();
-    public final  int maxRootTime = SConfig.SERVER.gastgeber_root_time.get();
+    public final int maxRootTime = SConfig.SERVER.gastgeber_root_time.get();
+    private final FoliageSpreader foliageSpread;
+    private final BlockConversion conversion;
     public GastGeber(EntityType<? extends Infected> type, Level level) {
         super(type, level);
+        foliageSpread = new FoliageSpreader(48,32,16,32);
+        conversion = new BlockConversion();
     }
     @Override
     public boolean removeWhenFarAway(double p_21542_) {
@@ -118,6 +122,7 @@ public class GastGeber extends EvolvedInfected implements FoliageSpread {
         return entityData.get(SPREAD_POINT);
     }
     public void setRootPoint(BlockPos pos){
+        foliageSpread.setDirty(true);
         entityData.set(SPREAD_POINT,pos);
     }
     public int getTimeRooted(){
@@ -194,6 +199,10 @@ public class GastGeber extends EvolvedInfected implements FoliageSpread {
         if (isRooted() && this.onGround()){
             this.makeStuckInBlock(Blocks.AIR.defaultBlockState(), new Vec3(0, 1, 0));
         }
+        if (this.tickCount % 1200 == 0 && SConfig.SERVER.mound_foliage.get()){
+            foliageSpread.setDirty(true);
+            conversion.setDirty(true);
+        }
         if (this.tickCount % 20 == 0 && isAlive()){
             if (getAggression() > 0){
                 setAggression(getAggression()-1);
@@ -208,9 +217,16 @@ public class GastGeber extends EvolvedInfected implements FoliageSpread {
                 }else{
                     if (SConfig.SERVER.mound_foliage.get())
                     {
-                        SpreadInfection(level(),SConfig.SERVER.gastgeber_range.get(),getOnPos());
+                        if (foliageSpread.getDirty()){
+                            foliageSpread.updateArea(getRootPoint(),level(),SConfig.SERVER.gastgeber_range.get());
+                        }
+                        foliageSpread.placeFoliage(level(),32);
+                        if (conversion.getDirty()){
+                            conversion.updateArea(getRootPoint(),level(),SConfig.SERVER.gastgeber_range.get());
+                        }
+                        conversion.placeBlock(level(),48);
                     }else{
-                       SpreadEffect();
+                        SpreadEffect();
                     }
                     setSpreadInterval(0);
                 }

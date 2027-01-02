@@ -2,6 +2,7 @@ package com.Harbinger.Spore.Sentities.Organoids;
 
 import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.ExtremelySusThings.*;
+import com.Harbinger.Spore.FoliageOptimization.FoliageSpreader;
 import com.Harbinger.Spore.Sblocks.BrainRemnants;
 import com.Harbinger.Spore.Sblocks.CDUBlock;
 import com.Harbinger.Spore.Sentities.*;
@@ -52,7 +53,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import javax.annotation.Nullable;
 import java.util.*;
 
-public class Proto extends Organoid implements CasingGenerator, FoliageSpread, ChunkLoaderMob {
+public class Proto extends Organoid implements CasingGenerator, ChunkLoaderMob {
     private static final EntityDataAccessor<Integer> HOSTS = SynchedEntityData.defineId(Proto.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BIOMASS = SynchedEntityData.defineId(Proto.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<BlockPos> NODE = SynchedEntityData.defineId(Proto.class, EntityDataSerializers.BLOCK_POS);
@@ -68,8 +69,10 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
     public List<String> team_4 = new ArrayList<>();
     public List<String> team_5 = new ArrayList<>();
     private final Random random = new Random();
+    private final FoliageSpreader spreader;
     public Proto(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        spreader = new FoliageSpreader(256,128,64,128);
         setPersistenceRequired();
         initializeValues();
     }
@@ -334,8 +337,14 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
     public void tick() {
         super.tick();
         if (!level().isClientSide){
+            if (this.tickCount % 1200 == 0 && SConfig.SERVER.mound_foliage.get()){
+                spreader.setDirty(true);
+            }
             if (this.tickCount % 6000 == 0 && SConfig.SERVER.mound_foliage.get() && this.entityData.get(NODE) != BlockPos.ZERO){
-                SpreadInfection(level(),SConfig.SERVER.mound_range_age4.get() * 2,this.entityData.get(NODE));
+                if (spreader.getDirty()){
+                    spreader.updateArea(this.entityData.get(NODE),level(), (int) (SConfig.SERVER.mound_range_age4.get() * 2));
+                }
+                spreader.placeFoliage(level(),128);
                 loadChunks();
             }
             if (this.tickCount % 200 == 0 && SConfig.SERVER.proto_casing.get()){
@@ -589,7 +598,7 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
             summonDefense = 160;
         }
         if (source.is(DamageTypes.FREEZE) && Math.random() < 0.2f){
-            SpreadInfection(level(),SConfig.SERVER.mound_range_age4.get() * 2,this.entityData.get(NODE));
+           /// SpreadInfection(level(),SConfig.SERVER.mound_range_age4.get() * 2,this.entityData.get(NODE));
         }
         return super.hurt(source, amount);
     }
@@ -961,14 +970,6 @@ public class Proto extends Organoid implements CasingGenerator, FoliageSpread, C
         }
     }
 
-
-    @Override
-    public void SpreadFoliageAndConvert(Level level, BlockState blockstate, BlockPos blockpos) {
-        FoliageSpread.super.SpreadFoliageAndConvert(level, blockstate, blockpos);
-        if (blockstate.getBlock().equals(Sblocks.CDU.get())){
-            CDUBlock.replaceCDU(blockpos,level);
-        }
-    }
 
     @Override
     public String getChunkId() {

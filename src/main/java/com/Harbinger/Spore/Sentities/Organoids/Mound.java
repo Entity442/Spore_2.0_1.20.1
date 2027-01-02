@@ -2,27 +2,23 @@ package com.Harbinger.Spore.Sentities.Organoids;
 
 import com.Harbinger.Spore.Core.*;
 import com.Harbinger.Spore.ExtremelySusThings.SporeSavedData;
+import com.Harbinger.Spore.FoliageOptimization.BlockConversion;
+import com.Harbinger.Spore.FoliageOptimization.FoliageSpreader;
 import com.Harbinger.Spore.SBlockEntities.ContainerBlockEntity;
 import com.Harbinger.Spore.SBlockEntities.LivingStructureBlocks;
 import com.Harbinger.Spore.Sentities.AI.HurtTargetGoal;
 import com.Harbinger.Spore.Sentities.BaseEntities.Infected;
 import com.Harbinger.Spore.Sentities.BaseEntities.Organoid;
 import com.Harbinger.Spore.Sentities.BaseEntities.UtilityEntity;
-import com.Harbinger.Spore.Sentities.EvolvingInfected;
-import com.Harbinger.Spore.Sentities.FoliageSpread;
 import com.Harbinger.Spore.Sentities.Signal;
 import com.Harbinger.Spore.Sentities.Utility.InfectionTendril;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -32,26 +28,18 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Map;
 
-public class Mound extends Organoid implements FoliageSpread {
+public class Mound extends Organoid {
     private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(Mound.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> COUNTER = SynchedEntityData.defineId(Mound.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> MAX_AGE = SynchedEntityData.defineId(Mound.class, EntityDataSerializers.INT);
@@ -59,8 +47,12 @@ public class Mound extends Organoid implements FoliageSpread {
     private static final EntityDataAccessor<Boolean> LINKED = SynchedEntityData.defineId(Mound.class, EntityDataSerializers.BOOLEAN);
     public int maxCounter =  SConfig.SERVER.mound_cooldown.get();
     private int attack_counter = 0;
+    private final FoliageSpreader spreader;
+    private final BlockConversion conversion;
     public Mound(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        spreader = new FoliageSpreader(16,8,4,16);
+        conversion = new BlockConversion();
     }
     protected int calculateFallDamage(float p_149389_, float p_149390_) {
         return super.calculateFallDamage(p_149389_, p_149390_) - 30;
@@ -69,6 +61,22 @@ public class Mound extends Organoid implements FoliageSpread {
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return this.getLinked() && this.getMaxAge() <= 2;
     }
+    double getRange(){
+       return switch (entityData.get(AGE)) {
+            case 1 -> SConfig.SERVER.mound_range_default.get();
+            case 2 -> SConfig.SERVER.mound_range_age2.get();
+            case 3 -> SConfig.SERVER.mound_range_age3.get();
+           default -> SConfig.SERVER.mound_range_age4.get();
+        };
+    }
+    int[] getAmount(){
+        return switch (entityData.get(AGE)) {
+            case 1 -> new int[]{16,8,4,16};
+            case 2 -> new int[]{32,16,12,32};
+            case 3 -> new int[]{48,24,24,48};
+            default -> new int[]{64,32,32,64};
+        };
+    }
     @Override
     public List<? extends String> getDropList() {
         return SConfig.DATAGEN.mound_loot.get();
@@ -76,6 +84,9 @@ public class Mound extends Organoid implements FoliageSpread {
     @Override
     public void tick() {
         super.tick();
+        if (this.tickCount % 1200 == 0 && SConfig.SERVER.mound_foliage.get()){
+            spreader.setDirty(true);
+        }
         if (this.tickCount % 20 == 0){
             if (this.isAlive() && entityData.get(AGE) < entityData.get(MAX_AGE)){
                 this.getPersistentData().putInt("age", 1 + this.getPersistentData().getInt("age"));
@@ -88,13 +99,24 @@ public class Mound extends Organoid implements FoliageSpread {
                 this.setCounter(this.getCounter() + 1);
             }
             if (this.isAlive() && this.getCounter() >= maxCounter && !level().isClientSide){
-                double range = switch (entityData.get(AGE)) {
-                    case 2 -> SConfig.SERVER.mound_range_age2.get();
-                    case 3 -> SConfig.SERVER.mound_range_age3.get();
-                    case 4 -> SConfig.SERVER.mound_range_age4.get();
-                    default -> SConfig.SERVER.mound_range_default.get();
-                };
-                SpreadInfection(level(),range,this.getOnPos());
+                if (SConfig.SERVER.mound_foliage.get()){
+                    int[] val = getAmount();
+                    if (spreader.getDirty()){
+                        spreader.updateArea(getOnPos(),level(), (int) getRange(),val[0],val[1],val[2],val[3]);
+                    }
+                    spreader.placeFoliage(level(),32);
+                    if (conversion.getDirty()){
+                        conversion.updateArea(getOnPos(),level(), (int) getRange());
+                    }
+                    conversion.placeBlock(level(),val[0]);
+                }else {
+                    List<LivingEntity> entities = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(getRange()));
+                    for (LivingEntity en : entities) {
+                        if (!(en instanceof UtilityEntity || SConfig.SERVER.blacklist.get().contains(en.getEncodeId()) || en.getItemBySlot(EquipmentSlot.HEAD).getItem() == Sitems.GAS_MASK.get())){
+                            en.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),600,1));
+                        }
+                    }
+                }
                 this.setCounter(0);
                 if (this.random.nextInt(10) == 0 && entityData.get(AGE) >= 3 && checkForExtraTendrils(this,this.level())){
                     SpreadKin(this,this.level());
@@ -169,45 +191,8 @@ public class Mound extends Organoid implements FoliageSpread {
         return this.entityData.get(LINKED);
     }
 
-    @Override
-    public void additionPlacers(Level level, BlockPos pos, double range) {
-        AABB aabb = this.getBoundingBox().inflate(range);
-        for(BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
-            BlockState blockstate = level.getBlockState(blockpos);
-            BlockState above = level.getBlockState(blockpos.above());
-            if (Math.random() < 0.1){
-                if (above.isAir() && blockstate.isSolidRender(level ,blockpos) && entityData.get(STRUCTURE) && entityData.get(AGE) >= entityData.get(MAX_AGE) && this.distanceToSqr(blockpos.getX(),blockpos.getY(),blockpos.getZ()) > 80){
-                    BlockState block4 = (ForgeRegistries.BLOCKS.tags().getTag(BlockTags.create(new ResourceLocation("spore:block_st")))
-                            .getRandomElement(RandomSource.create()).orElse(Blocks.AIR)).defaultBlockState();
-                    level.setBlock(blockpos.above(),block4,3);
-                    entityData.set(STRUCTURE,false);
-                }
-            }
-        }
-    }
 
-    @Override
-    public void additionIgnoreConfigPlacers(Level level, BlockPos pos,double range) {
-        AABB aabb = this.getBoundingBox().inflate(range);
-        for(BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
-            BlockState blockstate = level.getBlockState(blockpos);
-            BlockState above = level.getBlockState(blockpos.above());
-            if (Math.random() < 0.1){
-                if (above.isAir() && blockstate.isSolidRender(level ,blockpos) && entityData.get(STRUCTURE) && entityData.get(AGE) >= entityData.get(MAX_AGE) && this.distanceToSqr(blockpos.getX(),blockpos.getY(),blockpos.getZ()) > 80){
-                    BlockState block4 = (ForgeRegistries.BLOCKS.tags().getTag(BlockTags.create(new ResourceLocation("spore:block_st")))
-                            .getRandomElement(RandomSource.create()).orElse(Blocks.AIR)).defaultBlockState();
-                    level.setBlock(blockpos.above(),block4,3);
-                    entityData.set(STRUCTURE,false);
-                }
-            }
-        }
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, aabb);
-        for (LivingEntity en : entities) {
-            if (!(en instanceof Infected || en instanceof UtilityEntity || SConfig.SERVER.blacklist.get().contains(en.getEncodeId()) || en.getItemBySlot(EquipmentSlot.HEAD).getItem() == Sitems.GAS_MASK.get())){
-                en.addEffect(new MobEffectInstance(Seffects.MYCELIUM.get(),600,1));
-            }
-        }
-    }
+
     private void SpreadKin(Entity entity , Level level) {
         AABB aabb = entity.getBoundingBox().inflate(SConfig.SERVER.mound_tendril_checker.get());
         for(BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {

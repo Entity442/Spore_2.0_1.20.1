@@ -56,11 +56,7 @@ public class MatriarchFloor {
                     if (floorBlocks.contains(blockstate.getBlock()) || blockstate.is(Blocks.BARRIER)) {
                         continue;
                     }
-                    double hardness = blockstate.getDestroySpeed(level, blockpos);
-                    if (hardness > -1 && hardness < 10) {
-                        bits.set(encode2D(dx, dz));
-                        break;
-                    }
+                    bits.set(encode2D(dx, dz));
                 }
             }
         }

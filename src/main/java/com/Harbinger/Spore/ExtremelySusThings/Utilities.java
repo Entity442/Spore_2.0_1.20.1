@@ -175,6 +175,11 @@ public class Utilities {
                 .map(holderSet -> holderSet.stream().map(Holder::value).collect(Collectors.toList()))
                 .orElse(List.of());  // Return an empty list if no items are found
     }
+    public static List<Block> getBlocksFromTag(TagKey<Block> tagKey) {
+        return BuiltInRegistries.BLOCK.getTag(tagKey)
+                .map(holderSet -> holderSet.stream().map(Holder::value).collect(Collectors.toList()))
+                .orElse(List.of());
+    }
 
     public static void doCustomModifiersAfterEffects(LivingEntity attacker, LivingEntity victim) {
         if (attacker == null || victim == null) return;
